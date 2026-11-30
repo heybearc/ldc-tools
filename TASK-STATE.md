@@ -1,18 +1,19 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-11-27  
+**Last updated:** 2026-11-30  
 **Current branch:** main  
-**Working on:** v1.57.0 is live. LIVE green CT135 `e00a5c6`. STANDBY blue CT133 synced. iOS build 23 on TestFlight. Android version code 26 already on Play internal. Hub dates stay paused.
+**Working on:** v1.57.0 is live. LIVE green CT135. STANDBY blue CT133 has `main` (`fbf033b`). iOS build 23 on TestFlight. Android version code 26 already on Play internal. Hub dates stay paused.
 
 ---
 
 ## Current Task
-v1.57.0 is shipped. LIVE green CT135 (`e00a5c6`). STANDBY blue CT133 synced at the same commit. Hub dates stay paused.
+v1.57.0 is shipped. LIVE stays green CT135. STANDBY blue CT133 was deployed from `main` (`fbf033b`) through the blue-green MCP. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in flight. Directory people do not get sign-in accounts. Work alerts go to Personnel. Release checks email the operator. iOS build 23 is on TestFlight. Android version code 26 was already on the Play internal track.
+Nothing in flight. SSH to `ldc` and `ldc-staging` uses `~/.ssh/homelab_root` through `ProxyJump prox`. The MCP deploy path works again. Traffic was not switched.
 
 ### Recent completions
+- ✅ Restored homelab SSH and deployed with the blue-green MCP (2026-11-27, recorded 2026-11-30). STANDBY blue CT133 (`http://10.92.3.34:3001`) health check passed. LIVE stays green CT135. No traffic switch. The first deploy in that session restarted GREEN because HAProxy was unreachable and the status read called GREEN standby.
 - ✅ Shipped v1.57.0 (`e00a5c6`). qa-01 full suite plus the directory-account test. LIVE green CT135. STANDBY blue CT133 synced. iOS build 23. Android version code 26. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.57.0
 - ✅ iOS archive retries actool until Assets.car exists, then writes the app-icon plist (`c7e7b3c`). It does not kill the storyboard ibtoold.
 - ✅ References, group alerts, assignee alerts, and Cloudigan Mail (`dd933f4`) are on STANDBY green CT135. From is LDC Admin Team `noreply@cloudigan.com`. Each person is the To line. qa-01 full suite 112 passed, plus the reference and work-alert tests.
@@ -77,13 +78,13 @@ Nothing in flight. Directory people do not get sign-in accounts. Work alerts go 
 - ✅ `Host ldc` now points at blue `10.92.3.34`
 
 ### Exact Next Command
-Hub dates stay paused. New chat before the next slice.
+Hub dates stay paused. After a reboot, restore the `10.92.3.0/24` LAN route before the next MCP deploy. Do not switch traffic unless a release is ready.
 
 ---
 
 ## Known Issues
-- iOS archive still fails under xcodebuild. actool and ibtoold wait on each other. A standalone actool finishes after the remote handshake is written; the Xcode-spawned tool never reads it. Build number stayed 19. Do not switch until the iOS upload succeeds.
-- iOS 1.1.0 build 19 is the last TestFlight upload. Android version code 26 is on the Play internal track. Play does not email new testers; send the internal opt-in link.
+- On this Mac, `10.92.3.0/24` matches Tailscale's `10.0.0.0/8` unless a more specific LAN route exists. `~/.ssh/config` sends `ldc` and `ldc-staging` through `ProxyJump prox`. The route `10.92.3.0/24` via `10.92.0.1` does not survive a reboot. Without it, MCP health checks and HAProxy reads fail, and `deploy_to_standby` can target LIVE.
+- iOS build 23 is on TestFlight. Android version code 26 is on the Play internal track. Play does not email new testers; send the internal opt-in link.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -96,4 +97,4 @@ Hub dates stay paused. New chat before the next slice.
 ---
 
 ## Exact Next Command
-Retry `npm run release:ios` from `mobile/`. Android version code 26 is already uploaded. Tag v1.56.0, switch, sync. Hub dates stay paused.
+Hub dates stay paused. After a reboot, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy, then `get_deployment_status` for `ldc-tools`. Do not switch traffic unless a release is ready.

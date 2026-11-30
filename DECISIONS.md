@@ -113,6 +113,11 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Decision:** A task or process shows Start, then Finished. An admin, overseer, assistant, claimer, or assignee can use it. Support cannot unless the work is theirs. The stored status stays OPEN or DONE. `startedAt` records the start. Chat polls do not scroll the page.
 - **Why:** Done was one click. The button should show that the work has started, then that it is finished.
 
+## D-LDC-019: Read HAProxy before a deploy when 10.92.3 is not on the LAN route
+- **Date:** 2026-11-30
+- **Decision:** From this Mac, SSH to `ldc` and `ldc-staging` uses `~/.ssh/homelab_root` through `ProxyJump prox`. Deploys go through `deploy_to_standby`. Before that call, `get_deployment_status` must show a real HAProxy backend. If `10.92.3.0/24` is following Tailscale, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` first. Do not deploy while the backend is `error`.
+- **Why:** That VLAN was matching Tailscale's `10.0.0.0/8`. Status marked both nodes down, and the first deploy restarted GREEN, which was LIVE.
+
 ## D-LDC-013: Team chat is separate from help
 - **Date:** 2026-10-30
 - **Decision:** Each construction group has one team room and direct messages, with browser notifications after the person turns them on. Help stays a note on the work item and emails only the Personnel Contact and Assistant.

@@ -1,8 +1,8 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-11-27  
+**Last updated:** 2026-11-30  
 **Current phase:** Region work queue  
-**Status:** v1.57.0 is LIVE on green (CT135, `e00a5c6`). STANDBY blue (CT133) is synced. Hub dates are paused.
+**Status:** v1.57.0 is LIVE on green (CT135). STANDBY blue (CT133) has `main` (`fbf033b`). Hub dates are paused. Traffic was not switched.
 
 ---
 
@@ -51,6 +51,7 @@
 - [x] Start then Finished on a task or process. `/ship` v1.55.0 (`0d744bf`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 17. Android version code 24.
 - [x] Chat stays on screen and a web address is a link. `/ship` v1.55.1 (`d882a1a`). LIVE blue CT133. STANDBY green CT135 synced at `1f5318d`. iOS build 19. Android version code 25.
 - [x] References, group work alerts, Personnel-only accounts, and Cloudigan Mail. `/ship` v1.57.0 (`e00a5c6`). iOS build 23. Android version code 26.
+- [x] Homelab SSH and MCP deploy path restored. STANDBY blue CT133 deployed from `main`. LIVE stays green. No traffic switch.
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -164,4 +165,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- LIVE is green (CT135) at v1.48.3. STANDBY is blue (CT133). Both are `5b47b4c`.
+- LIVE is green (CT135) at v1.57.0. STANDBY is blue (CT133) at `main` (`fbf033b`). Traffic was not switched on 2026-11-30.
