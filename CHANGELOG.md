@@ -5,6 +5,15 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.58.0] - 2026-12-01
+
+### Added
+- An open help request can be marked resolved
+
+### Fixed
+- Pages stay where you left them when the list refreshes
+- A crew-request spreadsheet is recognized by its completion time, so a form whose response numbers start over still imports
+
 ## [1.57.0] - 2026-11-27
 
 ### Changed

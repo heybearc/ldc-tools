@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.57.0**
+Current: **1.58.0**
 
 ## Version History
+- **v1.58.0** (2026-12-01) - Help requests can be resolved, pages stay where you left them, and a refreshed crew form still imports
 - **v1.57.0** (2026-11-27) - Directory people stay in the directory, and work alerts go to Personnel
 - **v1.56.0** (2026-11-27) - Shared reference links, and the whole group is told when work is waiting
 - **v1.55.1** (2026-11-25) - Chat stays on screen, and a web address in a message is a link
@@ -77,7 +78,7 @@ Current: **1.57.0**
 - Assigning work to someone else tells that person the same way
 - Assigned tasks are on My Work
 - Several open tasks can be marked done together
-- Help requests can be answered on the task
+- Help requests can be answered or resolved on the task
 
 ### Processes
 - A template stays a draft until someone publishes it
@@ -98,7 +99,7 @@ Current: **1.57.0**
 ### Trade Team Management
 - Trade team and crew organization
 - Volunteer assignment and tracking
-- Crew change request workflow
+- Crew change request workflow. A refreshed form is recognized by its completion time
 
 ### References
 - Shared links for the signed-in construction group
