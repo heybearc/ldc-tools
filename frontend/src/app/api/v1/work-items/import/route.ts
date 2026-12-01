@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       if (!sheet) {
         return NextResponse.json({ error: 'The spreadsheet has no responses' }, { status: 400 });
       }
-      records = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false });
+      records = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: true });
     } catch (error) {
       console.error('Read crew request spreadsheet error:', error);
       return NextResponse.json({ error: 'Could not read that spreadsheet' }, { status: 400 });

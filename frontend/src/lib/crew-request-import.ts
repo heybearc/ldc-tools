@@ -9,25 +9,34 @@ export interface CrewRequestRow {
   requestorEmail: string | null;
 }
 
-export function canonicalCompletionTime(value: string): string | null {
-  const text = value.trim();
+export function canonicalCompletionTime(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return excelSerialToStamp(value);
+  const text = String(value ?? '').trim();
   if (!text) return null;
-  const us = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AaPp][Mm]))?$/);
+  if (/^\d+(?:\.\d+)?$/.test(text) && Number(text) > 20000) return excelSerialToStamp(Number(text));
+  const us = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AaPp][Mm]))?)?$/);
   if (us) {
     let year = Number(us[3]);
     if (year < 100) year += 2000;
-    let hour = Number(us[4]);
+    let hour = us[4] ? Number(us[4]) : 0;
     const ampm = us[7]?.toLowerCase();
     if (ampm === 'pm' && hour < 12) hour += 12;
     if (ampm === 'am' && hour === 12) hour = 0;
     const month = String(us[1]).padStart(2, '0');
     const day = String(us[2]).padStart(2, '0');
+    const minute = us[5] || '00';
     const second = String(us[6] || '00').padStart(2, '0');
-    return `${year}-${month}-${day}T${String(hour).padStart(2, '0')}:${us[5]}:${second}`;
+    return `${year}-${month}-${day}T${String(hour).padStart(2, '0')}:${minute}:${second}`;
   }
   const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
   if (!iso) return null;
   return `${iso[1]}-${iso[2]}-${iso[3]}T${iso[4]}:${iso[5]}:${iso[6] || '00'}`;
+}
+
+function excelSerialToStamp(serial: number): string {
+  const utc = new Date(Date.UTC(1899, 11, 30) + Math.round(serial * 86400000));
+  const part = (value: number) => String(value).padStart(2, '0');
+  return `${utc.getUTCFullYear()}-${part(utc.getUTCMonth() + 1)}-${part(utc.getUTCDate())}T${part(utc.getUTCHours())}:${part(utc.getUTCMinutes())}:${part(utc.getUTCSeconds())}`;
 }
 
 export interface CrewRequestParseResult {
@@ -40,10 +49,14 @@ const REQUIRED_HEADERS = ['choose an action', 'volunteer name', 'your name', 'yo
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function cell(row: Record<string, unknown>, header: string): string {
+function rawCell(row: Record<string, unknown>, header: string): unknown {
   const key = Object.keys(row).find((item) => item.trim().toLowerCase() === header);
   if (!key) return '';
-  const value = row[key];
+  return row[key];
+}
+
+function cell(row: Record<string, unknown>, header: string): string {
+  const value = rawCell(row, header);
   if (value == null) return '';
   return String(value).trim();
 }
@@ -78,7 +91,7 @@ export function parseCrewRequestRows(rows: Record<string, unknown>[]): CrewReque
     }
 
     const id = cell(row, 'id');
-    const importStamp = canonicalCompletionTime(cell(row, 'completion time'));
+    const importStamp = canonicalCompletionTime(rawCell(row, 'completion time'));
     const importKey = importStamp ? `crew-form-time:${importStamp}` : (id ? `crew-form:${id}` : null);
     if (importKey && seen.has(importKey)) {
       skipped += 1;
