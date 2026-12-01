@@ -1,8 +1,8 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-12-01  
 **Current branch:** main  
-**Working on:** v1.57.0 is live. LIVE green CT135. STANDBY blue CT133 has `main` (`fbf033b`). iOS build 23 on TestFlight. Android version code 26 already on Play internal. Hub dates stay paused.
+**Working on:** Shipping help resolve, scroll fix, and crew-import completion times. LIVE green CT135. STANDBY blue CT133. Hub dates stay paused.
 
 ---
 
@@ -10,7 +10,7 @@
 v1.57.0 is shipped. LIVE stays green CT135. STANDBY blue CT133 was deployed from `main` (`fbf033b`) through the blue-green MCP. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in flight. SSH to `ldc` and `ldc-staging` uses `~/.ssh/homelab_root` through `ProxyJump prox`. The MCP deploy path works again. Traffic was not switched.
+Release the standby fixes. Help can be resolved. Pages keep their scroll position. Crew imports match completion time. The October 212 rows have those times stored and were not recreated.
 
 ### Recent completions
 - ✅ Restored homelab SSH and deployed with the blue-green MCP (2026-11-27, recorded 2026-11-30). STANDBY blue CT133 (`http://10.92.3.34:3001`) health check passed. LIVE stays green CT135. No traffic switch. The first deploy in that session restarted GREEN because HAProxy was unreachable and the status read called GREEN standby.

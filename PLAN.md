@@ -1,6 +1,6 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-12-01  
 **Current phase:** Region work queue  
 **Status:** v1.57.0 is LIVE on green (CT135). STANDBY blue (CT133) has `main` (`fbf033b`). Hub dates are paused. Traffic was not switched.
 
