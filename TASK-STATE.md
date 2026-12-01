@@ -2,17 +2,18 @@
 
 **Last updated:** 2026-12-01  
 **Current branch:** main  
-**Working on:** Shipping help resolve, scroll fix, and crew-import completion times. LIVE green CT135. STANDBY blue CT133. Hub dates stay paused.
+**Working on:** v1.58.0 is live. Hub dates stay paused.
 
 ---
 
 ## Current Task
-v1.57.0 is shipped. LIVE stays green CT135. STANDBY blue CT133 was deployed from `main` (`fbf033b`) through the blue-green MCP. Hub dates stay paused.
+v1.58.0 is shipped (`89c7baf`). LIVE is blue CT133. STANDBY is green CT135, synced. Hub dates stay paused.
 
 ### What I'm doing right now
-Release the standby fixes. Help can be resolved. Pages keep their scroll position. Crew imports match completion time. The October 212 rows have those times stored and were not recreated.
+Nothing in flight. Help can be resolved. Pages keep their scroll position. Crew imports match completion time.
 
 ### Recent completions
+- ✅ Shipped v1.58.0 (`89c7baf`). qa-01 full suite 114 passed, plus the help-resolve test. LIVE blue CT133. STANDBY green CT135 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.0
 - ✅ Restored homelab SSH and deployed with the blue-green MCP (2026-11-27, recorded 2026-11-30). STANDBY blue CT133 (`http://10.92.3.34:3001`) health check passed. LIVE stays green CT135. No traffic switch. The first deploy in that session restarted GREEN because HAProxy was unreachable and the status read called GREEN standby.
 - ✅ Shipped v1.57.0 (`e00a5c6`). qa-01 full suite plus the directory-account test. LIVE green CT135. STANDBY blue CT133 synced. iOS build 23. Android version code 26. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.57.0
 - ✅ iOS archive retries actool until Assets.car exists, then writes the app-icon plist (`c7e7b3c`). It does not kill the storyboard ibtoold.

@@ -18,8 +18,10 @@ purpose: Scratchpad for today's discoveries (promote on /end-day)
 - Crew import identity is the form completion time. Response ID remains only when the sheet has no completion time.
 
 ### Blockers / Risks
-- LIVE still matches crew imports by response ID until this ship. Do not upload the October file to LIVE.
+- None for this release. Both nodes run v1.58.0. The October file stays out of the importer.
 
 ### Links / Commands
-- STANDBY blue CT133 http://10.92.3.34:3001
-- Commits 1406d55, 4f1ab83 
+- LIVE blue CT133 http://10.92.3.34:3001
+- STANDBY green CT135 http://10.92.3.25:3001
+- Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.0
+- Commits 1406d55, 4f1ab83, 76ed008, 89c7baf 
