@@ -8,6 +8,7 @@ import { scheduleLabel, type ProcessCadence, type ProcessCustomUnit } from '@/li
 import { byTime, publishedOn } from '@/lib/published-date';
 import { userError } from '@/lib/user-error';
 import { calendarToday, completionEmailOff, formatCalendarDate, isOverdue } from '@/lib/work-items';
+import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 
 interface Person {
   id: string;
@@ -29,8 +30,13 @@ interface WorkNote {
   parentId?: string | null;
   kind: 'NOTE' | 'HELP';
   body: string;
+  resolvedAt?: string | null;
   createdAt: string;
   author: Person;
+}
+
+function isOpenHelp(note: { kind: string; parentId?: string | null; resolvedAt?: string | null }) {
+  return note.kind === 'HELP' && !note.parentId && !note.resolvedAt;
 }
 
 export interface WorkItem {
@@ -139,6 +145,7 @@ export default function WorkPage() {
   const [bulkAssigneeId, setBulkAssigneeId] = useState('');
   const [assigning, setAssigning] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(0);
   const [newestFirst, setNewestFirst] = useState(true);
@@ -151,8 +158,9 @@ export default function WorkPage() {
   const loadGeneration = useRef(0);
   const emailOverride = useRef(new Map<string, boolean>());
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options?: { keepPlace?: boolean }) => {
     const generation = ++loadGeneration.current;
+    const place = options?.keepPlace ? currentScrollY() : null;
     setError('');
     try {
       const response = await fetch('/api/v1/work-items', { cache: 'no-store' });
@@ -169,6 +177,7 @@ export default function WorkPage() {
         }
       }
       setData({ ...body, items });
+      if (place != null) keepScroll(place);
     } catch {
       if (generation !== loadGeneration.current) return;
       setError(userError(0, '', 'Could not load work'));
@@ -185,13 +194,33 @@ export default function WorkPage() {
     };
     window.addEventListener('cg-filter-changed', onGroupChange);
     const refresh = window.setInterval(() => {
-      if (document.visibilityState === 'visible') load();
+      if (document.visibilityState === 'visible') load({ keepPlace: true });
     }, 20000);
     return () => {
       window.removeEventListener('cg-filter-changed', onGroupChange);
       window.clearInterval(refresh);
     };
   }, [load]);
+
+  async function resolveHelp(itemId: string, noteId: string) {
+    setResolvingId(noteId);
+    setError('');
+    try {
+      const response = await fetch(`/api/v1/work-items/${itemId}/notes/${noteId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolved: true }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(userError(response.status, body.error, 'Could not resolve the help request'));
+        return;
+      }
+      await load({ keepPlace: true });
+    } finally {
+      setResolvingId(null);
+    }
+  }
 
   const needsDate = form.timingKind === 'DEADLINE' || form.timingKind === 'PROJECT_DATE';
 
@@ -507,7 +536,7 @@ export default function WorkPage() {
     newestFirst,
   );
   const processes = byTime(data?.processes || [], (process) => process.publishedAt, newestFirst);
-  const helpItems = openItems.filter((item) => (item.notes || []).some((note) => note.kind === 'HELP'));
+  const helpItems = openItems.filter((item) => (item.notes || []).some(isOpenHelp));
   const currentUserId = data?.currentUserId || '';
   const canAssign = Boolean(data?.canAssign);
   const canRun = Boolean(data?.canRun);
@@ -523,6 +552,7 @@ export default function WorkPage() {
     if (processPage !== processView.current) setProcessPage(processView.current);
   }, [page, donePage, processPage, openView.current, doneView.current, processView.current]);
 
+  const scrolledHash = useRef('');
   useEffect(() => {
     if (loading || !data) return;
     const hash = window.location.hash;
@@ -536,6 +566,9 @@ export default function WorkPage() {
       setPage(target);
       return;
     }
+    const token = `${hash}:${target}`;
+    if (scrolledHash.current === token) return;
+    scrolledHash.current = token;
     document.getElementById(`work-${id}`)?.scrollIntoView({ block: 'start' });
   }, [loading, data, newestFirst, page, pageSize]);
 
@@ -832,14 +865,24 @@ export default function WorkPage() {
                 Help requested ({helpItems.length})
               </h2>
               <ul className="space-y-2">
-                {helpItems.map((item) => {
-                  const latest = [...(item.notes || [])].reverse().find((note) => note.kind === 'HELP');
-                  return (
-                    <li key={item.id} className="text-sm text-amber-950">
-                      <a href={`#work-${item.id}`} className="font-medium hover:underline">{item.title}</a>
-                      {latest ? ` — ${latest.body}` : ''}
+                {helpItems.flatMap((item) => {
+                  const openHelp = (item.notes || []).filter(isOpenHelp);
+                  return openHelp.map((note) => (
+                    <li key={note.id} className="flex flex-col gap-2 text-sm text-amber-950 sm:flex-row sm:items-start sm:justify-between">
+                      <p className="min-w-0">
+                        <a href={`#work-${item.id}`} className="font-medium hover:underline">{item.title}</a>
+                        {` — ${note.body}`}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={resolvingId === note.id}
+                        onClick={() => { resolveHelp(item.id, note.id).catch(() => undefined); }}
+                        className="shrink-0 px-3 py-2 min-h-[44px] rounded-md bg-amber-900 text-white text-sm font-medium disabled:opacity-60"
+                      >
+                        {resolvingId === note.id ? 'Resolving…' : 'Resolve'}
+                      </button>
                     </li>
-                  );
+                  ));
                 })}
               </ul>
             </section>
@@ -993,7 +1036,7 @@ export default function WorkPage() {
                   onClaim={() => claim(item.id)}
                   onStart={() => startWorkItem(item.id)}
                   onDone={() => setStatus(item.id, 'DONE')}
-                  onChanged={load}
+                  onChanged={() => load({ keepPlace: true })}
                   onEmailChange={rememberEmail}
                   onEdit={beginEdit}
                 />
@@ -1039,7 +1082,7 @@ export default function WorkPage() {
                     onClaim={() => claim(item.id)}
                     onStart={() => startWorkItem(item.id)}
                     onDone={() => setStatus(item.id, 'OPEN')}
-                    onChanged={load}
+                    onChanged={() => load({ keepPlace: true })}
                     onEmailChange={rememberEmail}
                     onEdit={beginEdit}
                   />
@@ -1187,6 +1230,7 @@ export function NoteList({
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [reply, setReply] = useState('');
   const [saving, setSaving] = useState(false);
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const marked = useRef(false);
   const top = notes.filter((note) => !note.parentId);
@@ -1197,6 +1241,26 @@ export function NoteList({
     marked.current = true;
     await fetch(`/api/v1/work-items/${itemId}/help-read`, { method: 'POST' });
     await onChanged();
+  }
+
+  async function resolveNote(noteId: string) {
+    setResolvingId(noteId);
+    setError('');
+    try {
+      const response = await fetch(`/api/v1/work-items/${itemId}/notes/${noteId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolved: true }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(userError(response.status, body.error, 'Could not resolve the help request'));
+        return;
+      }
+      await onChanged();
+    } finally {
+      setResolvingId(null);
+    }
   }
 
   async function sendReply(parentId: string) {
@@ -1252,10 +1316,10 @@ export function NoteList({
                 ))}
               </ul>
             )}
-            {entry.kind === 'HELP' && (
-              <div className="mt-2">
+            {entry.kind === 'HELP' && !entry.resolvedAt && (
+              <div className="mt-2 flex flex-wrap items-start gap-3">
                 {replyTo === entry.id ? (
-                  <div className="space-y-2">
+                  <div className="w-full space-y-2">
                     <textarea
                       rows={2}
                       value={reply}
@@ -1264,25 +1328,49 @@ export function NoteList({
                       className="w-full rounded-md border border-amber-300 px-3 py-2 text-gray-900"
                     />
                     {error && <p className="text-red-700">{error}</p>}
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => sendReply(entry.id)}
-                      className="px-3 py-2 min-h-[44px] rounded-md bg-gray-900 text-white text-sm font-medium disabled:opacity-60"
-                    >
-                      {saving ? 'Sending…' : 'Reply'}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => sendReply(entry.id)}
+                        className="px-3 py-2 min-h-[44px] rounded-md bg-gray-900 text-white text-sm font-medium disabled:opacity-60"
+                      >
+                        {saving ? 'Sending…' : 'Reply'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={resolvingId === entry.id}
+                        onClick={() => { resolveNote(entry.id).catch(() => undefined); }}
+                        className="px-3 py-2 min-h-[44px] rounded-md bg-amber-900 text-white text-sm font-medium disabled:opacity-60"
+                      >
+                        {resolvingId === entry.id ? 'Resolving…' : 'Resolve'}
+                      </button>
+                    </div>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setReplyTo(entry.id)}
-                    className="text-sm font-medium text-amber-900 hover:underline"
-                  >
-                    Reply
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setReplyTo(entry.id)}
+                      className="text-sm font-medium text-amber-900 hover:underline"
+                    >
+                      Reply
+                    </button>
+                    <button
+                      type="button"
+                      disabled={resolvingId === entry.id}
+                      onClick={() => { resolveNote(entry.id).catch(() => undefined); }}
+                      className="px-3 py-2 min-h-[44px] rounded-md bg-amber-900 text-white text-sm font-medium disabled:opacity-60"
+                    >
+                      {resolvingId === entry.id ? 'Resolving…' : 'Resolve'}
+                    </button>
+                    {error && <p className="w-full text-red-700">{error}</p>}
+                  </>
                 )}
               </div>
+            )}
+            {entry.kind === 'HELP' && entry.resolvedAt && (
+              <p className="mt-2 text-sm font-medium text-green-800">Resolved {formatDone(entry.resolvedAt)}</p>
             )}
           </li>
         );

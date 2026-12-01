@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ClipboardList } from 'lucide-react';
 import { WorkRow, type WorkItem } from '@/app/work/page';
 import { userError } from '@/lib/user-error';
+import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 
 interface WorkResponse {
   canAssign: boolean;
@@ -21,8 +22,9 @@ export default function MyWorkPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const loadGeneration = useRef(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options?: { keepPlace?: boolean }) => {
     const generation = ++loadGeneration.current;
+    const place = options?.keepPlace ? currentScrollY() : null;
     setError('');
     try {
       const response = await fetch('/api/v1/work-items', { cache: 'no-store' });
@@ -33,6 +35,7 @@ export default function MyWorkPage() {
         return;
       }
       setData(body);
+      if (place != null) keepScroll(place);
     } catch {
       if (generation !== loadGeneration.current) return;
       setError(userError(0, '', 'Could not load your work'));
@@ -49,7 +52,7 @@ export default function MyWorkPage() {
     };
     window.addEventListener('cg-filter-changed', onGroupChange);
     const refresh = window.setInterval(() => {
-      if (document.visibilityState === 'visible') load();
+      if (document.visibilityState === 'visible') load({ keepPlace: true });
     }, 20000);
     return () => {
       window.removeEventListener('cg-filter-changed', onGroupChange);
@@ -71,7 +74,7 @@ export default function MyWorkPage() {
         setError(userError(response.status, body.error, 'Could not start the work'));
         return;
       }
-      await load();
+      await load({ keepPlace: true });
     } finally {
       setBusyId(null);
     }
@@ -91,7 +94,7 @@ export default function MyWorkPage() {
         setError(userError(response.status, body.error, 'Could not update the work'));
         return;
       }
-      await load();
+      await load({ keepPlace: true });
     } finally {
       setBusyId(null);
     }
@@ -138,7 +141,7 @@ export default function MyWorkPage() {
               onClaim={() => undefined}
               onStart={() => startWorkItem(item.id)}
               onDone={() => setStatus(item.id, 'DONE')}
-              onChanged={load}
+              onChanged={() => load({ keepPlace: true })}
               onEdit={(item) => router.push(`/work?edit=${item.id}`)}
             />
           ))}
@@ -159,7 +162,7 @@ export default function MyWorkPage() {
                     onClaim={() => undefined}
                     onStart={() => startWorkItem(item.id)}
                     onDone={() => setStatus(item.id, 'OPEN')}
-                    onChanged={load}
+                    onChanged={() => load({ keepPlace: true })}
                     onEdit={(item) => router.push(`/work?edit=${item.id}`)}
                   />
                 ))}

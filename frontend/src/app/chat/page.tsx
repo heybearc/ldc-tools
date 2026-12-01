@@ -4,6 +4,7 @@ import { ClipboardEvent, FormEvent, Suspense, useCallback, useEffect, useRef, us
 import { useSearchParams } from 'next/navigation';
 import { pastedChatText, splitChatLinks } from '@/lib/chat-links';
 import { userError } from '@/lib/user-error';
+import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
 
 interface Person {
@@ -138,6 +139,7 @@ function ChatScreen() {
 
   const loadMessages = useCallback(async (channelId: string, after?: string | null) => {
     const requestId = messageRequest.current;
+    const place = after ? currentScrollY() : null;
     const query = after ? `?after=${encodeURIComponent(after)}` : '';
     let response: Response;
     try {
@@ -167,6 +169,7 @@ function ChatScreen() {
     });
     if (requestId !== messageRequest.current) return;
     if (incoming.length > 0) newest.current = incoming[incoming.length - 1].createdAt;
+    if (place != null) keepScroll(place);
     if (holdUnread.current === channelId) return;
     const generation = readGeneration.current;
     const readResponse = await fetch(`/api/v1/chat/channels/${channelId}/read`, { method: 'POST' });

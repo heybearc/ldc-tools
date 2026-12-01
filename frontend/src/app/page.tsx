@@ -76,7 +76,7 @@ export default function HomePage() {
             status: string;
             claimable: boolean;
             assignee: { id: string } | null;
-              notes?: Array<{ kind: string }>;
+              notes?: Array<{ kind: string; parentId?: string | null; resolvedAt?: string | null }>;
               helpUnread?: boolean;
             }>;
           const open = items.filter((item) => item.status === 'OPEN');
@@ -86,7 +86,7 @@ export default function HomePage() {
             ...current,
             available: open.filter((item) => item.claimable && !item.assignee).length + (work.processes?.length || 0),
             mine: assigned.length,
-            help: open.filter((item) => (item.notes || []).some((note) => note.kind === 'HELP')).length,
+            help: open.filter((item) => (item.notes || []).some((note) => note.kind === 'HELP' && !note.parentId && !note.resolvedAt)).length,
             unread: open.filter((item) => item.helpUnread).length,
           }));
         }

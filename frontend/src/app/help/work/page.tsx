@@ -64,8 +64,8 @@ export default async function WorkHelpPage() {
             A published process is listed as available. A draft is not. Claiming a standalone process keeps every task inside that process. A project process is started from Processes after you choose the project. Finishing the process marks that one work item done.
             Anyone on the work list can add a note or ask for help on a task. A help request is listed at the top of Work.
             If email is already configured, the Personnel Contact and Assistant are told. Support is not.
-            They can reply on the request. A new reply shows as unread until they open it. The person who asked also sees unread replies.
-            The work list refreshes while it is open. Your assigned tasks are on My Work, and a short list of them is on the dashboard.
+            They can reply on the request, or choose Resolve when it is handled. A resolved request leaves the Help requested list. A new reply shows as unread until they open it. The person who asked also sees unread replies.
+            The work list refreshes while it is open and stays where you left it. Your assigned tasks are on My Work, and a short list of them is on the dashboard.
           </p>
         </div>
       </div>

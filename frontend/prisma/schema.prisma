@@ -1164,6 +1164,7 @@ model WorkNote {
   parentId   String?
   kind       WorkNoteKind
   body       String       @db.Text
+  resolvedAt DateTime?
   createdAt  DateTime     @default(now())
 
   workItem   WorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)

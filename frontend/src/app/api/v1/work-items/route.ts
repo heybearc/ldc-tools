@@ -55,6 +55,7 @@ function serialize(item: {
     parentId?: string | null;
     kind: 'NOTE' | 'HELP';
     body: string;
+    resolvedAt?: Date | null;
     createdAt: Date;
     author: { id: string; name: string | null; email: string };
   }>;
@@ -93,6 +94,7 @@ function serialize(item: {
       parentId: note.parentId || null,
       kind: note.kind,
       body: note.body,
+      resolvedAt: note.resolvedAt ? note.resolvedAt.toISOString() : null,
       createdAt: note.createdAt.toISOString(),
       author: note.author,
     })),
@@ -118,14 +120,14 @@ function loadAssignLists(constructionGroupId: string) {
 function itemHelpUnread(
   item: {
     assigneeId?: string | null;
-    notes?: Array<{ id: string; parentId?: string | null; kind: string; authorId?: string; createdAt: Date; author: { id: string } }>;
+    notes?: Array<{ id: string; parentId?: string | null; kind: string; resolvedAt?: Date | null; authorId?: string; createdAt: Date; author: { id: string } }>;
   },
   userId: string,
   isLead: boolean,
   readAt: Date | null,
 ) {
   const notes = item.notes || [];
-  const help = notes.filter((note) => note.kind === 'HELP' && !note.parentId);
+  const help = notes.filter((note) => note.kind === 'HELP' && !note.parentId && !note.resolvedAt);
   if (help.length === 0) return false;
   const asked = help.some((note) => note.author.id === userId);
   const assigned = item.assigneeId === userId;
