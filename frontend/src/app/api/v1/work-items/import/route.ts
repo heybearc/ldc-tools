@@ -60,17 +60,26 @@ export async function POST(request: NextRequest) {
     }
 
     const keys = parsed.rows.map((row) => row.importKey).filter((key): key is string => Boolean(key));
-    const existing = keys.length
+    const stamps = parsed.rows.map((row) => row.importStamp).filter((stamp): stamp is string => Boolean(stamp));
+    const existing = keys.length || stamps.length
       ? await prisma.workItem.findMany({
           where: {
             constructionGroupId,
-            importKey: { in: keys },
+            OR: [
+              ...(keys.length ? [{ importKey: { in: keys } }] : []),
+              ...(stamps.length ? [{ importStamp: { in: stamps } }] : []),
+            ],
           },
-          select: { importKey: true },
+          select: { importKey: true, importStamp: true },
         })
       : [];
     const existingKeys = new Set(existing.map((item) => item.importKey));
-    const fresh = parsed.rows.filter((row) => !row.importKey || !existingKeys.has(row.importKey));
+    const existingStamps = new Set(existing.map((item) => item.importStamp));
+    const fresh = parsed.rows.filter((row) => {
+      if (row.importKey && existingKeys.has(row.importKey)) return false;
+      if (row.importStamp && existingStamps.has(row.importStamp)) return false;
+      return true;
+    });
 
     if (fresh.length > 0) {
       await prisma.workItem.createMany({
@@ -85,6 +94,7 @@ export async function POST(request: NextRequest) {
           requestorEmail: row.requestorEmail,
           notifyRequestor: Boolean(row.requestorEmail),
           importKey: row.importKey,
+          importStamp: row.importStamp,
           createdById: session.user.id,
         })),
       });

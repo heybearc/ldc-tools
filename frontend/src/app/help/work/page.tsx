@@ -53,7 +53,7 @@ export default async function WorkHelpPage() {
           <h2>Import crew requests</h2>
           <p>
             Personnel can import the Microsoft Form spreadsheet from Work. Each row becomes a claimable task
-            with the requestor, volunteer, crew, project roster, and comments. Importing the same spreadsheet again
+            with the requestor, volunteer, crew, project roster, and comments. A response is recognized by its completion time, so the same download is skipped and a refreshed form that starts the ID at 1 again still imports. Importing the same spreadsheet again
             does not add those rows a second time. The signed-in team gets the same available-work email, listing each new title. Marking the task Finished keeps the requestor on it. If email is
             already configured, the requestor is told. A Bethel or jwpub.org address is not emailed.
           </p>
