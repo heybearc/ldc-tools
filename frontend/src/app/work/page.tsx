@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ClipboardList, Plus, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { isAirgappedEmail } from '@/lib/reachable-email';
@@ -105,6 +105,94 @@ const EMPTY_FORM = {
 function personName(person: Person | null) {
   if (!person) return 'Unassigned';
   return person.name || person.email;
+}
+
+function AssigneeField({
+  people,
+  value,
+  onChange,
+  emptyLabel,
+}: {
+  people: Person[];
+  value: string;
+  onChange: (id: string) => void;
+  emptyLabel: string;
+}) {
+  const listId = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const selected = people.find((person) => person.id === value) || null;
+  const needle = query.trim().toLowerCase();
+  const shown = needle
+    ? people.filter((person) => `${personName(person)} ${person.email}`.toLowerCase().includes(needle))
+    : people;
+
+  useEffect(() => {
+    function close(event: MouseEvent) {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+
+  function choose(id: string) {
+    onChange(id);
+    setQuery('');
+    setOpen(false);
+  }
+
+  return (
+    <div className="relative mt-1" ref={box}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((current) => !current)}
+        className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left text-sm min-h-[44px]"
+      >
+        <span>{selected ? personName(selected) : emptyLabel}</span>
+        <span aria-hidden className="text-gray-400">▾</span>
+      </button>
+      {open && (
+        <div className="absolute z-20 mt-1 w-full rounded-md border border-gray-200 bg-white shadow-lg">
+          <input
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a person"
+            className="w-full border-b border-gray-200 px-3 py-2 text-sm min-h-[44px]"
+          />
+          <ul id={listId} role="listbox" className="max-h-60 overflow-y-auto py-1">
+            <li role="option" aria-selected={value === ''}>
+              <button
+                type="button"
+                onClick={() => choose('')}
+                className="w-full px-3 py-2 min-h-[44px] text-left text-sm text-gray-900 hover:bg-gray-50"
+              >
+                {emptyLabel}
+              </button>
+            </li>
+            {shown.map((person) => (
+              <li key={person.id} role="option" aria-selected={person.id === value}>
+                <button
+                  type="button"
+                  onClick={() => choose(person.id)}
+                  className="w-full px-3 py-2 min-h-[44px] text-left text-sm text-gray-900 hover:bg-gray-50"
+                >
+                  {personName(person)}
+                </button>
+              </li>
+            ))}
+            {shown.length === 0 && (
+              <li className="px-3 py-3 text-sm text-gray-500">No one matches.</li>
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function applyNotify(items: WorkItem[], overrides: Map<string, boolean>): WorkItem[] {
@@ -788,19 +876,15 @@ export default function WorkPage() {
                 ))}
               </select>
             </label>
-            <label className="block">
+            <div className="block">
               <span className="text-sm font-medium text-gray-700">Assign to</span>
-              <select
+              <AssigneeField
+                people={data.teammates || []}
                 value={form.assigneeId}
-                onChange={(event) => setForm({ ...form, assigneeId: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 bg-white"
-              >
-                <option value="">Unassigned</option>
-                {(data.teammates || []).map((person) => (
-                  <option key={person.id} value={person.id}>{personName(person)}</option>
-                ))}
-              </select>
-            </label>
+                onChange={(assigneeId) => setForm({ ...form, assigneeId })}
+                emptyLabel="Unassigned"
+              />
+            </div>
             <label className="flex items-center gap-2 min-h-[44px] text-sm text-gray-800">
               <input
                 type="checkbox"
@@ -996,19 +1080,15 @@ export default function WorkPage() {
                 </div>
                 {canAssign && (
                   <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-                    <label className="block flex-1">
+                    <div className="block flex-1">
                       <span className="text-sm font-medium text-gray-700">Assign to</span>
-                      <select
+                      <AssigneeField
+                        people={data?.teammates || []}
                         value={bulkAssigneeId}
-                        onChange={(event) => setBulkAssigneeId(event.target.value)}
-                        className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 bg-white"
-                      >
-                        <option value="">Choose a person</option>
-                        {data?.teammates.map((person) => (
-                          <option key={person.id} value={person.id}>{personName(person)}</option>
-                        ))}
-                      </select>
-                    </label>
+                        onChange={setBulkAssigneeId}
+                        emptyLabel="Choose a person"
+                      />
+                    </div>
                     <button
                       type="button"
                       disabled={assigning || !bulkAssigneeId || selectedIds.length === 0}

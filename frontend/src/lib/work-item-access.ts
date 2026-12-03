@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import type { CGScope } from '@/lib/cg-scope';
-import { isPersonnelRole } from '@/lib/work-items';
+import { isPersonnelRole, PERSONNEL_ROLE_CODES } from '@/lib/work-items';
+
+const ASSIGNABLE_STATUS = ['ACTIVE', 'INVITED'] as const;
 
 function userInGroupWhere(constructionGroupId: string) {
   return {
@@ -8,6 +10,37 @@ function userInGroupWhere(constructionGroupId: string) {
     OR: [
       { volunteer: { isActive: true, constructionGroupId } },
       { volunteerId: null, constructionGroupId },
+    ],
+  };
+}
+
+/** Signed-in accounts plus the Personnel team, including invited accounts and contacts whose volunteer record is inactive. */
+export function assignableUserWhere(constructionGroupId: string) {
+  const personnelRole = {
+    isActive: true,
+    endDate: null,
+    roleCode: { in: [...PERSONNEL_ROLE_CODES] },
+  };
+  return {
+    OR: [
+      userInGroupWhere(constructionGroupId),
+      {
+        status: { in: [...ASSIGNABLE_STATUS] },
+        OR: [
+          {
+            personnelContacts: {
+              some: { isActive: true, endDate: null, constructionGroupId },
+            },
+          },
+          {
+            volunteer: {
+              isActive: true,
+              constructionGroupId,
+              roles: { some: personnelRole },
+            },
+          },
+        ],
+      },
     ],
   };
 }
@@ -130,7 +163,7 @@ export async function activeUserInGroup(userId: string, constructionGroupId: str
   const user = await prisma.user.findFirst({
     where: {
       id: userId,
-      ...userInGroupWhere(constructionGroupId),
+      ...assignableUserWhere(constructionGroupId),
     },
     select: { id: true, name: true, email: true, role: true },
   });

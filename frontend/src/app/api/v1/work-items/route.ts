@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { getCGScope, withCGFilter } from '@/lib/cg-scope';
-import { activeUserInGroup, canEditWorkItem, canPostWork, canRunWork, isPersonnelLead, projectInGroup, userInGroupWhere } from '@/lib/work-item-access';
+import { activeUserInGroup, assignableUserWhere, canEditWorkItem, canPostWork, canRunWork, isPersonnelLead, projectInGroup } from '@/lib/work-item-access';
 import { dueOnDate, timingLabel, validateWorkItemInput } from '@/lib/work-items';
 import { hiddenReleaseCheckProcess, hiddenReleaseCheckWork } from '@/lib/release-check-cleanup';
 import { assigneeToNotify, enteredClaimPool } from '@/lib/work-available-notice';
@@ -105,7 +105,7 @@ function serialize(item: {
 function loadAssignLists(constructionGroupId: string) {
   return Promise.all([
     prisma.user.findMany({
-      where: userInGroupWhere(constructionGroupId),
+      where: assignableUserWhere(constructionGroupId),
       select: { id: true, name: true, email: true },
       orderBy: [{ name: 'asc' }, { email: 'asc' }],
     }),
