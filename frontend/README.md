@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.58.0**
+Current: **1.58.1**
 
 ## Version History
+- **v1.58.1** (2026-12-04) - Assign to lists the whole Personnel team, including people who have been invited
 - **v1.58.0** (2026-12-01) - Help requests can be resolved, pages stay where you left them, and a refreshed crew form still imports
 - **v1.57.0** (2026-11-27) - Directory people stay in the directory, and work alerts go to Personnel
 - **v1.56.0** (2026-11-27) - Shared reference links, and the whole group is told when work is waiting
