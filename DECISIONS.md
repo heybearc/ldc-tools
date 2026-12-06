@@ -118,6 +118,16 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Decision:** From this Mac, SSH to `ldc` and `ldc-staging` uses `~/.ssh/homelab_root` through `ProxyJump prox`. Deploys go through `deploy_to_standby`. Before that call, `get_deployment_status` must show a real HAProxy backend. If `10.92.3.0/24` is following Tailscale, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` first. Do not deploy while the backend is `error`.
 - **Why:** That VLAN was matching Tailscale's `10.0.0.0/8`. Status marked both nodes down, and the first deploy restarted GREEN, which was LIVE.
 
+## D-LDC-020: Crew import identity is the completion time
+- **Date:** 2026-12-01
+- **Applies to:** ldc-tools crew-request import
+- **Decision:** A crew-update row is recognized by the form completion time. The response ID is used only when the sheet has no completion time.
+
+## D-LDC-021: Assign to includes the Personnel team
+- **Date:** 2026-12-04
+- **Applies to:** ldc-tools work assignment
+- **Decision:** Assign to lists signed-in accounts in the construction group plus Personnel contacts and Personnel roles, including invited accounts and a contact whose volunteer record is inactive. A directory person with no sign-in account is not assignable.
+
 ## D-LDC-013: Team chat is separate from help
 - **Date:** 2026-10-30
 - **Decision:** Each construction group has one team room and direct messages, with browser notifications after the person turns them on. Help stays a note on the work item and emails only the Personnel Contact and Assistant.

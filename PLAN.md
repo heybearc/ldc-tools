@@ -1,8 +1,8 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-12-01  
+**Last updated:** 2026-12-06  
 **Current phase:** Region work queue  
-**Status:** v1.58.0 is LIVE on blue (CT133). STANDBY green (CT135) is synced. Hub dates are paused.
+**Status:** v1.58.1 is LIVE on green (CT135). STANDBY blue (CT133) is synced. Hub dates are paused.
 
 ---
 
@@ -52,6 +52,7 @@
 - [x] Chat stays on screen and a web address is a link. `/ship` v1.55.1 (`d882a1a`). LIVE blue CT133. STANDBY green CT135 synced at `1f5318d`. iOS build 19. Android version code 25.
 - [x] References, group work alerts, Personnel-only accounts, and Cloudigan Mail. `/ship` v1.57.0 (`e00a5c6`). iOS build 23. Android version code 26.
 - [x] Homelab SSH and MCP deploy path restored. STANDBY blue CT133 deployed from `main`. LIVE stays green. No traffic switch.
+- [x] Assign to lists the Personnel team, including invited people. `/ship` v1.58.1 (`8f26dbe`). LIVE green CT135. STANDBY blue CT133 synced. No phone build.
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)

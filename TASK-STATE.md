@@ -1,18 +1,19 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-01  
+**Last updated:** 2026-12-06  
 **Current branch:** main  
-**Working on:** v1.58.0 is live. Hub dates stay paused.
+**Working on:** v1.58.1 is live. Hub dates stay paused.
 
 ---
 
 ## Current Task
-v1.58.0 is shipped (`89c7baf`). LIVE is blue CT133. STANDBY is green CT135, synced. Hub dates stay paused.
+v1.58.1 is shipped (`8f26dbe`). LIVE is green CT135. STANDBY is blue CT133, synced. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in flight. Help can be resolved. Pages keep their scroll position. Crew imports match completion time.
+Nothing in flight. Assign to lists the Personnel team, including invited people.
 
 ### Recent completions
+- ✅ Shipped v1.58.1 (`8f26dbe`). qa-01 directory gate plus the assign-team test. LIVE green CT135. STANDBY blue CT133 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.1
 - ✅ Shipped v1.58.0 (`89c7baf`). qa-01 full suite 114 passed, plus the help-resolve test. LIVE blue CT133. STANDBY green CT135 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.0
 - ✅ Restored homelab SSH and deployed with the blue-green MCP (2026-11-27, recorded 2026-11-30). STANDBY blue CT133 (`http://10.92.3.34:3001`) health check passed. LIVE stays green CT135. No traffic switch. The first deploy in that session restarted GREEN because HAProxy was unreachable and the status read called GREEN standby.
 - ✅ Shipped v1.57.0 (`e00a5c6`). qa-01 full suite plus the directory-account test. LIVE green CT135. STANDBY blue CT133 synced. iOS build 23. Android version code 26. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.57.0
@@ -79,7 +80,7 @@ Nothing in flight. Help can be resolved. Pages keep their scroll position. Crew 
 - ✅ `Host ldc` now points at blue `10.92.3.34`
 
 ### Exact Next Command
-Hub dates stay paused. After a reboot, restore the `10.92.3.0/24` LAN route before the next MCP deploy. Do not switch traffic unless a release is ready.
+Hub dates stay paused. Nothing is waiting to ship. After a reboot, restore the `10.92.3.0/24` LAN route before the next MCP deploy.
 
 ---
 
@@ -91,6 +92,7 @@ Hub dates stay paused. After a reboot, restore the `10.92.3.0/24` LAN route befo
 - 37 open crew requests have completion email turned off.
 - Play internal test 1.0.1 (8) is Available to internal testers. Download test app still returns Item not found. Opt-in works for corylallen@gmail.com. Countries column is blank and not editable on this track.
 - Play bundle: `/Users/cory/Downloads/ldc-tools-1.0.1-version-code-8.aab`. Emulator APK is 1.0.1 version code 7.
+- Cory L Test (`corylallen@gmail.com`) is Personnel Support and has no sign-in account, so Assign to cannot list that name.
 - Hart + Miller-Sieving parked on trade team TBD until a real trade is known
 - ~9 TC Support without crew → parked as TT Support on an inferred team
 - Persons list has current roles and no start or end dates. Incomplete crew roles are left unchanged.
@@ -98,4 +100,4 @@ Hub dates stay paused. After a reboot, restore the `10.92.3.0/24` LAN route befo
 ---
 
 ## Exact Next Command
-Hub dates stay paused. After a reboot, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy, then `get_deployment_status` for `ldc-tools`. Do not switch traffic unless a release is ready.
+Hub dates stay paused. Nothing is waiting to ship. After a reboot, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy, then `get_deployment_status` for `ldc-tools`.
