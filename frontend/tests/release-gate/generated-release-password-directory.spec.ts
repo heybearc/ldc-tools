@@ -123,6 +123,8 @@ test('one task can be assigned to more than one person', async ({ page }) => {
   const rows = found?.assignees || [];
   expect(rows.map((person: { id: string }) => person.id).sort()).toEqual([currentId, second.user.id].sort());
 
+  const began = await page.request.patch(`/api/v1/work-items/${item.id}`, { data: { start: true } });
+  expect(began.ok()).toBeTruthy();
   const done = await page.request.patch(`/api/v1/work-items/${item.id}`, { data: { status: 'DONE' } });
   expect(done.ok()).toBeTruthy();
 });

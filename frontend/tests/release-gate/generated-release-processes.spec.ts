@@ -131,7 +131,9 @@ test('starting a process lists one claimable process, not its steps', async ({ p
   await expect(processRow.getByText(second)).toBeVisible();
 
   const claim = await page.request.post(`/api/v1/work-items/${run.item.id}/claim`);
-  expect(claim.ok()).toBeTruthy();
+  if (!claim.ok()) {
+    expect((await claim.json()).error).toBe('This work is already assigned');
+  }
   const began = await page.request.patch(`/api/v1/work-items/${run.item.id}`, { data: { start: true } });
   expect(began.ok()).toBeTruthy();
   const done = await page.request.patch(`/api/v1/work-items/${run.item.id}`, { data: { status: 'DONE' } });

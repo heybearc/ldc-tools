@@ -80,8 +80,8 @@ test('a task shows Start, then Finished, and a later claim starts over', async (
   await row.getByRole('button', { name: 'Finished', exact: true }).click();
   const openSection = page.locator('section').filter({ has: page.getByRole('button', { name: 'Select all' }) });
   await expect(openSection.getByRole('heading', { name: buttonTitle, exact: true })).toHaveCount(0);
-  const finishedSection = page.locator('details').filter({ has: page.getByText(/^Finished \(/) });
-  await finishedSection.locator('summary').click();
+  const finishedSection = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Finished \(/ }) });
+  await finishedSection.locator('summary').filter({ hasText: /^Finished \(/ }).click();
   const finishedRow = finishedSection.locator('article').filter({ has: page.getByRole('heading', { name: buttonTitle, exact: true }) });
   await expect(finishedRow.getByRole('heading', { name: buttonTitle, exact: true })).toBeVisible();
   await expect(finishedRow.getByRole('button', { name: 'Reopen', exact: true })).toBeVisible();

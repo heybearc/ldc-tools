@@ -51,7 +51,7 @@ test('work and processes show a publish date and can be sorted by it', async ({ 
   expect(work.id).toBeTruthy();
   expect(work.createdAt).toBeTruthy();
 
-  await page.goto('/work');
+  await page.goto(`/work#work-${work.id}`);
   await expect(page.getByRole('button', { name: 'Newest' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Oldest' })).toBeVisible();
   await page.getByRole('button', { name: 'Newest' }).click();
