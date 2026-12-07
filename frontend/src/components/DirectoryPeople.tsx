@@ -153,13 +153,63 @@ function RoleCard({
   );
 }
 
-export default function DirectoryPeople({
+function GroupTable({
   groups,
   onEdit,
 }: {
   groups: DirectoryGroups;
   onEdit?: (person: DirectoryContact) => void;
 }) {
+  const rows = [
+    ...groups.constructionGroup.contact.map((person) => ({ group: 'Construction group', person })),
+    ...groups.constructionGroup.assistant.map((person) => ({ group: 'Construction group', person })),
+    ...groups.constructionGroup.support.map((person) => ({ group: 'Construction group', person })),
+    ...groups.personnel.contact.map((person) => ({ group: 'Personnel', person })),
+    ...groups.personnel.assistant.map((person) => ({ group: 'Personnel', person })),
+    ...groups.personnel.support.map((person) => ({ group: 'Personnel', person })),
+    ...groups.ancillary.flatMap((group) => group.people.map((person) => ({ group: group.role, person }))),
+  ];
+  return (
+    <div className="bg-white rounded-lg shadow overflow-hidden">
+      <table className="min-w-full divide-y divide-gray-200">
+        <thead className="bg-gray-50">
+          <tr>
+            {['Group', 'Role', 'Name', 'Email'].map((label) => (
+              <th key={label} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 bg-white">
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="px-4 py-3 text-sm text-gray-400">No one is listed in these groups.</td>
+            </tr>
+          ) : rows.map(({ group, person }) => (
+            <tr key={`${group}-${person.id}`}>
+              <td className="px-4 py-2 text-sm text-gray-700">{group}</td>
+              <td className="px-4 py-2 text-sm text-gray-700">{person.roleLabel}</td>
+              <td className="px-4 py-2 text-sm">
+                <PersonLine person={person} onEdit={onEdit} />
+              </td>
+              <td className="px-4 py-2 text-sm text-gray-700">{person.user.email || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function DirectoryPeople({
+  groups,
+  onEdit,
+  layout = 'grid',
+}: {
+  groups: DirectoryGroups;
+  onEdit?: (person: DirectoryContact) => void;
+  layout?: 'grid' | 'table';
+}) {
+  if (layout === 'table') return <GroupTable groups={groups} onEdit={onEdit} />;
   return (
     <div className="space-y-6">
       <RoleCard title="Construction group" headerClass="bg-slate-700" columns={groups.constructionGroup} onEdit={onEdit} />

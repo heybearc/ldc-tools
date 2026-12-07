@@ -1,9 +1,10 @@
 // NextAuth v4 Middleware
+import { getToken } from 'next-auth/jwt'
 import { NextRequest, NextResponse } from 'next/server'
 
 const PUBLIC_ASSET = /\.(?:svg|png|jpe?g|gif|webp|ico|css|js|map|txt|csv|woff2?)$/i
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Allow access to auth pages, API routes, and public files such as /logo.svg.
@@ -23,7 +24,14 @@ export function middleware(request: NextRequest) {
   // Check for NextAuth session token
   const sessionToken = request.cookies.get('next-auth.session-token') || 
                        request.cookies.get('__Secure-next-auth.session-token')
-  
+
+  if (sessionToken && pathname !== '/auth/change-password' && !pathname.startsWith('/auth/signout')) {
+    const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET })
+    if (token?.mustChangePassword) {
+      return NextResponse.redirect(new URL('/auth/change-password', request.url))
+    }
+  }
+
   // If no session token, redirect to signin
   if (!sessionToken) {
     const signinUrl = new URL('/auth/signin', request.url)

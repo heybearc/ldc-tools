@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import { prisma } from './prisma';
 import { sendEmail } from './email';
 
@@ -6,6 +7,19 @@ const recentHits = new Map<string, number[]>();
 
 export function passwordStamp(passwordHash: string) {
   return crypto.createHash('sha256').update(passwordHash).digest('hex').slice(0, 16);
+}
+
+export async function replaceTemporaryPassword(userId: string, currentHash: string, nextPassword: string) {
+  if (nextPassword.length < 8) return { error: 'Password must be at least 8 characters' };
+  if (await bcrypt.compare(nextPassword, currentHash)) {
+    return { error: 'Choose a different password than the temporary one' };
+  }
+  const passwordHash = await bcrypt.hash(nextPassword, 10);
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash, mustChangePassword: false },
+  });
+  return { ok: true as const };
 }
 
 export function resetRequestLimited(key: string, windowMs: number, max: number) {

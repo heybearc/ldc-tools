@@ -14,6 +14,13 @@ export type MobileUser = {
   role: string;
 };
 
+export class PasswordChangeRequired extends Error {
+  constructor() {
+    super('Choose a new password before continuing');
+    this.name = 'PasswordChangeRequired';
+  }
+}
+
 type AuthContextValue = {
   ready: boolean;
   token: string | null;
@@ -63,11 +70,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signIn(email: string, password: string) {
-    const result = await apiRequest<{ token: string; user: MobileUser }>(apiBase, '/api/v1/auth/mobile', {
+    const result = await apiRequest<{ token?: string; user?: MobileUser; mustChangePassword?: boolean }>(apiBase, '/api/v1/auth/mobile', {
       method: 'POST',
       body: { email, password },
       action: 'Could not sign in',
     });
+    if (result.mustChangePassword || !result.token || !result.user) {
+      throw new PasswordChangeRequired();
+    }
     setToken(result.token);
     setUser(result.user);
     await SecureStore.setItemAsync(TOKEN_KEY, result.token);

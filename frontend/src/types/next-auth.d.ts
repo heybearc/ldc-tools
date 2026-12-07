@@ -7,6 +7,7 @@ declare module "next-auth" {
       role: string
       adminLevel?: string
       volunteerId?: string
+      mustChangePassword?: boolean
     } & DefaultSession["user"]
   }
 
@@ -17,6 +18,7 @@ declare module "next-auth" {
     role: string
     adminLevel?: string
     volunteerId?: string
+    mustChangePassword?: boolean
   }
 }
 
@@ -27,6 +29,7 @@ declare module "next-auth/jwt" {
     adminLevel?: string
     volunteerId?: string
     passwordStamp?: string
+    mustChangePassword?: boolean
     invalid?: boolean
   }
 }

@@ -55,6 +55,7 @@ model User {
   constructionGroupId String?
   constructionGroup   ConstructionGroup?  @relation(fields: [constructionGroupId], references: [id])
   passwordHash        String?
+  mustChangePassword  Boolean             @default(false)
   lastLogin           DateTime?
   loginCount          Int                 @default(0)
   invitedBy           String?

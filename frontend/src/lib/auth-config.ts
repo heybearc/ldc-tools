@@ -72,6 +72,7 @@ export const authOptions: NextAuthOptions = {
           role: user.role,
           adminLevel: user.adminLevel || undefined,
           volunteerId: user.volunteerId || undefined,
+          mustChangePassword: user.mustChangePassword,
         }
       }
     })
@@ -96,18 +97,21 @@ export const authOptions: NextAuthOptions = {
         token.role = user.role
         token.adminLevel = user.adminLevel
         token.volunteerId = user.volunteerId
+        token.mustChangePassword = user.mustChangePassword === true
         const row = await prisma.user.findUnique({
           where: { id: user.id },
-          select: { passwordHash: true },
+          select: { passwordHash: true, mustChangePassword: true },
         })
         token.passwordStamp = row?.passwordHash ? passwordStamp(row.passwordHash) : undefined
-      } else if (token.passwordStamp && token.id) {
+        token.mustChangePassword = row?.mustChangePassword === true
+      } else if (token.id) {
         const row = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { passwordHash: true, status: true },
+          select: { passwordHash: true, status: true, mustChangePassword: true },
         })
         const stamp = row?.passwordHash ? passwordStamp(row.passwordHash) : ''
-        if (!row || row.status === 'INACTIVE' || row.status === 'SUSPENDED' || stamp !== token.passwordStamp) {
+        token.mustChangePassword = row?.mustChangePassword === true
+        if (token.passwordStamp && (!row || row.status === 'INACTIVE' || row.status === 'SUSPENDED' || stamp !== token.passwordStamp)) {
           token.invalid = true
         }
       }
@@ -124,6 +128,7 @@ export const authOptions: NextAuthOptions = {
         session.user.role = token.role as string
         session.user.adminLevel = token.adminLevel as string
         session.user.volunteerId = token.volunteerId as string
+        session.user.mustChangePassword = token.mustChangePassword === true
       }
       return session
     }

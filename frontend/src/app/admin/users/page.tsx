@@ -1036,6 +1036,9 @@ export default function UserManagementPage() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   placeholder="User will be prompted to change on first login"
                 />
+                <p className="mt-1 text-xs text-gray-500">
+                  They can sign in with this password once. The next screen asks them to choose their own.
+                </p>
               </div>
               
               <div>
@@ -1307,7 +1310,7 @@ Alice Williams,alice.williams@example.com,READ_ONLY,INVITED
                         minLength={8}
                       />
                       <p className="mt-1 text-xs text-gray-500">
-                        Password Reset Options: Check the box above to change the user's password, or use the "Send Password Reset Email" button to let them reset it themselves.
+                        They must choose a different password the next time they sign in.
                       </p>
                     </div>
                   )}

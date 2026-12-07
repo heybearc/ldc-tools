@@ -33,6 +33,8 @@ export type DirectoryContact = {
     lastName: string | null;
     phone: string | null;
     isSister: boolean;
+    accountId: string | null;
+    volunteerId: string | null;
   };
 };
 
@@ -48,6 +50,7 @@ function contactFromUser(input: {
     firstName: string | null;
     lastName: string | null;
     isSister: boolean;
+    volunteerId?: string | null;
     volunteer: { phone: string | null; firstName: string; lastName: string; emailPersonal: string | null } | null;
   } | null;
   volunteer?: {
@@ -73,6 +76,8 @@ function contactFromUser(input: {
       lastName: volunteer?.lastName || input.user?.lastName || null,
       phone: formatPhoneForDisplay(volunteer && 'phone' in volunteer ? volunteer.phone : null) || null,
       isSister: input.user?.isSister || false,
+      accountId: input.user?.id || null,
+      volunteerId: input.user?.volunteerId || input.volunteer?.id || null,
     },
   };
 }
@@ -92,6 +97,7 @@ export async function loadDirectoryGroups(scope: CGScope) {
             firstName: true,
             lastName: true,
             isSister: true,
+            volunteerId: true,
             volunteer: { select: { phone: true, firstName: true, lastName: true, emailPersonal: true } },
           },
         },
@@ -109,6 +115,7 @@ export async function loadDirectoryGroups(scope: CGScope) {
             firstName: true,
             lastName: true,
             isSister: true,
+            volunteerId: true,
             volunteer: { select: { phone: true, firstName: true, lastName: true, emailPersonal: true } },
           },
         },

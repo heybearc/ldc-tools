@@ -13,6 +13,9 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Email or password is incorrect' }, { status: 401 });
     }
+    if ('mustChangePassword' in user) {
+      return NextResponse.json({ mustChangePassword: true });
+    }
     return NextResponse.json({
       token: user.token,
       user: { id: user.id, email: user.email, name: user.name, role: user.role },

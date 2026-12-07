@@ -250,6 +250,7 @@ export async function POST(request: NextRequest) {
         lastName,
         email: normalizedEmail,
         passwordHash: hashedPassword,
+        mustChangePassword: true,
         role: access.role,
         ...(access.adminLevel ? { adminLevel: access.adminLevel } : {}),
         status: 'ACTIVE',

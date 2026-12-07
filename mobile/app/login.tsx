@@ -12,7 +12,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useAuth } from '@/lib/auth';
+import { PasswordChangeRequired, useAuth } from '@/lib/auth';
 import { apiRequest } from '@/lib/api';
 import { PRIVACY_URL, SUPPORT_URL } from '@/lib/support';
 import { useWideLayout } from '@/lib/useWideLayout';
@@ -26,13 +26,51 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [resetting, setResetting] = useState(false);
+  const [mustChange, setMustChange] = useState(false);
+  const [nextPassword, setNextPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   async function submit() {
     setBusy(true);
     setError('');
     try {
       await signIn(email, password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not sign in');
+      if (err instanceof PasswordChangeRequired) {
+        setMustChange(true);
+        setError('That password is temporary. Choose a new one to continue.');
+      } else {
+        setError(err instanceof Error ? err.message : 'Could not sign in');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function savePassword() {
+    if (nextPassword !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const result = await apiRequest<{ token: string; user: { id: string; email: string; name: string | null; role: string } }>(
+        apiBase,
+        '/api/v1/auth/mobile/change-password',
+        {
+          method: 'POST',
+          body: { email, currentPassword: password, password: nextPassword },
+          action: 'Could not save that password',
+        },
+      );
+      if (!result.token) throw new Error('Could not sign in with the new password');
+      await signIn(email, nextPassword);
+    } catch (err) {
+      if (err instanceof PasswordChangeRequired) {
+        setError('Choose a different password than the temporary one');
+      } else {
+        setError(err instanceof Error ? err.message : 'Could not save that password');
+      }
     } finally {
       setBusy(false);
     }
@@ -93,9 +131,31 @@ export default function LoginScreen() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
-        <Pressable testID="sign-in-submit" onPress={submit} disabled={busy || resetting || !apiBase.trim() || !email.trim() || !password} style={styles.button}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Sign in</Text>}
-        </Pressable>
+        {mustChange ? (
+          <>
+            <Text style={styles.label}>New password</Text>
+            <TextInput
+              value={nextPassword}
+              onChangeText={setNextPassword}
+              secureTextEntry
+              style={styles.input}
+            />
+            <Text style={styles.label}>Confirm password</Text>
+            <TextInput
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              secureTextEntry
+              style={styles.input}
+            />
+            <Pressable onPress={() => void savePassword()} disabled={busy || nextPassword.length < 8} style={styles.button}>
+              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Save and sign in</Text>}
+            </Pressable>
+          </>
+        ) : (
+          <Pressable testID="sign-in-submit" onPress={submit} disabled={busy || resetting || !apiBase.trim() || !email.trim() || !password} style={styles.button}>
+            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Sign in</Text>}
+          </Pressable>
+        )}
 
         <Pressable onPress={() => void requestReset()} disabled={resetting || !email.trim()}>
           <Text style={styles.link}>{resetting ? 'Sending reset link...' : 'Forgot password?'}</Text>

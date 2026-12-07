@@ -562,8 +562,81 @@ function roleAliases(role: string) {
   return [role];
 }
 
+async function resolveDirectorySubject(rawUserId: string, rawVolunteerId: string) {
+  const user = rawUserId
+    ? await prisma.user.findUnique({
+        where: { id: rawUserId },
+        select: { id: true, volunteerId: true, constructionGroupId: true },
+      })
+    : null;
+  if (user) return { user, volunteerId: rawVolunteerId || user.volunteerId };
+  const volunteerKey = rawVolunteerId || rawUserId;
+  if (!volunteerKey) return null;
+  const volunteer = await prisma.volunteer.findUnique({
+    where: { id: volunteerKey },
+    select: {
+      id: true,
+      user: { select: { id: true, volunteerId: true, constructionGroupId: true } },
+    },
+  });
+  if (!volunteer) return null;
+  return { user: volunteer.user, volunteerId: volunteer.id };
+}
+
+async function removeGroupMembership(body: Record<string, unknown>) {
+  const rowId = String(body.id || '');
+  const originRole = String(body.originRole || body.role || '');
+  const subject = await resolveDirectorySubject(String(body.userId || ''), String(body.volunteerId || ''));
+  const now = new Date();
+  let userId = subject?.user?.id || null;
+  let volunteerId = subject?.volunteerId || null;
+  let removed = false;
+
+  if (rowId) {
+    const contact = await prisma.personnelContact.findUnique({ where: { id: rowId } });
+    if (contact) {
+      userId = userId || contact.userId;
+      await prisma.personnelContact.update({
+        where: { id: rowId },
+        data: { isActive: false, endDate: now },
+      });
+      removed = true;
+    }
+    const roleRow = await prisma.volunteerRole.findUnique({ where: { id: rowId } });
+    if (roleRow) {
+      volunteerId = volunteerId || roleRow.volunteerId;
+      await prisma.volunteerRole.update({
+        where: { id: rowId },
+        data: { isActive: false, endDate: now },
+      });
+      removed = true;
+    }
+  }
+
+  const contactCode = contactRole(originRole);
+  if (userId && contactCode) {
+    const ended = await prisma.personnelContact.updateMany({
+      where: { userId, role: contactCode, isActive: true, endDate: null },
+      data: { isActive: false, endDate: now },
+    });
+    if (ended.count > 0) removed = true;
+  }
+  if (volunteerId && originRole) {
+    const ended = await prisma.volunteerRole.updateMany({
+      where: { volunteerId, roleCode: { in: roleAliases(originRole) }, isActive: true, endDate: null },
+      data: { isActive: false, endDate: now },
+    });
+    if (ended.count > 0) removed = true;
+  }
+  if (!removed) {
+    return NextResponse.json({ error: 'That person is not on this group' }, { status: 404 });
+  }
+  return NextResponse.json({ success: true });
+}
+
 async function updateGroupProfile(body: Record<string, unknown>) {
-  const userId = String(body.userId || '');
+  if (body.remove === true) return removeGroupMembership(body);
+  const rawUserId = String(body.userId || '');
   const firstName = String(body.firstName || '').trim();
   const lastName = String(body.lastName || '').trim();
   const email = String(body.email || '').trim().toLowerCase();
@@ -578,7 +651,11 @@ async function updateGroupProfile(body: Record<string, unknown>) {
   const endDate = typeof body.endDate === 'string' && body.endDate ? parseDirectoryDate(body.endDate) : null;
 
   if (photo.error) return NextResponse.json({ error: photo.error }, { status: 400 });
-  if (!userId || !firstName || !email) {
+  const subject = await resolveDirectorySubject(rawUserId, String(body.volunteerId || ''));
+  if (!subject?.user && !subject?.volunteerId) {
+    return NextResponse.json({ error: 'That person is not on this group' }, { status: 404 });
+  }
+  if (!firstName || (subject?.user && !email)) {
     return NextResponse.json({ error: 'Name and email are required' }, { status: 400 });
   }
   const managed = ['PC', 'PCA', 'PC-Support', 'PC_SUPPORT', 'CGO', 'ACGO', 'CGOA', 'CG-Support', 'CG_SUPPORT'];
@@ -586,32 +663,45 @@ async function updateGroupProfile(body: Record<string, unknown>) {
     return NextResponse.json({ error: 'Sisters can only be Support' }, { status: 400 });
   }
 
-  const emailOwner = await prisma.user.findUnique({ where: { email } });
-  if (emailOwner && emailOwner.id !== userId) {
-    return NextResponse.json({ error: 'That email belongs to someone else' }, { status: 409 });
+  if (email) {
+    const emailOwner = await prisma.user.findUnique({ where: { email } });
+    if (emailOwner && emailOwner.id !== subject?.user?.id) {
+      return NextResponse.json({ error: 'That email belongs to someone else' }, { status: 409 });
+    }
   }
 
-  const user = await prisma.user.update({
-    where: { id: userId },
-    data: {
-      email,
-      firstName,
-      lastName,
-      isSister,
-      image: photo.image,
-      name: `${firstName} ${lastName}`.trim(),
-    },
-    select: { id: true, volunteerId: true, constructionGroupId: true },
-  });
-  await ensureVolunteer(user.id, user.constructionGroupId, { firstName, lastName, email, phone });
+  const user = subject?.user
+    ? await prisma.user.update({
+        where: { id: subject.user.id },
+        data: {
+          ...(email ? { email } : {}),
+          firstName,
+          lastName,
+          isSister,
+          image: photo.image,
+          name: `${firstName} ${lastName}`.trim(),
+        },
+        select: { id: true, volunteerId: true, constructionGroupId: true },
+      })
+    : null;
+  const volunteerId = user
+    ? await ensureVolunteer(user.id, user.constructionGroupId, { firstName, lastName, email, phone })
+    : subject?.volunteerId;
+  if (!user && volunteerId) {
+    await prisma.volunteer.update({
+      where: { id: volunteerId },
+      data: {
+        firstName,
+        lastName,
+        ...(email ? { emailPersonal: email } : {}),
+        phone,
+      },
+    });
+  }
 
-  const volunteer = await prisma.volunteer.findFirst({
-    where: { user: { id: user.id } },
-    select: { id: true, constructionGroupId: true },
-  });
-  if (volunteer) {
+  if (volunteerId) {
     await prisma.volunteerRole.updateMany({
-      where: { volunteerId: volunteer.id, roleCode: { in: roleAliases(originRole) }, isActive: true, endDate: null },
+      where: { volunteerId, roleCode: { in: roleAliases(originRole) }, isActive: true, endDate: null },
       data: {
         roleCode: role,
         roleName: GROUP_ROLE_NAMES[role] || role,
@@ -624,7 +714,7 @@ async function updateGroupProfile(body: Record<string, unknown>) {
 
   const previous = contactRole(originRole);
   const next = contactRole(role);
-  if (previous) {
+  if (user && previous) {
     const contacts = await prisma.personnelContact.findMany({
       where: { userId: user.id, role: previous, isActive: true, endDate: null },
     });

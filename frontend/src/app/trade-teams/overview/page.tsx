@@ -369,18 +369,24 @@ export default function TradeTeamsOverviewPage() {
                 </button>
                 <div className="flex border rounded-lg overflow-hidden flex-shrink-0">
                   <button
+                    type="button"
                     onClick={() => setViewMode('grid')}
-                    className={`p-2 min-h-[44px] min-w-[44px] ${viewMode === 'grid' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`}
+                    className={`inline-flex items-center gap-1 px-3 py-2 min-h-[44px] text-sm ${viewMode === 'grid' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`}
                     title="Grid View"
+                    aria-pressed={viewMode === 'grid'}
                   >
                     <Grid3X3 className="h-5 w-5" />
+                    Cards
                   </button>
                   <button
+                    type="button"
                     onClick={() => setViewMode('table')}
-                    className={`p-2 min-h-[44px] min-w-[44px] ${viewMode === 'table' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`}
+                    className={`inline-flex items-center gap-1 px-3 py-2 min-h-[44px] text-sm ${viewMode === 'table' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`}
                     title="Table View"
+                    aria-pressed={viewMode === 'table'}
                   >
                     <Table className="h-5 w-5" />
+                    Table
                   </button>
                 </div>
                 <button
@@ -429,10 +435,11 @@ export default function TradeTeamsOverviewPage() {
           <div className="mb-6">
             <DirectoryPeople
               groups={shownGroups}
+              layout={viewMode}
               onEdit={(person) => setEditor({
                 mode: 'edit',
                 entry: {
-                  id: person.user.id,
+                  id: person.id,
                   kind: 'group',
                   role: person.role,
                   startDate: person.startDate,

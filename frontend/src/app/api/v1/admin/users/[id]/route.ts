@@ -62,6 +62,7 @@ export async function PATCH(
     if (password) {
       const bcrypt = require('bcryptjs');
       updateData.passwordHash = await bcrypt.hash(password, 10);
+      updateData.mustChangePassword = true;
     }
     
     // If status is being changed to ACTIVE and user is not yet verified,

@@ -24,6 +24,8 @@ export interface DirectoryUser {
   lastName?: string | null;
   phone?: string | null;
   isSister?: boolean;
+  accountId?: string | null;
+  volunteerId?: string | null;
 }
 
 export interface DirectoryAssignment {

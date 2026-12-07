@@ -22,6 +22,8 @@ type EntryUser = {
   lastName?: string | null;
   phone?: string | null;
   isSister?: boolean;
+  accountId?: string | null;
+  volunteerId?: string | null;
 };
 
 export type DirectoryEditTarget = {
@@ -165,6 +167,39 @@ export default function DirectoryEntryDialog({
       ? placeRoles
       : (crewId ? CREW_ROLES : TEAM_ROLES).filter((item) => !isSister || item.value === supportRole(Boolean(crewId)));
 
+  async function removeFromGroup() {
+    if (!entry) return;
+    setSaving(true);
+    setError(null);
+    let response: Response;
+    try {
+      response = await fetch('/api/v1/trade-teams/directory', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scope: 'group',
+          remove: true,
+          id: entry.id,
+          userId: entry.user.accountId || entry.user.id,
+          volunteerId: entry.user.volunteerId || null,
+          originRole: normalizeGroupRole(entry.role),
+          role: normalizeGroupRole(entry.role),
+        }),
+      });
+    } catch {
+      setSaving(false);
+      setError(userError(0, '', 'Could not remove this person'));
+      return;
+    }
+    const data = await response.json().catch(() => ({}));
+    setSaving(false);
+    if (!response.ok) {
+      setError(userError(response.status, data.error, 'Could not remove this person'));
+      return;
+    }
+    onSaved();
+  }
+
   async function save() {
     setSaving(true);
     setError(null);
@@ -186,7 +221,9 @@ export default function DirectoryEntryDialog({
     const payload = isGroup
       ? {
           scope: 'group',
-          userId: entry?.user.id,
+          id: entry?.id,
+          userId: entry?.user.accountId || entry?.user.id,
+          volunteerId: entry?.user.volunteerId || null,
           originRole: normalizeGroupRole(entry?.role || role),
           firstName,
           lastName,
@@ -432,11 +469,18 @@ export default function DirectoryEntryDialog({
             </label>
           </div>
           <p className="text-xs text-gray-500">
-            An end date deactivates this person. They stay on the directory until someone else in the same role is added with a start date.
+            {isGroup
+              ? 'Remove takes this person off the group now. An end date deactivates the role and keeps them listed until someone else in that role starts.'
+              : 'An end date deactivates this person. They stay on the directory until someone else in the same role is added with a start date.'}
           </p>
           {error && <p className="text-sm text-red-700">{error}</p>}
         </div>
         <div className="flex justify-end gap-2 border-t px-5 py-4">
+          {isGroup && mode === 'edit' && (
+            <button type="button" className="mr-auto rounded border border-red-300 px-3 py-2 text-sm text-red-700 disabled:opacity-50" disabled={saving} onClick={() => void removeFromGroup()}>
+              Remove
+            </button>
+          )}
           <button type="button" className="rounded border px-3 py-2 text-sm" onClick={onClose}>Cancel</button>
           <button type="button" className="rounded bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={saving} onClick={save}>
             {saving ? 'Saving…' : 'Save'}

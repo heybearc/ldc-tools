@@ -56,6 +56,7 @@ export async function signInForMobile(email: string, password: string) {
   if (!user?.passwordHash || closedMobileAccount(user.status)) return null;
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) return null;
+  if (user.mustChangePassword) return { mustChangePassword: true as const };
 
   const updateData: { lastLogin: Date; loginCount: { increment: number }; emailVerified?: Date; status?: 'ACTIVE' } = {
     lastLogin: new Date(),
