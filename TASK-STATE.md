@@ -2,18 +2,20 @@
 
 **Last updated:** 2026-12-07  
 **Current branch:** main  
-**Working on:** Multi-assign is on STANDBY. Hub dates stay paused.
+**Working on:** Nothing in flight. v1.59.0 is LIVE. Hub dates stay paused.
 
 ---
 
 ## Current Task
-Multi-assign is on STANDBY blue CT133 (`d632cf8`). LIVE is still v1.58.1 on green CT135 (`8f26dbe`). Hub dates stay paused.
+v1.59.0 (`f208de2`) is LIVE on blue CT133 and synced on green CT135. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in flight. Ship when multi-assign should go live.
+Nothing in flight.
 
 ### Recent completions
-- ✅ Multi-assign (`d632cf8`) is on STANDBY blue CT133. Migration `20261207_work_assignees` applied. Health check on port 3001 passed. LIVE was not switched. MCP `deploy_to_standby` failed because `prox` (10.92.0.5) has no route; the deploy ran by SSH to 10.92.3.34.
+- ✅ Shipped v1.59.0 (`f208de2`). qa-01 full suite 118 passed, plus the password, directory, and two-assignee tests. LIVE blue CT133. STANDBY green CT135 synced. iOS build 24. Android version code 27. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.0
+- ✅ A temporary password must be replaced on the next website or phone sign-in. Directory groups can add and remove a person. Cards and Table change those groups (`c127542`).
+- ✅ Multi-assign (`d632cf8`) shipped in v1.59.0. Migration `20261207_work_assignees` was already applied. `20261207_must_change_password` applied on the shared database.
 - ✅ Monique Hill was emailed “Work available” at 15:49:50Z and “Work assigned” at 15:50:31Z for Add Crews to a Project. Both are sent to mohill8@gmail.com. That run stays assigned only to her.
 - ✅ Shipped v1.58.1 (`8f26dbe`). qa-01 directory gate plus the assign-team test. LIVE green CT135. STANDBY blue CT133 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.1
 - ✅ Shipped v1.58.0 (`89c7baf`). qa-01 full suite 114 passed, plus the help-resolve test. LIVE blue CT133. STANDBY green CT135 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.0
@@ -82,13 +84,15 @@ Nothing in flight. Ship when multi-assign should go live.
 - ✅ `Host ldc` now points at blue `10.92.3.34`
 
 ### Exact Next Command
-`/ship` when multi-assign should leave STANDBY. Hub dates stay paused. Restore `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy.
+Hub dates stay paused. Nothing else is queued.
 
 ---
 
 ## Known Issues
-- On this Mac, `10.92.3.0/24` matches Tailscale's `10.0.0.0/8` unless a more specific LAN route exists. `~/.ssh/config` sends `ldc` and `ldc-staging` through `ProxyJump prox`. The route `10.92.3.0/24` via `10.92.0.1` does not survive a reboot. Without it, MCP health checks and HAProxy reads fail, and `deploy_to_standby` can target LIVE.
-- iOS build 23 is on TestFlight. Android version code 26 is on the Play internal track. Play does not email new testers; send the internal opt-in link.
+- This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
+- The privacy page says the app does not ask for the photo library. Replacing a directory photo does ask. That mismatch can fail an App Store review.
+- An account created before v1.59.0 keeps its password until an administrator sets a new one.
+- iOS build 24 is on TestFlight. Android version code 27 is on the Play internal track. Play does not email new testers; send the internal opt-in link. TestFlight processing continues after the upload. iOS was not submitted for App Store review.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -102,4 +106,4 @@ Nothing in flight. Ship when multi-assign should go live.
 ---
 
 ## Exact Next Command
-`/ship` when multi-assign should leave STANDBY. Hub dates stay paused. After a reboot, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy, then `get_deployment_status` for `ldc-tools`.
+Hub dates stay paused. Nothing else is queued.

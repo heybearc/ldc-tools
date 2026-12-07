@@ -6,7 +6,7 @@ purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 ## Today
 
 ### Focus
-- Multi-assign is on STANDBY. Live is still v1.58.1.
+- v1.59.0 is LIVE on blue and synced on green. Hub dates stay paused.
 
 ### Discoveries / Notes
 - Monique Hill received both “Work available” (15:49:50Z) and “Work assigned” (15:50:31Z) for Add Crews to a Project. Both sent to mohill8@gmail.com. That run stays assigned only to her.
@@ -18,7 +18,12 @@ purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 - D-LDC-022 is recorded.
 
 ### Blockers / Risks
-- `deploy_to_standby` still uses host `ldc` through prox. The 10.92.3.0/24 LAN route was down.
+- This Mac cannot reach `10.92.0.5` on the LAN. `prox` in `~/.ssh/config.d/homelab.conf` is Tailscale `100.122.148.128`. Deploys through that jump succeeded.
+- Privacy page still says the app does not use the photo library. A directory photo replacement does. Not fixed.
+- Screenshot-on-a-process-step was design advice only. Not built.
+
+### Shipped
+- v1.59.0 (`f208de2`). qa-01 full suite 118 passed. LIVE blue CT133. STANDBY green CT135. iOS build 24. Android version code 27. https://github.com/heybearc/ldc-tools/releases/tag/v1.59.0
 
 ### Links / Commands
 - STANDBY https://blue.ldctools.com and http://10.92.3.34:3001
