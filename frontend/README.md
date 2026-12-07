@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.58.1**
+Current: **1.59.0**
 
 ## Version History
+- **v1.59.0** (2026-12-07) - One task can go to several people, a temporary password must be replaced, and directory groups can be edited
 - **v1.58.1** (2026-12-04) - Assign to lists the whole Personnel team, including people who have been invited
 - **v1.58.0** (2026-12-01) - Help requests can be resolved, pages stay where you left them, and a refreshed crew form still imports
 - **v1.57.0** (2026-11-27) - Directory people stay in the directory, and work alerts go to Personnel
@@ -73,7 +74,7 @@ Current: **1.58.1**
 
 ### Work
 - Tasks for the signed-in construction group
-- Personnel add and assign them
+- Personnel add and assign them to one person or several people
 - Claimable tasks can be taken by anyone signed in to that group
 - When work is waiting and unassigned, everyone signed in gets an email, a phone alert, and a browser alert
 - Assigning work to someone else tells that person the same way
@@ -86,9 +87,11 @@ Current: **1.58.1**
 - The schedule can be one time, daily, weekly, every two weeks, monthly, quarterly, yearly, or a custom interval
 - A published template is standalone, or it is added to a project
 - Starting it adds one work item, and the tasks stay inside that item
+- A project process is assigned to the people already on that project
 
 ### Directory
 - Construction group, Personnel, and ancillary contacts sit above the trades
+- Those groups can be shown as cards or as a table, and a person can be removed from the group
 - Sign-in opens the dashboard
 
 ### Projects

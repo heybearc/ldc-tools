@@ -5,6 +5,17 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.59.0] - 2026-12-07
+
+### Added
+- A task or a project process can be assigned to more than one person
+- Starting a project process assigns everyone already on that project
+
+### Fixed
+- A temporary password must be replaced on the next website or phone sign-in
+- Personnel, Construction group, and Ancillary can add or remove a person, including a directory contact with no sign-in
+- Directory Cards and Table change how those groups are shown
+
 ## [1.58.1] - 2026-12-04
 
 ### Fixed

@@ -171,6 +171,11 @@ export default async function AuthenticationPage() {
             <li>Choose a new password, then sign in</li>
           </ol>
 
+          <p>
+            When an administrator creates an account or sets a password, that password is temporary.
+            The next sign-in, on the website or in the phone app, asks for a different password before the rest of the app opens.
+          </p>
+
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 my-4">
             <p className="font-semibold text-blue-900 mb-2">The reset link is the proof</p>
             <p className="text-blue-800 mb-0">
