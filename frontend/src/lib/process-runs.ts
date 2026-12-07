@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import { cadenceLabel, type ProcessCadence, type ProcessCustomUnit } from '@/lib/processes';
-import { assigneeToNotify, enteredClaimPool } from '@/lib/work-available-notice';
-import { queueWorkAssigned, queueWorkAvailable } from '@/lib/work-available-notify';
+import { enteredClaimPool } from '@/lib/work-available-notice';
+import { queueWorkAvailable } from '@/lib/work-available-notify';
+import { projectPersonnelIds, queueNewAssignees, replaceWorkAssignees } from '@/lib/work-assignees';
 
 export async function setProcessPublished(input: {
   id: string;
@@ -48,6 +49,9 @@ export async function createProcessRun(input: {
   assigneeId: string | null;
   claimable: boolean;
 }) {
+  const chosen = input.assigneeId ? [input.assigneeId] : [];
+  const projectPeople = input.projectId ? await projectPersonnelIds(input.projectId) : [];
+  const assigneeIds = Array.from(new Set([...chosen, ...projectPeople]));
   const count = input.steps.length;
   const taskLine = count === 1 ? '1 task' : `${count} tasks`;
   const item = await prisma.workItem.create({
@@ -58,8 +62,8 @@ export async function createProcessRun(input: {
       timingKind: 'PROCESS',
       projectId: input.projectId,
       claimable: input.claimable,
-      assigneeId: input.assigneeId,
-      claimedAt: input.assigneeId ? new Date() : null,
+      assigneeId: assigneeIds[0] || null,
+      claimedAt: assigneeIds.length > 0 ? new Date() : null,
       status: 'OPEN',
       processTemplateId: input.templateId,
       processCadence: input.cadence,
@@ -81,21 +85,22 @@ export async function createProcessRun(input: {
       steps: { orderBy: { position: 'asc' } },
     },
   });
-  if (enteredClaimPool(null, { status: item.status, claimable: item.claimable, assigneeId: item.assigneeId })) {
+  if (assigneeIds.length > 0) {
+    await replaceWorkAssignees(item.id, assigneeIds);
+  }
+  if (enteredClaimPool(null, { status: item.status, claimable: item.claimable, assigneeId: assigneeIds[0] || null })) {
     queueWorkAvailable({
       constructionGroupId: input.constructionGroupId,
       excludeUserId: input.createdById,
       items: [{ id: item.id, title: item.title, detail: item.detail }],
     });
   }
-  const assigneeId = assigneeToNotify(null, item.assigneeId, input.createdById);
-  if (assigneeId) {
-    queueWorkAssigned({
-      constructionGroupId: input.constructionGroupId,
-      assigneeId,
-      actorId: input.createdById,
-      items: [{ id: item.id, title: item.title, detail: item.detail }],
-    });
-  }
-  return item;
+  queueNewAssignees({
+    constructionGroupId: input.constructionGroupId,
+    actorId: input.createdById,
+    previousIds: [],
+    nextIds: assigneeIds,
+    items: [{ id: item.id, title: item.title, detail: item.detail }],
+  });
+  return { ...item, assigneeIds };
 }

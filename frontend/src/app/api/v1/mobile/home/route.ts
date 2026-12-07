@@ -7,6 +7,7 @@ import { mobileGateResponse } from '@/lib/mobile-actor';
 import { timingLabel } from '@/lib/work-items';
 import { formatPhoneForDisplay } from '@/lib/phone-utils';
 import { hiddenReleaseCheckWork } from '@/lib/release-check-cleanup';
+import { assignedToUser } from '@/lib/work-assignees';
 
 const ROLE_LABEL: Record<string, string> = {
   TTO: 'Overseer',
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
     } as const;
     const [work, available, teams, groups] = await Promise.all([
       prisma.workItem.findMany({
-        where: { constructionGroupId: groupId, assigneeId: user.id, status: 'OPEN', ...hiddenReleaseCheckWork },
+        where: { constructionGroupId: groupId, status: 'OPEN', ...hiddenReleaseCheckWork, ...assignedToUser(user.id) },
         orderBy: [{ dueOn: 'asc' }, { createdAt: 'desc' }],
         take: 50,
         select: workSelect,

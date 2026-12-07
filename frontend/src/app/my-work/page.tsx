@@ -102,7 +102,10 @@ export default function MyWorkPage() {
 
   const router = useRouter();
   const currentUserId = data?.currentUserId || '';
-  const mine = (data?.items || []).filter((item) => item.assignee?.id === currentUserId);
+  const mine = (data?.items || []).filter((item) => {
+    const people = item.assignees && item.assignees.length > 0 ? item.assignees : (item.assignee ? [item.assignee] : []);
+    return people.some((person) => person.id === currentUserId);
+  });
   const openItems = mine.filter((item) => item.status === 'OPEN');
   const doneItems = mine.filter((item) => item.status === 'DONE');
   const canAssign = Boolean(data?.canAssign);

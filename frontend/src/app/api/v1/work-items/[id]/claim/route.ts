@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { canAccessCG, getCGScope } from '@/lib/cg-scope';
 import { activeUserInGroup } from '@/lib/work-item-access';
+import { hasAssignee, userIsAssignee } from '@/lib/work-assignees';
 import { startedAtAfterAssigneeChange } from '@/lib/work-start';
 
 export async function POST(
@@ -28,6 +29,7 @@ export async function POST(
         constructionGroupId: true,
         claimable: true,
         assigneeId: true,
+        assigneeRows: { select: { userId: true } },
         status: true,
       },
     });
@@ -42,7 +44,7 @@ export async function POST(
     if (item.status !== 'OPEN') {
       return NextResponse.json({ error: 'This work is already finished' }, { status: 400 });
     }
-    if (item.assigneeId && item.assigneeId !== session.user.id) {
+    if (hasAssignee(item) && !userIsAssignee(item, session.user.id)) {
       return NextResponse.json({ error: 'This work is already assigned' }, { status: 400 });
     }
 
@@ -62,6 +64,11 @@ export async function POST(
       select: { id: true, assigneeId: true },
     });
 
+    await prisma.workAssignee.upsert({
+      where: { workItemId_userId: { workItemId: item.id, userId: session.user.id } },
+      create: { workItemId: item.id, userId: session.user.id },
+      update: {},
+    });
     return NextResponse.json({ id: updated.id, assigneeId: updated.assigneeId });
   } catch (error) {
     console.error('Claim work item error:', error);

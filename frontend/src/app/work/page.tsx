@@ -53,6 +53,7 @@ export interface WorkItem {
   claimable: boolean;
   status: 'OPEN' | 'DONE';
   assignee: Person | null;
+  assignees?: Person[];
   requestorName: string | null;
   requestorEmail: string | null;
   notifyRequestor?: boolean;
@@ -97,7 +98,7 @@ const EMPTY_FORM = {
   dueOn: '',
   projectId: '',
   claimable: false,
-  assigneeId: '',
+  assigneeIds: [] as string[],
   requestorName: '',
   requestorEmail: '',
 };
@@ -107,6 +108,19 @@ function personName(person: Person | null) {
   return person.name || person.email;
 }
 
+function itemAssignees(item: { assignee: Person | null; assignees?: Person[] }) {
+  if (item.assignees && item.assignees.length > 0) return item.assignees;
+  return item.assignee ? [item.assignee] : [];
+}
+
+function assigneeLabel(people: Person[], ids: string[], emptyLabel: string) {
+  const chosen = people.filter((person) => ids.includes(person.id));
+  if (chosen.length === 0) return emptyLabel;
+  if (chosen.length === 1) return personName(chosen[0]);
+  if (chosen.length === 2) return `${personName(chosen[0])}, ${personName(chosen[1])}`;
+  return `${chosen.length} people`;
+}
+
 function AssigneeField({
   people,
   value,
@@ -114,15 +128,14 @@ function AssigneeField({
   emptyLabel,
 }: {
   people: Person[];
-  value: string;
-  onChange: (id: string) => void;
+  value: string[];
+  onChange: (ids: string[]) => void;
   emptyLabel: string;
 }) {
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const selected = people.find((person) => person.id === value) || null;
   const needle = query.trim().toLowerCase();
   const shown = needle
     ? people.filter((person) => `${personName(person)} ${person.email}`.toLowerCase().includes(needle))
@@ -136,10 +149,8 @@ function AssigneeField({
     return () => document.removeEventListener('mousedown', close);
   }, []);
 
-  function choose(id: string) {
-    onChange(id);
-    setQuery('');
-    setOpen(false);
+  function toggle(id: string) {
+    onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
   }
 
   return (
@@ -152,7 +163,7 @@ function AssigneeField({
         onClick={() => setOpen((current) => !current)}
         className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left text-sm min-h-[44px]"
       >
-        <span>{selected ? personName(selected) : emptyLabel}</span>
+        <span>{assigneeLabel(people, value, emptyLabel)}</span>
         <span aria-hidden className="text-gray-400">▾</span>
       </button>
       {open && (
@@ -164,27 +175,34 @@ function AssigneeField({
             placeholder="Find a person"
             className="w-full border-b border-gray-200 px-3 py-2 text-sm min-h-[44px]"
           />
-          <ul id={listId} role="listbox" className="max-h-60 overflow-y-auto py-1">
-            <li role="option" aria-selected={value === ''}>
+          <ul id={listId} role="listbox" aria-multiselectable="true" className="max-h-60 overflow-y-auto py-1">
+            <li role="option" aria-selected={value.length === 0}>
               <button
                 type="button"
-                onClick={() => choose('')}
+                onClick={() => {
+                  onChange([]);
+                  setOpen(false);
+                }}
                 className="w-full px-3 py-2 min-h-[44px] text-left text-sm text-gray-900 hover:bg-gray-50"
               >
                 {emptyLabel}
               </button>
             </li>
-            {shown.map((person) => (
-              <li key={person.id} role="option" aria-selected={person.id === value}>
-                <button
-                  type="button"
-                  onClick={() => choose(person.id)}
-                  className="w-full px-3 py-2 min-h-[44px] text-left text-sm text-gray-900 hover:bg-gray-50"
-                >
-                  {personName(person)}
-                </button>
-              </li>
-            ))}
+            {shown.map((person) => {
+              const on = value.includes(person.id);
+              return (
+                <li key={person.id} role="option" aria-selected={on}>
+                  <button
+                    type="button"
+                    onClick={() => toggle(person.id)}
+                    className="flex w-full items-center gap-2 px-3 py-2 min-h-[44px] text-left text-sm text-gray-900 hover:bg-gray-50"
+                  >
+                    <input type="checkbox" readOnly checked={on} tabIndex={-1} className="h-4 w-4 rounded border-gray-300" />
+                    {personName(person)}
+                  </button>
+                </li>
+              );
+            })}
             {shown.length === 0 && (
               <li className="px-3 py-3 text-sm text-gray-500">No one matches.</li>
             )}
@@ -230,7 +248,7 @@ export default function WorkPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null);
-  const [bulkAssigneeId, setBulkAssigneeId] = useState('');
+  const [bulkAssigneeIds, setBulkAssigneeIds] = useState<string[]>([]);
   const [assigning, setAssigning] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
@@ -322,7 +340,7 @@ export default function WorkPage() {
       dueOn: item.dueOn || '',
       projectId: item.project?.id || '',
       claimable: item.claimable,
-      assigneeId: item.assignee?.id || '',
+      assigneeIds: itemAssignees(item).map((person) => person.id),
       requestorName: item.requestorName || '',
       requestorEmail: item.requestorEmail || '',
     });
@@ -358,7 +376,7 @@ export default function WorkPage() {
           ...form,
           dueOn: needsDate ? form.dueOn : null,
           projectId: form.projectId || null,
-          assigneeId: form.assigneeId || null,
+          assigneeIds: form.assigneeIds,
           claimable: form.claimable,
         }),
       });
@@ -437,7 +455,7 @@ export default function WorkPage() {
   }
 
   async function assignSelected() {
-    if (!bulkAssigneeId || selectedIds.length === 0) return;
+    if (bulkAssigneeIds.length === 0 || selectedIds.length === 0) return;
     setAssigning(true);
     setError('');
     setNotice('');
@@ -445,7 +463,7 @@ export default function WorkPage() {
       const response = await fetch('/api/v1/work-items/assign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: selectedIds, assigneeId: bulkAssigneeId }),
+        body: JSON.stringify({ ids: selectedIds, assigneeIds: bulkAssigneeIds }),
       });
       const body = await response.json();
       if (!response.ok) {
@@ -628,7 +646,7 @@ export default function WorkPage() {
   const currentUserId = data?.currentUserId || '';
   const canAssign = Boolean(data?.canAssign);
   const canRun = Boolean(data?.canRun);
-  const canSelect = (item: WorkItem) => canRun || item.assignee?.id === currentUserId;
+  const canSelect = (item: WorkItem) => canRun || itemAssignees(item).some((person) => person.id === currentUserId);
   const selectableIds = openItems.filter(canSelect).map((item) => item.id);
   const openView = pageSlice(openItems, page, pageSize);
   const doneView = pageSlice(doneItems, donePage, pageSize);
@@ -880,8 +898,8 @@ export default function WorkPage() {
               <span className="text-sm font-medium text-gray-700">Assign to</span>
               <AssigneeField
                 people={data.teammates || []}
-                value={form.assigneeId}
-                onChange={(assigneeId) => setForm({ ...form, assigneeId })}
+                value={form.assigneeIds}
+                onChange={(assigneeIds) => setForm({ ...form, assigneeIds })}
                 emptyLabel="Unassigned"
               />
             </div>
@@ -1084,14 +1102,14 @@ export default function WorkPage() {
                       <span className="text-sm font-medium text-gray-700">Assign to</span>
                       <AssigneeField
                         people={data?.teammates || []}
-                        value={bulkAssigneeId}
-                        onChange={setBulkAssigneeId}
+                        value={bulkAssigneeIds}
+                        onChange={setBulkAssigneeIds}
                         emptyLabel="Choose a person"
                       />
                     </div>
                     <button
                       type="button"
-                      disabled={assigning || !bulkAssigneeId || selectedIds.length === 0}
+                      disabled={assigning || bulkAssigneeIds.length === 0 || selectedIds.length === 0}
                       onClick={assignSelected}
                       className="px-4 py-2 min-h-[44px] rounded-md border border-gray-300 text-sm font-medium text-gray-800 disabled:opacity-60"
                     >
@@ -1494,10 +1512,11 @@ export function WorkRow({
   const [noteNotice, setNoteNotice] = useState('');
   const [confirmRemove, setConfirmRemove] = useState(false);
   const canClaim = item.status === 'OPEN' && item.claimable && !item.assignee;
-  const canProgress = item.status === 'OPEN' && (canRun || item.assignee?.id === currentUserId);
-  const canReopen = item.status === 'DONE' && (canRun || item.assignee?.id === currentUserId);
-  const canCheckSteps = item.status === 'OPEN' && (canRun || item.assignee?.id === currentUserId);
-  const canRelease = item.status === 'OPEN' && Boolean(item.assignee) && (item.assignee?.id === currentUserId || canRun);
+  const mine = itemAssignees(item).some((person) => person.id === currentUserId);
+  const canProgress = item.status === 'OPEN' && (canRun || mine);
+  const canReopen = item.status === 'DONE' && (canRun || mine);
+  const canCheckSteps = item.status === 'OPEN' && (canRun || mine);
+  const canRelease = item.status === 'OPEN' && itemAssignees(item).length > 0 && (mine || canRun);
   const doneOn = item.status === 'DONE' ? formatDone(item.completedAt) : '';
 
   async function toggleStep(stepId: string, done: boolean) {
@@ -1650,7 +1669,7 @@ export function WorkRow({
             </label>
           )}
           <p className="mt-3 text-sm text-gray-500">
-            {personName(item.assignee)}
+            {itemAssignees(item).map((person) => personName(person)).join(', ') || 'Unassigned'}
             {item.project ? ` · ${item.project.name}` : ''}
             {item.requestorName || item.requestorEmail
               ? ` · Requested by ${[item.requestorName, item.requestorEmail].filter(Boolean).join(' ')}`

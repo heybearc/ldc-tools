@@ -18,6 +18,7 @@ export interface WorkItemInput {
   projectId: string | null;
   claimable: boolean;
   assigneeId: string | null;
+  assigneeIds: string[];
   requestorName: string | null;
   requestorEmail: string | null;
 }
@@ -117,6 +118,11 @@ export function validateWorkItemInput(body: Record<string, unknown>): { ok: true
     return { ok: false, error: 'That email address cannot receive mail from here' };
   }
 
+  const fromList = Array.isArray(body.assigneeIds)
+    ? body.assigneeIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+    : [];
+  const assigneeIds = Array.from(new Set(fromList.length > 0 ? fromList : [optionalText(body.assigneeId)].filter((id): id is string => Boolean(id))));
+
   return {
     ok: true,
     value: {
@@ -128,7 +134,8 @@ export function validateWorkItemInput(body: Record<string, unknown>): { ok: true
       dueOn: timingKind === 'MONTHLY' || timingKind === 'YEARLY' || timingKind === 'PROCESS' || timingKind === 'CREW_REQUEST' || timingKind === 'NONE' ? null : dueOn,
       projectId,
       claimable: body.claimable === true,
-      assigneeId: optionalText(body.assigneeId),
+      assigneeId: assigneeIds[0] || null,
+      assigneeIds,
       requestorName: optionalText(body.requestorName),
       requestorEmail,
     },

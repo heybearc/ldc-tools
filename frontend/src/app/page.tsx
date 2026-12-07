@@ -76,15 +76,19 @@ export default function HomePage() {
             status: string;
             claimable: boolean;
             assignee: { id: string } | null;
+            assignees?: Array<{ id: string }>;
               notes?: Array<{ kind: string; parentId?: string | null; resolvedAt?: string | null }>;
               helpUnread?: boolean;
             }>;
           const open = items.filter((item) => item.status === 'OPEN');
-          const assigned = open.filter((item) => item.assignee?.id === userId);
+          const assigned = open.filter((item) => {
+            const people = item.assignees && item.assignees.length > 0 ? item.assignees : (item.assignee ? [item.assignee] : []);
+            return people.some((person) => person.id === userId);
+          });
           setMyTitles(assigned.slice(0, 5).map((item) => item.title));
           setStats((current) => ({
             ...current,
-            available: open.filter((item) => item.claimable && !item.assignee).length + (work.processes?.length || 0),
+            available: open.filter((item) => item.claimable && !(item.assignees && item.assignees.length > 0) && !item.assignee).length + (work.processes?.length || 0),
             mine: assigned.length,
             help: open.filter((item) => (item.notes || []).some((note) => note.kind === 'HELP' && !note.parentId && !note.resolvedAt)).length,
             unread: open.filter((item) => item.helpUnread).length,

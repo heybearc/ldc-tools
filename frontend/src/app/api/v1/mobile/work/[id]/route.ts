@@ -4,6 +4,7 @@ import { requireMobileActor, scopeForActor } from '@/lib/mobile-actor';
 import { canRunWork } from '@/lib/work-item-access';
 import { applyWorkStatus, startWork } from '@/lib/work-item-actions';
 import { timingLabel } from '@/lib/work-items';
+import { hasAssignee, userIsAssignee } from '@/lib/work-assignees';
 
 const stepSelect = {
   id: true,
@@ -39,6 +40,7 @@ export async function GET(
         status: true,
         claimable: true,
         assigneeId: true,
+        assigneeRows: { select: { userId: true } },
         startedAt: true,
         project: { select: { name: true } },
         steps: { orderBy: { position: 'asc' }, select: stepSelect },
@@ -59,8 +61,8 @@ export async function GET(
       canRun,
       startedAt: item.startedAt?.toISOString() || null,
       claimable: item.claimable,
-      available: item.status === 'OPEN' && item.claimable && !item.assigneeId,
-      mine: item.assigneeId === actor.id,
+      available: item.status === 'OPEN' && item.claimable && !hasAssignee(item),
+      mine: userIsAssignee(item, actor.id),
       steps: item.steps.map((step) => ({
         id: step.id,
         title: step.title,

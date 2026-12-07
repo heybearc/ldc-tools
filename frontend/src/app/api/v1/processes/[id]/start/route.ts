@@ -69,6 +69,7 @@ export async function POST(
         id: item.id,
         title: item.title,
         claimable: item.claimable,
+        assigneeCount: item.assigneeIds.length,
         steps: item.steps.map((step) => ({
           id: step.id,
           title: step.title,

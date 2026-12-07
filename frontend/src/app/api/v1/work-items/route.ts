@@ -6,13 +6,18 @@ import { getCGScope, withCGFilter } from '@/lib/cg-scope';
 import { activeUserInGroup, assignableUserWhere, canEditWorkItem, canPostWork, canRunWork, isPersonnelLead, projectInGroup } from '@/lib/work-item-access';
 import { dueOnDate, timingLabel, validateWorkItemInput } from '@/lib/work-items';
 import { hiddenReleaseCheckProcess, hiddenReleaseCheckWork } from '@/lib/release-check-cleanup';
-import { assigneeToNotify, enteredClaimPool } from '@/lib/work-available-notice';
-import { queueWorkAssigned, queueWorkAvailable } from '@/lib/work-available-notify';
+import { enteredClaimPool } from '@/lib/work-available-notice';
+import { queueWorkAvailable } from '@/lib/work-available-notify';
+import { queueNewAssignees, replaceWorkAssignees, userIsAssignee } from '@/lib/work-assignees';
 
 export const dynamic = 'force-dynamic';
 
 const itemInclude = {
   assignee: { select: { id: true, name: true, email: true } },
+  assigneeRows: {
+    orderBy: { assignedAt: 'asc' as const },
+    include: { user: { select: { id: true, name: true, email: true } } },
+  },
   project: { select: { id: true, name: true } },
   steps: { orderBy: { position: 'asc' as const } },
   notes: {
@@ -41,6 +46,7 @@ function serialize(item: {
   processCadence?: 'ONCE' | 'DAILY' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY' | 'CUSTOM' | null;
   processSchedule?: string | null;
   assignee: { id: string; name: string | null; email: string } | null;
+  assigneeRows?: Array<{ user: { id: string; name: string | null; email: string } }>;
   project: { id: string; name: string } | null;
   steps?: Array<{
     id: string;
@@ -74,6 +80,9 @@ function serialize(item: {
     claimable: item.claimable,
     status: item.status,
     assignee: item.assignee,
+    assignees: (item.assigneeRows && item.assigneeRows.length > 0
+      ? item.assigneeRows.map((row) => row.user)
+      : (item.assignee ? [item.assignee] : [])),
     requestorName: item.requestorName,
     requestorEmail: item.requestorEmail,
     notifyRequestor: item.notifyRequestor !== false,
@@ -130,7 +139,7 @@ function itemHelpUnread(
   const help = notes.filter((note) => note.kind === 'HELP' && !note.parentId && !note.resolvedAt);
   if (help.length === 0) return false;
   const asked = help.some((note) => note.author.id === userId);
-  const assigned = item.assigneeId === userId;
+  const assigned = userIsAssignee(item, userId);
   if (!isLead && !asked && !assigned) return false;
   const helpIds = new Set(help.map((note) => note.id));
   const thread = notes.filter((note) => helpIds.has(note.id) || (note.parentId && helpIds.has(note.parentId)));
@@ -270,8 +279,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (input.assigneeId) {
-      const assignee = await activeUserInGroup(input.assigneeId, scope.constructionGroupId);
+    for (const assigneeId of input.assigneeIds) {
+      const assignee = await activeUserInGroup(assigneeId, scope.constructionGroupId);
       if (!assignee) {
         return NextResponse.json({ error: 'Assignee must be signed in to this construction group' }, { status: 400 });
       }
@@ -297,22 +306,23 @@ export async function POST(request: NextRequest) {
       include: itemInclude,
     });
 
-    if (enteredClaimPool(null, { status: created.status, claimable: created.claimable, assigneeId: created.assigneeId })) {
+    if (input.assigneeIds.length > 0) {
+      await replaceWorkAssignees(created.id, input.assigneeIds);
+    }
+    if (enteredClaimPool(null, { status: created.status, claimable: created.claimable, assigneeId: input.assigneeId })) {
       queueWorkAvailable({
         constructionGroupId: scope.constructionGroupId,
         excludeUserId: session.user.id,
         items: [{ id: created.id, title: created.title, detail: created.detail }],
       });
     }
-    const assigneeId = assigneeToNotify(null, created.assigneeId, session.user.id);
-    if (assigneeId) {
-      queueWorkAssigned({
-        constructionGroupId: scope.constructionGroupId,
-        assigneeId,
-        actorId: session.user.id,
-        items: [{ id: created.id, title: created.title, detail: created.detail }],
-      });
-    }
+    queueNewAssignees({
+      constructionGroupId: scope.constructionGroupId,
+      actorId: session.user.id,
+      previousIds: [],
+      nextIds: input.assigneeIds,
+      items: [{ id: created.id, title: created.title, detail: created.detail }],
+    });
 
     return NextResponse.json(serialize(created), { status: 201 });
   } catch (error) {

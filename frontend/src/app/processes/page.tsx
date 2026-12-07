@@ -176,9 +176,15 @@ export default function ProcessesPage() {
       }
       const projectName = projects.find((project) => project.id === projectId)?.name;
       const rhythm = cadenceLabel(template.cadence, template.customEvery, template.customUnit);
+      const assigned = Number(body.item?.assigneeCount || 0);
+      const assignedLine = assigned === 1
+        ? 'It is assigned to 1 person on that project.'
+        : assigned > 1
+          ? `It is assigned to ${assigned} people on that project.`
+          : 'Nobody is on that project yet, so it can be claimed.';
       setNotice(
         template.appliesTo === 'PROJECT' && projectName
-          ? `Added to ${projectName}. ${rhythm}. It is on Work and can be claimed.`
+          ? `Added to ${projectName}. ${rhythm}. ${assignedLine}`
           : `Added to Work. ${rhythm}, and not tied to a project. It can be claimed.`,
       );
     } catch {

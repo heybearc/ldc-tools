@@ -44,7 +44,8 @@ export default async function ProcessesHelpPage() {
           <h2>Use a published process</h2>
           <p>
             Add a standalone process to Work, or add a project process after you choose the project.
-            Work lists it as one claimable item. The tasks stay inside it. Claiming it assigns the whole process.
+            A project process is assigned to everyone already on that project, and each of them is notified. If nobody is on the project, it stays claimable.
+            Work lists it as one item. The tasks stay inside it. You can assign that item to more than one person. Claiming an unassigned process assigns the whole process.
             The assignee can check off each task, choose Start and then Finished, or return it to the pool. An admin, overseer, or assistant can do the same.
           </p>
         </div>

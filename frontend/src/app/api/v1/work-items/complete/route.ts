@@ -6,6 +6,7 @@ import { getCGScope } from '@/lib/cg-scope';
 import { canRunWork } from '@/lib/work-item-access';
 import { sendWorkCompletionEmail } from '@/lib/work-completion-email';
 import { canEmailAddress } from '@/lib/reachable-email';
+import { assignedToUser } from '@/lib/work-assignees';
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
         id: { in: ids },
         constructionGroupId: scope.constructionGroupId,
         status: 'OPEN',
-        ...(personnel ? {} : { assigneeId: session.user.id }),
+        ...(personnel ? {} : assignedToUser(session.user.id)),
       },
       select: {
         id: true,

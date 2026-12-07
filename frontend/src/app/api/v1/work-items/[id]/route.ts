@@ -5,10 +5,10 @@ import { prisma } from '@/lib/prisma';
 import { canAccessCG, getCGScope } from '@/lib/cg-scope';
 import { activeUserInGroup, canEditWorkItem, canPostWork, canRunWork, isPersonnelLead, projectInGroup } from '@/lib/work-item-access';
 import { applyWorkStatus, startWork } from '@/lib/work-item-actions';
-import { startedAtAfterAssigneeChange } from '@/lib/work-start';
 import { dueOnDate, validateWorkItemInput } from '@/lib/work-items';
-import { assigneeToNotify, enteredClaimPool } from '@/lib/work-available-notice';
-import { queueWorkAssigned, queueWorkAvailable } from '@/lib/work-available-notify';
+import { enteredClaimPool } from '@/lib/work-available-notice';
+import { queueNewAssignees, replaceWorkAssignees, sameAssignees, userIsAssignee } from '@/lib/work-assignees';
+import { queueWorkAvailable } from '@/lib/work-available-notify';
 
 export async function PATCH(
   request: NextRequest,
@@ -53,6 +53,7 @@ export async function PATCH(
         id: true,
         constructionGroupId: true,
         assigneeId: true,
+        assigneeRows: { select: { userId: true } },
         status: true,
         title: true,
         detail: true,
@@ -97,12 +98,14 @@ export async function PATCH(
           return NextResponse.json({ error: 'That project is not in this construction group' }, { status: 400 });
         }
       }
-      if (input.assigneeId) {
-        const assignee = await activeUserInGroup(input.assigneeId, item.constructionGroupId);
+      for (const assigneeId of input.assigneeIds) {
+        const assignee = await activeUserInGroup(assigneeId, item.constructionGroupId);
         if (!assignee) {
           return NextResponse.json({ error: 'Assignee must be signed in to this construction group' }, { status: 400 });
         }
       }
+      const beforeIds = item.assigneeRows.map((row) => row.userId);
+      const prior = beforeIds.length > 0 ? beforeIds : (item.assigneeId ? [item.assigneeId] : []);
       const updated = await prisma.workItem.update({
         where: { id: item.id },
         data: {
@@ -115,14 +118,15 @@ export async function PATCH(
           projectId: input.projectId,
           claimable: input.claimable,
           assigneeId: input.assigneeId,
-          startedAt: startedAtAfterAssigneeChange(item.assigneeId, input.assigneeId),
+          startedAt: sameAssignees(prior, input.assigneeIds) ? undefined : null,
           requestorName: input.requestorName,
           requestorEmail: input.requestorEmail,
         },
         select: { id: true },
       });
+      await replaceWorkAssignees(item.id, input.assigneeIds);
       if (enteredClaimPool(
-        { status: item.status, claimable: item.claimable, assigneeId: item.assigneeId },
+        { status: item.status, claimable: item.claimable, assigneeId: prior[0] || null },
         { status: item.status, claimable: input.claimable, assigneeId: input.assigneeId },
       )) {
         queueWorkAvailable({
@@ -131,14 +135,12 @@ export async function PATCH(
           items: [{ id: item.id, title: input.title, detail: input.detail }],
         });
       }
-      const assigneeId = item.status === 'OPEN'
-        ? assigneeToNotify(item.assigneeId, input.assigneeId, session.user.id)
-        : null;
-      if (assigneeId) {
-        queueWorkAssigned({
+      if (item.status === 'OPEN') {
+        queueNewAssignees({
           constructionGroupId: item.constructionGroupId,
-          assigneeId,
           actorId: session.user.id,
+          previousIds: prior,
+          nextIds: input.assigneeIds,
           items: [{ id: item.id, title: input.title, detail: input.detail }],
         });
       }
@@ -160,7 +162,7 @@ export async function PATCH(
 
     const personnel = await canPostWork(session.user.id, scope);
     if (!hasStatus) {
-      const isAssignee = item.assigneeId === session.user.id;
+      const isAssignee = userIsAssignee(item, session.user.id);
       if (!personnel && !isAssignee) {
         return NextResponse.json({ error: 'Only Personnel or the assignee can update this work' }, { status: 403 });
       }

@@ -4,6 +4,7 @@ import { readMobileToken } from '@/lib/mobile-session';
 import { mobileGateResponse } from '@/lib/mobile-actor';
 import { activeUserInGroup } from '@/lib/work-item-access';
 import { startedAtAfterAssigneeChange } from '@/lib/work-start';
+import { hasAssignee, userIsAssignee } from '@/lib/work-assignees';
 
 export async function POST(
   request: NextRequest,
@@ -29,6 +30,7 @@ export async function POST(
         constructionGroupId: true,
         claimable: true,
         assigneeId: true,
+        assigneeRows: { select: { userId: true } },
         status: true,
       },
     });
@@ -41,7 +43,7 @@ export async function POST(
     if (item.status !== 'OPEN') {
       return NextResponse.json({ error: 'This work is already finished' }, { status: 400 });
     }
-    if (item.assigneeId && item.assigneeId !== user.id) {
+    if (hasAssignee(item) && !userIsAssignee(item, user.id)) {
       return NextResponse.json({ error: 'This work is already assigned' }, { status: 400 });
     }
 
@@ -58,6 +60,11 @@ export async function POST(
         startedAt: startedAtAfterAssigneeChange(item.assigneeId, user.id),
       },
       select: { id: true, assigneeId: true },
+    });
+    await prisma.workAssignee.upsert({
+      where: { workItemId_userId: { workItemId: item.id, userId: user.id } },
+      create: { workItemId: item.id, userId: user.id },
+      update: {},
     });
     return NextResponse.json({ id: updated.id, assigneeId: updated.assigneeId });
   } catch (error) {

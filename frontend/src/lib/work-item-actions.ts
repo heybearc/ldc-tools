@@ -3,11 +3,13 @@ import { canEmailAddress } from '@/lib/reachable-email';
 import { sendWorkCompletionEmail } from '@/lib/work-completion-email';
 import { enteredClaimPool } from '@/lib/work-available-notice';
 import { queueWorkAvailable } from '@/lib/work-available-notify';
+import { clearWorkAssignees, hasAssignee, userIsAssignee } from '@/lib/work-assignees';
 
 const workSelect = {
   id: true,
   constructionGroupId: true,
   assigneeId: true,
+  assigneeRows: { select: { userId: true } },
   status: true,
   title: true,
   detail: true,
@@ -38,7 +40,7 @@ export async function applyWorkStatus(input: {
   if (input.status !== 'OPEN' && input.status !== 'DONE') {
     return { error: 'Status must be open or done', httpStatus: 400 as const };
   }
-  const isAssignee = item.assigneeId === input.actorId;
+  const isAssignee = userIsAssignee(item, input.actorId);
   if (!input.personnel && !isAssignee) {
     return { error: 'Only an admin, overseer, assistant, or the assigned person can update this work', httpStatus: 403 as const };
   }
@@ -108,7 +110,7 @@ export async function startWork(input: {
   const item = await loadGroupWork(input.id, input.constructionGroupId);
   if (!item) return { error: 'Work item not found', httpStatus: 404 as const };
   if (item.status !== 'OPEN') return { error: 'This work is already finished', httpStatus: 400 as const };
-  const isAssignee = item.assigneeId === input.actorId;
+  const isAssignee = userIsAssignee(item, input.actorId);
   if (!input.canRun && !isAssignee) {
     return { error: 'Only an admin, overseer, assistant, or the assigned person can start this work', httpStatus: 403 as const };
   }
@@ -132,11 +134,12 @@ export async function releaseWorkToPool(input: {
   const item = await loadGroupWork(input.id, input.constructionGroupId);
   if (!item) return { error: 'Work item not found', httpStatus: 404 as const };
   if (item.status !== 'OPEN') return { error: 'This work is already finished', httpStatus: 400 as const };
-  if (!item.assigneeId) return { error: 'This work is already in the pool', httpStatus: 400 as const };
-  if (item.assigneeId !== input.actorId && !input.personnel) {
+  if (!hasAssignee(item)) return { error: 'This work is already in the pool', httpStatus: 400 as const };
+  if (!userIsAssignee(item, input.actorId) && !input.personnel) {
     return { error: 'Only the assignee can return this work to the pool', httpStatus: 403 as const };
   }
 
+  await clearWorkAssignees(item.id);
   const updated = await prisma.workItem.update({
     where: { id: item.id },
     data: { assigneeId: null, claimedAt: null, startedAt: null, claimable: true },
@@ -163,7 +166,7 @@ export async function setWorkStepDone(input: {
     select: {
       id: true,
       workItem: {
-        select: { constructionGroupId: true, assigneeId: true, status: true },
+        select: { constructionGroupId: true, assigneeId: true, status: true, assigneeRows: { select: { userId: true } } },
       },
     },
   });
@@ -173,7 +176,7 @@ export async function setWorkStepDone(input: {
   if (step.workItem.status !== 'OPEN') {
     return { error: 'This work is already finished', httpStatus: 400 as const };
   }
-  const isAssignee = step.workItem.assigneeId === input.actorId;
+  const isAssignee = userIsAssignee(step.workItem, input.actorId);
   if (!input.personnel && !isAssignee) {
     return { error: 'Only Personnel or the assignee can check a step', httpStatus: 403 as const };
   }
