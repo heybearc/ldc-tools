@@ -1,18 +1,20 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-07  
 **Current branch:** main  
-**Working on:** v1.58.1 is live. Hub dates stay paused.
+**Working on:** Multi-assign is on STANDBY. Hub dates stay paused.
 
 ---
 
 ## Current Task
-v1.58.1 is shipped (`8f26dbe`). LIVE is green CT135. STANDBY is blue CT133, synced. Hub dates stay paused.
+Multi-assign is on STANDBY blue CT133 (`d632cf8`). LIVE is still v1.58.1 on green CT135 (`8f26dbe`). Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in flight. Assign to lists the Personnel team, including invited people.
+Nothing in flight. Ship when multi-assign should go live.
 
 ### Recent completions
+- ✅ Multi-assign (`d632cf8`) is on STANDBY blue CT133. Migration `20261207_work_assignees` applied. Health check on port 3001 passed. LIVE was not switched. MCP `deploy_to_standby` failed because `prox` (10.92.0.5) has no route; the deploy ran by SSH to 10.92.3.34.
+- ✅ Monique Hill was emailed “Work available” at 15:49:50Z and “Work assigned” at 15:50:31Z for Add Crews to a Project. Both are sent to mohill8@gmail.com. That run stays assigned only to her.
 - ✅ Shipped v1.58.1 (`8f26dbe`). qa-01 directory gate plus the assign-team test. LIVE green CT135. STANDBY blue CT133 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.1
 - ✅ Shipped v1.58.0 (`89c7baf`). qa-01 full suite 114 passed, plus the help-resolve test. LIVE blue CT133. STANDBY green CT135 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.0
 - ✅ Restored homelab SSH and deployed with the blue-green MCP (2026-11-27, recorded 2026-11-30). STANDBY blue CT133 (`http://10.92.3.34:3001`) health check passed. LIVE stays green CT135. No traffic switch. The first deploy in that session restarted GREEN because HAProxy was unreachable and the status read called GREEN standby.
@@ -80,7 +82,7 @@ Nothing in flight. Assign to lists the Personnel team, including invited people.
 - ✅ `Host ldc` now points at blue `10.92.3.34`
 
 ### Exact Next Command
-Hub dates stay paused. Nothing is waiting to ship. After a reboot, restore the `10.92.3.0/24` LAN route before the next MCP deploy.
+`/ship` when multi-assign should leave STANDBY. Hub dates stay paused. Restore `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy.
 
 ---
 
@@ -100,4 +102,4 @@ Hub dates stay paused. Nothing is waiting to ship. After a reboot, restore the `
 ---
 
 ## Exact Next Command
-Hub dates stay paused. Nothing is waiting to ship. After a reboot, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy, then `get_deployment_status` for `ldc-tools`.
+`/ship` when multi-assign should leave STANDBY. Hub dates stay paused. After a reboot, add `sudo route -n add -net 10.92.3.0/24 10.92.0.1` before the next MCP deploy, then `get_deployment_status` for `ldc-tools`.

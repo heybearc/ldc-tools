@@ -1,26 +1,26 @@
 ---
-date: 2026-12-06
+date: 2026-12-07
 purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 ---
 
 ## Today
 
 ### Focus
-- Shipped v1.58.1. Assign to lists the whole Personnel team.
+- Multi-assign is on STANDBY. Live is still v1.58.1.
 
 ### Discoveries / Notes
-- The old Assign to list was active sign-in accounts only. Amber Allen, Justin Williams, and Lydia Hall are invited. Donzea Jordan is active, with an inactive volunteer record.
-- Cory L Test is Personnel Support and has no User row for corylallen@gmail.com.
-- qa-01 release gate passed: directory overview plus generated-release-assign-team. The v1.58.0 tag was not on the qa-01 clone; the gate used commit 89c7baf.
-- LIVE is green CT135. STANDBY is blue CT133. Both are 8f26dbe. No phone build.
+- Monique Hill received both “Work available” (15:49:50Z) and “Work assigned” (15:50:31Z) for Add Crews to a Project. Both sent to mohill8@gmail.com. That run stays assigned only to her.
+- Van Wert Major Reno project people are Monique Hill and Ralphael Hill. A later published process on that project assigns both.
+- STANDBY blue CT133 is `d632cf8`. Migration `20261207_work_assignees` applied. Port 3001 health check returned 200. LIVE green was not switched.
+- MCP deploy failed at ProxyJump prox (10.92.0.5, no route). Direct SSH to 10.92.3.34 completed the standby deploy. Database backup is pre-migration-20261207_110141.sql.gz.
 
 ### Decisions to Promote
-- D-LDC-020 and D-LDC-021 are recorded.
+- D-LDC-022 is recorded.
 
 ### Blockers / Risks
-- The 10.92.3.0/24 LAN route was down at this checkpoint. SSH to ldc failed with no route to host.
+- `deploy_to_standby` still uses host `ldc` through prox. The 10.92.3.0/24 LAN route was down.
 
 ### Links / Commands
-- Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.58.1
-- LIVE green http://10.92.3.25:3001
-- STANDBY blue http://10.92.3.34:3001 
+- STANDBY https://blue.ldctools.com and http://10.92.3.34:3001
+- Commit d632cf8
+

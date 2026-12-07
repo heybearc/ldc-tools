@@ -1,8 +1,8 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-07  
 **Current phase:** Region work queue  
-**Status:** v1.58.1 is LIVE on green (CT135). STANDBY blue (CT133) is synced. Hub dates are paused.
+**Status:** v1.58.1 is LIVE on green (CT135). Multi-assign `d632cf8` is on STANDBY blue (CT133). Hub dates are paused.
 
 ---
 
@@ -53,6 +53,7 @@
 - [x] References, group work alerts, Personnel-only accounts, and Cloudigan Mail. `/ship` v1.57.0 (`e00a5c6`). iOS build 23. Android version code 26.
 - [x] Homelab SSH and MCP deploy path restored. STANDBY blue CT133 deployed from `main`. LIVE stays green. No traffic switch.
 - [x] Assign to lists the Personnel team, including invited people. `/ship` v1.58.1 (`8f26dbe`). LIVE green CT135. STANDBY blue CT133 synced. No phone build.
+- [x] One work item or process can be assigned to several people. A published process on a project assigns everyone on that project (`d632cf8`). STANDBY blue CT133. LIVE not switched.
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -166,4 +167,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- LIVE is blue (CT133) at v1.58.0 (`89c7baf`). STANDBY is green (CT135), synced 2026-12-01.
+- LIVE is green (CT135) at v1.58.1 (`8f26dbe`). STANDBY is blue (CT133) at `d632cf8`.

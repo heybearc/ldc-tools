@@ -128,6 +128,11 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Applies to:** ldc-tools work assignment
 - **Decision:** Assign to lists signed-in accounts in the construction group plus Personnel contacts and Personnel roles, including invited accounts and a contact whose volunteer record is inactive. A directory person with no sign-in account is not assignable.
 
+## D-LDC-022: One work item can be assigned to several people
+- **Date:** 2026-12-07
+- **Applies to:** ldc-tools work and processes
+- **Decision:** A work item or process run keeps one shared row and a `work_item_assignees` list. `assigneeId` stays the first person for older readers. Starting a published project process assigns everyone already on that project. An empty project stays claimable. Each newly added person is notified, except the person who made the change.
+
 ## D-LDC-013: Team chat is separate from help
 - **Date:** 2026-10-30
 - **Decision:** Each construction group has one team room and direct messages, with browser notifications after the person turns them on. Help stays a note on the work item and emails only the Personnel Contact and Assistant.
