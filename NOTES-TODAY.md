@@ -1,31 +1,27 @@
 ---
-date: 2026-12-07
+date: 2026-12-08
 purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 ---
 
 ## Today
 
 ### Focus
-- v1.59.0 is LIVE on blue and synced on green. Hub dates stay paused.
+- Unlisted App Store release of iOS 1.1.0 build 24. v1.59.1 is LIVE.
 
 ### Discoveries / Notes
-- Monique Hill received both “Work available” (15:49:50Z) and “Work assigned” (15:50:31Z) for Add Crews to a Project. Both sent to mohill8@gmail.com. That run stays assigned only to her.
-- Van Wert Major Reno project people are Monique Hill and Ralphael Hill. A later published process on that project assigns both.
-- STANDBY blue CT133 is `d632cf8`. Migration `20261207_work_assignees` applied. Port 3001 health check returned 200. LIVE green was not switched.
-- MCP deploy failed at ProxyJump prox (10.92.0.5, no route). Direct SSH to 10.92.3.34 completed the standby deploy. Database backup is pre-migration-20261207_110141.sql.gz.
+- Privacy page now says photo library access is only for replacing a directory photo. LIVE at https://ldctools.com/privacy. v1.59.1 (`1a9c77b`). qa-01 gate passed.
+- LIVE green CT135. STANDBY blue CT133 is at `d2d8d71` (status note only).
+- Required screenshot slots: iPhone Dynamic Island medium 1206×2622, iPad 13-inch 2752×2064. Resized jpgs are in Downloads/app-store-iphone and Downloads/app-store-ipad.
+- Real names were removed from the chat and My Work screenshots. The demo label Apple Reviewer remains.
+- iPad chat header is backlog: All chats and the conversation title sit in the status bar. Fix after this review. No new store build.
 
 ### Decisions to Promote
-- D-LDC-022 is recorded.
+- None.
 
 ### Blockers / Risks
-- This Mac cannot reach `10.92.0.5` on the LAN. `prox` in `~/.ssh/config.d/homelab.conf` is Tailscale `100.122.148.128`. Deploys through that jump succeeded.
-- Privacy page now says photo library access is asked only to replace a directory photo. Needs a LIVE release before App Store review.
-- Screenshot-on-a-process-step was design advice only. Not built.
-
-### Shipped
-- v1.59.0 (`f208de2`). qa-01 full suite 118 passed. LIVE blue CT133. STANDBY green CT135. iOS build 24. Android version code 27. https://github.com/heybearc/ldc-tools/releases/tag/v1.59.0
+- Build 24 is not submitted for App Store review yet. Do not release until the unlisted request for Apple ID 6830767824 is approved.
+- This Mac still has no LAN route to 10.92.0.5. Deploys use the Tailscale jump.
 
 ### Links / Commands
-- STANDBY https://blue.ldctools.com and http://10.92.3.34:3001
-- Commit d632cf8
-
+- https://github.com/heybearc/ldc-tools/releases/tag/v1.59.1
+- https://ldctools.com/privacy

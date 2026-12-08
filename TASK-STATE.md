@@ -1,19 +1,23 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-07  
+**Last updated:** 2026-12-08  
 **Current branch:** main  
-**Working on:** Nothing in flight. v1.59.0 is LIVE. Hub dates stay paused.
+**Working on:** Unlisted App Store release of iOS 1.1.0 build 24. Hub dates stay paused.
 
 ---
 
 ## Current Task
-v1.59.0 (`f208de2`) is LIVE on blue CT133 and synced on green CT135. Hub dates stay paused.
+Finish the unlisted App Store submission for iOS 1.1.0 build 24. v1.59.1 is LIVE. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in flight.
+App Store Connect product page. Screenshots are resized. Chat header waits until after review.
+
+### Exact Next Command
+Upload `Downloads/app-store-iphone/*.jpg` to the iPhone Dynamic Island (medium) slot and `Downloads/app-store-ipad/*.jpg` to the 13-inch iPad slot. Submit build 24 with manual release. Request unlisted distribution for Apple ID `6830767824` before releasing.
 
 ### Recent completions
-- ✅ Shipped v1.59.0 (`f208de2`). qa-01 full suite 118 passed, plus the password, directory, and two-assignee tests. LIVE blue CT133. STANDBY green CT135 synced. iOS build 24. Android version code 27. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.0
+- ✅ Shipped v1.59.1 (`1a9c77b`). Privacy page matches the photo-library prompt. qa-01 gate plus the generated privacy test passed. LIVE green CT135. STANDBY blue CT133 then took the status note `d2d8d71`. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.1. No new store build.
+- ✅ Shipped v1.59.0 (`f208de2`). qa-01 full suite 118 passed, plus the password, directory, and two-assignee tests. iOS build 24. Android version code 27. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.0
 - ✅ A temporary password must be replaced on the next website or phone sign-in. Directory groups can add and remove a person. Cards and Table change those groups (`c127542`).
 - ✅ Multi-assign (`d632cf8`) shipped in v1.59.0. Migration `20261207_work_assignees` was already applied. `20261207_must_change_password` applied on the shared database.
 - ✅ Monique Hill was emailed “Work available” at 15:49:50Z and “Work assigned” at 15:50:31Z for Add Crews to a Project. Both are sent to mohill8@gmail.com. That run stays assigned only to her.
@@ -83,16 +87,12 @@ Nothing in flight.
 - ✅ Retired empty duplicate trades (Electrical, Exteriors, Interiors, Mechanical, Plumbing, Site Support, Structural) and Test Electrical Team
 - ✅ `Host ldc` now points at blue `10.92.3.34`
 
-### Exact Next Command
-Hub dates stay paused. Nothing else is queued.
-
 ---
 
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
-- Privacy page says photo library access is asked only to replace a directory photo. That text is LIVE at https://ldctools.com/privacy in v1.59.1.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- iOS build 24 is on TestFlight. Android version code 27 is on the Play internal track. Play does not email new testers; send the internal opt-in link. TestFlight processing continues after the upload. iOS was not submitted for App Store review.
+- iOS 1.1.0 build 24 is the App Store candidate. It is on TestFlight and was not submitted for review yet. Upload only the resized jpgs. iPhone slot is 1206×2622. iPad 13-inch slot is 2752×2064. Do not release until the unlisted request is approved. Android version code 27 is on the Play internal track.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -106,4 +106,4 @@ Hub dates stay paused. Nothing else is queued.
 ---
 
 ## Exact Next Command
-Hub dates stay paused. Nothing else is queued.
+Upload the resized iPhone and iPad jpgs, submit build 24 for review with manual release, then request unlisted distribution. Hub dates stay paused.
