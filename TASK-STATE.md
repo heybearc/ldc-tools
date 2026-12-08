@@ -2,21 +2,22 @@
 
 **Last updated:** 2026-12-08  
 **Current branch:** main  
-**Working on:** Unlisted App Store release of iOS 1.1.0 build 24. Hub dates stay paused.
+**Working on:** Unlisted App Store release. v1.60.0 is LIVE. Hub dates stay paused.
 
 ---
 
 ## Current Task
-Finish the unlisted App Store submission for iOS 1.1.0 build 24. v1.59.1 is LIVE. Hub dates stay paused. Process tasks and chat pictures are on STANDBY and are not shipped.
+The App Store version is Waiting for Review. Add the unlisted note, then have the Account Holder submit Apple’s unlisted request. Do not release until that request is approved. Hub dates stay paused.
 
 ### What I'm doing right now
-App Store Connect product page. Screenshots are resized. Confirm the new process form and chat on STANDBY before any ship.
+App Store Connect, version Waiting for Review. Review notes are still editable.
 
 ### Exact Next Command
-On STANDBY, open a new process and confirm Cancel, a pasted screenshot, and the Work checkbox layout. In chat, send an emoji and a pasted GIF. Then upload `Downloads/app-store-iphone/*.jpg` to the iPhone Dynamic Island (medium) slot and `Downloads/app-store-ipad/*.jpg` to the 13-inch iPad slot. Submit build 24 with manual release. Request unlisted distribution for Apple ID `6830767824` before releasing. Do not upload a new store build.
+On the version Waiting for Review, open App Review Information and put in Notes: this app is intended for unlisted distribution. The Account Holder submits https://developer.apple.com/support/unlisted-app-distribution/ for Apple ID `6830767824`. Do not release until Pricing and Availability shows Unlisted. Hub dates stay paused.
 
 ### Recent completions
-- ✅ Process tasks and chat pictures (`12e57ae`) are on STANDBY blue CT133 (`http://10.92.3.34:3001`). Migration `20261208_task_screenshots_and_chat_images` applied. LIVE stays green v1.59.1. No traffic switch. No new store build. A GIF is a pasted or chosen picture. There is no GIF search catalog.
+- ✅ Shipped v1.60.0 (`5dd4dc8`). Anyone can archive a chat and restore it. Admins can restore someone else’s archive and delete a chat for everyone. A process task can include up to four screenshots. qa-01 full suite 120 passed, 1 skipped. Generated chat-archive test passed. The screenshot form test skipped because the test account has no Add process button. LIVE blue CT133. STANDBY green CT135 synced. iOS build 25 is on TestFlight (`skip_submission`). Android version code 28 is on the Play internal track. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.60.0. Migration `20261208_chat_archives` applied. Google Play has no unlisted listing. Closed testing is the nearest option.
+- ✅ Process tasks and chat pictures (`12e57ae`) shipped inside v1.60.0. Migration `20261208_task_screenshots_and_chat_images` applied. A GIF is a pasted or chosen picture. There is no GIF search catalog.
 - ✅ iPad chat header clears the status bar in source (`12e57ae`). It waits for the next store build after this review.
 - ✅ Shipped v1.59.1 (`1a9c77b`). Privacy page matches the photo-library prompt. qa-01 gate plus the generated privacy test passed. LIVE green CT135. STANDBY blue CT133 then took the status note `d2d8d71`. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.1. No new store build.
 - ✅ Shipped v1.59.0 (`f208de2`). qa-01 full suite 118 passed, plus the password, directory, and two-assignee tests. iOS build 24. Android version code 27. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.0
@@ -94,7 +95,7 @@ On STANDBY, open a new process and confirm Cancel, a pasted screenshot, and the 
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- iOS 1.1.0 build 24 is the App Store candidate. It is on TestFlight and was not submitted for review yet. Upload only the resized jpgs. iPhone slot is 1206×2622. iPad 13-inch slot is 2752×2064. Do not release until the unlisted request is approved. Android version code 27 is on the Play internal track.
+- An App Store version is Waiting for Review. The unlisted note is not in App Review Information yet. Do not release until Apple approves the unlisted request for Apple ID `6830767824`. iOS build 25 is TestFlight only. Android version code 28 is on the Play internal track. Play has no unlisted production listing.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -108,4 +109,4 @@ On STANDBY, open a new process and confirm Cancel, a pasted screenshot, and the 
 ---
 
 ## Exact Next Command
-Upload the resized iPhone and iPad jpgs, submit build 24 for review with manual release, then request unlisted distribution. Hub dates stay paused.
+Add the unlisted sentence in App Review Information → Notes on the version Waiting for Review. The Account Holder submits the unlisted request. Do not release until it is approved. Hub dates stay paused.

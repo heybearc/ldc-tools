@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-08  
 **Current phase:** Region work queue  
-**Status:** v1.59.1 is LIVE on green (CT135). STANDBY blue (CT133) is `12e57ae` (process screenshots and chat pictures). Hub dates are paused.
+**Status:** v1.60.0 is LIVE on blue (CT133). STANDBY green (CT135) is synced at `5dd4dc8`. Hub dates are paused. The App Store version is Waiting for Review and is not unlisted yet.
 
 ---
 
@@ -54,6 +54,7 @@
 - [x] Homelab SSH and MCP deploy path restored. STANDBY blue CT133 deployed from `main`. LIVE stays green. No traffic switch.
 - [x] Assign to lists the Personnel team, including invited people. `/ship` v1.58.1 (`8f26dbe`). LIVE green CT135. STANDBY blue CT133 synced. No phone build.
 - [x] One work item or process can be assigned to several people. A temporary password must be replaced. Directory groups can add and remove a person. `/ship` v1.59.0 (`f208de2`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 24. Android version code 27.
+- [x] Archive a chat, and add screenshots to a process task. `/ship` v1.60.0 (`5dd4dc8`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 25. Android version code 28.
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
