@@ -69,7 +69,7 @@ const ARTICLES: Article[] = [
       {
         heading: 'Draft and published',
         paragraphs: [
-          'A process is a template of tasks. Personnel can add one from Processes. It stays a draft until you publish it.',
+          'A process is a template of tasks. Personnel can add one from Processes. It stays a draft until you publish it. A task can include up to four screenshots.',
           'A published process shows the date it was published. The list can be sorted newest or oldest by that date.',
           'Saving an edit does not publish or unpublish it. Work already started keeps the tasks it copied.',
         ],

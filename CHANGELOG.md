@@ -5,6 +5,12 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.60.0] - 2026-12-08
+
+### Added
+- Anyone can archive a chat and restore it. Admins can restore someone else's archive and delete a chat for everyone
+- A process task can include up to four screenshots, and a chat message can include a picture
+
 ## [1.59.1] - 2026-12-08
 
 ### Fixed

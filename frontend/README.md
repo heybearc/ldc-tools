@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.59.1**
+Current: **1.60.0**
 
 ## Version History
+- **v1.60.0** (2026-12-08) - Archive a chat, and add screenshots to a process task
 - **v1.59.1** (2026-12-08) - The privacy page says a directory photo can use the photo library
 - **v1.59.0** (2026-12-07) - One task can go to several people, a temporary password must be replaced, and directory groups can be edited
 - **v1.58.1** (2026-12-04) - Assign to lists the whole Personnel team, including people who have been invited

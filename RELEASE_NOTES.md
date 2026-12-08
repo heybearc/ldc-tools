@@ -1,5 +1,14 @@
 # LDC Tools Release Notes
 
+## v1.60.0 - Archive a chat, and add screenshots to a task
+
+**Release Date:** December 8, 2026
+
+### ✨ New Features
+
+- Archive a conversation and restore it later. Admins can manage the archive and delete a chat for everyone
+- A process task can include screenshots, and a chat can include a picture
+
 ## v1.48.5 - Creating an account uses platform access
 
 **Release Date:** November 11, 2026
