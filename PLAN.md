@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-07  
 **Current phase:** Region work queue  
-**Status:** v1.59.0 is LIVE on blue (CT133) and synced on green (CT135). Hub dates are paused.
+**Status:** v1.59.1 is LIVE on green (CT135) and synced on blue (CT133). Hub dates are paused.
 
 ---
 
@@ -170,4 +170,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- LIVE is blue (CT133) at v1.59.0 (`f208de2`). STANDBY is green (CT135) at the same commit.
+- LIVE is green (CT135) at v1.59.1 (`1a9c77b`). STANDBY is blue (CT133) at the same commit.
