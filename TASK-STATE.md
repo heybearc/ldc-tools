@@ -7,15 +7,17 @@
 ---
 
 ## Current Task
-Finish the unlisted App Store submission for iOS 1.1.0 build 24. v1.59.1 is LIVE. Hub dates stay paused.
+Finish the unlisted App Store submission for iOS 1.1.0 build 24. v1.59.1 is LIVE. Hub dates stay paused. Process tasks and chat pictures are on STANDBY and are not shipped.
 
 ### What I'm doing right now
-App Store Connect product page. Screenshots are resized. Chat header waits until after review.
+App Store Connect product page. Screenshots are resized. Confirm the new process form and chat on STANDBY before any ship.
 
 ### Exact Next Command
-Upload `Downloads/app-store-iphone/*.jpg` to the iPhone Dynamic Island (medium) slot and `Downloads/app-store-ipad/*.jpg` to the 13-inch iPad slot. Submit build 24 with manual release. Request unlisted distribution for Apple ID `6830767824` before releasing.
+On STANDBY, open a new process and confirm Cancel, a pasted screenshot, and the Work checkbox layout. In chat, send an emoji and a pasted GIF. Then upload `Downloads/app-store-iphone/*.jpg` to the iPhone Dynamic Island (medium) slot and `Downloads/app-store-ipad/*.jpg` to the 13-inch iPad slot. Submit build 24 with manual release. Request unlisted distribution for Apple ID `6830767824` before releasing. Do not upload a new store build.
 
 ### Recent completions
+- ✅ Process tasks and chat pictures (`12e57ae`) are on STANDBY blue CT133 (`http://10.92.3.34:3001`). Migration `20261208_task_screenshots_and_chat_images` applied. LIVE stays green v1.59.1. No traffic switch. No new store build. A GIF is a pasted or chosen picture. There is no GIF search catalog.
+- ✅ iPad chat header clears the status bar in source (`12e57ae`). It waits for the next store build after this review.
 - ✅ Shipped v1.59.1 (`1a9c77b`). Privacy page matches the photo-library prompt. qa-01 gate plus the generated privacy test passed. LIVE green CT135. STANDBY blue CT133 then took the status note `d2d8d71`. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.1. No new store build.
 - ✅ Shipped v1.59.0 (`f208de2`). qa-01 full suite 118 passed, plus the password, directory, and two-assignee tests. iOS build 24. Android version code 27. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.59.0
 - ✅ A temporary password must be replaced on the next website or phone sign-in. Directory groups can add and remove a person. Cards and Table change those groups (`c127542`).
