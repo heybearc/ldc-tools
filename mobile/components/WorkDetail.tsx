@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -11,6 +11,7 @@ type Step = {
   explanation: string | null;
   referenceUrl: string | null;
   done: boolean;
+  images?: Array<{ id: string }>;
 };
 
 type WorkDetail = {
@@ -28,6 +29,24 @@ type WorkDetail = {
   mine: boolean;
   steps: Step[];
 };
+
+function StepPicture({ apiBase, token, imageId }: { apiBase: string; token: string | null; imageId: string }) {
+  const [uri, setUri] = useState('');
+  useEffect(() => {
+    if (!token) return;
+    let cancel = false;
+    apiRequest<{ dataUrl: string }>(apiBase, `/api/v1/mobile/work-step-images/${imageId}`, { token, action: 'Could not load the picture' })
+      .then((body) => {
+        if (!cancel) setUri(body.dataUrl);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancel = true;
+    };
+  }, [apiBase, token, imageId]);
+  if (!uri) return null;
+  return <Image source={{ uri }} style={styles.shot} resizeMode="cover" />;
+}
 
 export function WorkDetail({ id }: { id: string }) {
   const { apiBase, token, signOut } = useAuth();
@@ -125,6 +144,9 @@ export function WorkDetail({ id }: { id: string }) {
                       <Text style={[styles.stepTitle, step.done && styles.doneText]}>{step.title}</Text>
                       {step.detail ? <Text style={styles.detail}>{step.detail}</Text> : null}
                       {step.explanation ? <Text style={styles.detail}>{step.explanation}</Text> : null}
+                      {(step.images || []).map((image) => (
+                        <StepPicture key={image.id} apiBase={apiBase} token={token} imageId={image.id} />
+                      ))}
                     </View>
                   </Pressable>
                   {step.referenceUrl ? (
@@ -198,6 +220,7 @@ const styles = StyleSheet.create({
   stepBody: { flex: 1, gap: 2 },
   reference: { marginLeft: 34, minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   stepTitle: { fontSize: 16, fontWeight: '600', color: '#111827' },
+  shot: { width: 160, height: 96, borderRadius: 8, marginTop: 6, backgroundColor: '#e5e7eb' },
   doneText: { color: '#6b7280', textDecorationLine: 'line-through' },
   box: {
     width: 24,

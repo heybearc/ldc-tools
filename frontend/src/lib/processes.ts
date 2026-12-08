@@ -1,3 +1,14 @@
+const PICTURE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+
+function acceptPicture(value: string): { ok: true } | { ok: false; error: string } {
+  const match = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/i.exec(value.trim());
+  if (!match || !PICTURE_TYPES.has(match[1].toLowerCase())) return { ok: false, error: 'Use a PNG, JPEG, WEBP, or GIF' };
+  const fileData = match[2].replace(/\s/g, '');
+  const bytes = Math.floor((fileData.length * 3) / 4);
+  if (!fileData || bytes > 1_500_000) return { ok: false, error: 'That picture is larger than 1.5 MB' };
+  return { ok: true };
+}
+
 export const PROCESS_APPLIES_TO = ['TEAM', 'PROJECT'] as const;
 export type ProcessAppliesTo = (typeof PROCESS_APPLIES_TO)[number];
 
@@ -21,11 +32,17 @@ export const CADENCE_OPTIONS: Array<{ value: ProcessCadence; label: string }> = 
   { value: 'CUSTOM', label: 'Custom' },
 ];
 
+export interface StepImageInput {
+  id: string | null;
+  dataUrl: string | null;
+}
+
 export interface ProcessStepInput {
   title: string;
   detail: string;
   explanation: string | null;
   referenceUrl: string | null;
+  images: StepImageInput[];
 }
 
 export interface ProcessTemplateInput {
@@ -162,11 +179,28 @@ export function validateProcessTemplate(body: Record<string, unknown>): { ok: tr
     if (detail.length > 4000) return { ok: false, error: 'Task instructions are too long' };
     const link = referenceUrl(step.referenceUrl);
     if (!link.ok) return link;
+    const images = step.images == null ? [] : step.images;
+    if (!Array.isArray(images)) return { ok: false, error: 'A screenshot on a task could not be read' };
+    if (images.length > 4) return { ok: false, error: 'A task can have up to 4 screenshots' };
+    const pictureRefs: StepImageInput[] = [];
+    for (const picture of images) {
+      if (!picture || typeof picture !== 'object') return { ok: false, error: 'A screenshot on a task could not be read' };
+      const record = picture as Record<string, unknown>;
+      const id = typeof record.id === 'string' && record.id.trim() ? record.id.trim() : null;
+      const dataUrl = typeof record.dataUrl === 'string' && record.dataUrl.trim() ? record.dataUrl.trim() : null;
+      if (!id && !dataUrl) return { ok: false, error: 'A screenshot on a task could not be read' };
+      if (dataUrl) {
+        const parsed = acceptPicture(dataUrl);
+        if (!parsed.ok) return parsed;
+      }
+      pictureRefs.push({ id, dataUrl });
+    }
     steps.push({
       title,
       detail,
       explanation: optionalText(step.explanation),
       referenceUrl: link.value,
+      images: pictureRefs,
     });
   }
 
@@ -190,6 +224,7 @@ export function processTemplateJson(template: {
     detail: string;
     explanation: string | null;
     referenceUrl: string | null;
+    images?: Array<{ id: string }>;
   }>;
 }) {
   return {
@@ -209,6 +244,7 @@ export function processTemplateJson(template: {
       detail: step.detail,
       explanation: step.explanation,
       referenceUrl: step.referenceUrl,
+      images: (step.images || []).map((image) => ({ id: image.id })),
     })),
   };
 }

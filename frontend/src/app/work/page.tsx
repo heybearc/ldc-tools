@@ -9,6 +9,7 @@ import { byTime, publishedOn } from '@/lib/published-date';
 import { userError } from '@/lib/user-error';
 import { calendarToday, completionEmailOff, formatCalendarDate, isOverdue } from '@/lib/work-items';
 import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
+import { PictureFrame } from '@/components/ChatComposerTools';
 
 interface Person {
   id: string;
@@ -23,6 +24,7 @@ interface Step {
   explanation: string | null;
   referenceUrl: string | null;
   done?: boolean;
+  images?: Array<{ id: string }>;
 }
 
 interface WorkNote {
@@ -1272,23 +1274,30 @@ function StepList({
   if (steps.length === 0) return null;
   const doneCount = steps.filter((step) => step.done).length;
   const list = (
-    <ol className="mt-2 space-y-2 list-decimal pl-5">
+    <ul className="mt-2 space-y-3">
       {steps.map((step) => (
         <li key={step.id} className="text-sm text-gray-800">
           <label className="flex items-start gap-2">
             {onToggle && (
               <input
                 type="checkbox"
-                className="mt-1 h-5 w-5"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300"
                 checked={Boolean(step.done)}
                 aria-label={step.title}
                 onChange={(event) => onToggle(step.id, event.target.checked)}
               />
             )}
-            <span>
+            <span className="min-w-0">
               <span className={`font-medium ${step.done ? 'line-through text-gray-500' : ''}`}>{step.title}</span>
-              <p className="text-gray-600">{step.detail}</p>
-              {step.explanation && <p className="text-gray-600">{step.explanation}</p>}
+              {step.detail ? <p className="text-gray-600 whitespace-pre-wrap">{step.detail}</p> : null}
+              {step.explanation && step.explanation !== step.detail ? <p className="text-gray-600 whitespace-pre-wrap">{step.explanation}</p> : null}
+              {(step.images || []).length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {step.images?.map((image) => (
+                    <PictureFrame key={image.id} src={`/api/v1/work-step-images/${image.id}`} alt={step.title} />
+                  ))}
+                </div>
+              )}
               {step.referenceUrl && (
                 <a href={step.referenceUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
                   Reference
@@ -1298,7 +1307,7 @@ function StepList({
           </label>
         </li>
       ))}
-    </ol>
+    </ul>
   );
   if (onToggle) {
     return (
@@ -1649,6 +1658,7 @@ export function WorkRow({
               <input
                 key={item.notifyRequestor === false ? 'email-off' : 'email-on'}
                 type="checkbox"
+                className="h-5 w-5 shrink-0 rounded border-gray-300"
                 checked={item.notifyRequestor !== false && !isAirgappedEmail(item.requestorEmail)}
                 disabled={isAirgappedEmail(item.requestorEmail)}
                 onChange={async (event) => {

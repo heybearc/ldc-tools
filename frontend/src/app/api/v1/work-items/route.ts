@@ -19,7 +19,10 @@ const itemInclude = {
     include: { user: { select: { id: true, name: true, email: true } } },
   },
   project: { select: { id: true, name: true } },
-  steps: { orderBy: { position: 'asc' as const } },
+  steps: {
+    orderBy: { position: 'asc' as const },
+    include: { images: { select: { id: true }, orderBy: { position: 'asc' as const } } },
+  },
   notes: {
     orderBy: { createdAt: 'asc' as const },
     include: { author: { select: { id: true, name: true, email: true } } },
@@ -55,6 +58,7 @@ function serialize(item: {
     explanation: string | null;
     referenceUrl: string | null;
     done?: boolean;
+    images?: Array<{ id: string }>;
   }>;
   notes?: Array<{
     id: string;
@@ -97,6 +101,7 @@ function serialize(item: {
       explanation: step.explanation,
       referenceUrl: step.referenceUrl,
       done: Boolean(step.done),
+      images: (step.images || []).map((image) => ({ id: image.id })),
     })),
     notes: (item.notes || []).map((note) => ({
       id: note.id,

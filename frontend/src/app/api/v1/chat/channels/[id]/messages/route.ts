@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { canAccessCG, getCGScope } from '@/lib/cg-scope';
-import { notifyChannel } from '@/lib/chat';
+import { chatMessageJson, postChatMessage } from '@/lib/chat-send';
 
 async function loadChannel(id: string, userId: string) {
   const scope = await getCGScope();
@@ -36,16 +36,13 @@ export async function GET(
       },
       orderBy: { createdAt: 'asc' },
       take: 200,
-      include: { author: { select: { id: true, name: true, email: true } } },
+      include: {
+        author: { select: { id: true, name: true, email: true } },
+        image: { select: { id: true } },
+      },
     });
     return NextResponse.json({
-      messages: messages.map((message) => ({
-        id: message.id,
-        body: message.body,
-        createdAt: message.createdAt.toISOString(),
-        author: message.author,
-        mine: message.authorId === session.user.id,
-      })),
+      messages: messages.map((message) => chatMessageJson(message, message.authorId === session.user.id)),
     });
   } catch (error) {
     console.error('List chat messages error:', error);
@@ -64,38 +61,15 @@ export async function POST(
     if (!('channel' in loaded) || !loaded.channel) return loaded.error;
 
     const body = await request.json();
-    const text = typeof body.body === 'string' ? body.body.trim() : '';
-    if (!text) return NextResponse.json({ error: 'Write a message' }, { status: 400 });
-    if (text.length > 4000) return NextResponse.json({ error: 'That message is too long' }, { status: 400 });
-
-    const message = await prisma.chatMessage.create({
-      data: { channelId: loaded.channel.id, authorId: session.user.id, body: text },
-      include: { author: { select: { id: true, name: true, email: true } } },
-    });
-    await prisma.chatRead.upsert({
-      where: { channelId_userId: { channelId: loaded.channel.id, userId: session.user.id } },
-      create: { channelId: loaded.channel.id, userId: session.user.id },
-      update: { readAt: new Date() },
-    });
-
-    const authorName = session.user.name || message.author.name || message.author.email;
-    notifyChannel({
-      channelId: loaded.channel.id,
-      constructionGroupId: loaded.channel.constructionGroupId,
-      kind: loaded.channel.kind,
-      directKey: loaded.channel.directKey,
+    const sent = await postChatMessage({
+      channel: loaded.channel,
       authorId: session.user.id,
-      authorName,
-      body: text,
-    }).catch((error) => console.error('Chat push failed:', error));
-
-    return NextResponse.json({
-      id: message.id,
-      body: message.body,
-      createdAt: message.createdAt.toISOString(),
-      author: message.author,
-      mine: true,
-    }, { status: 201 });
+      authorName: session.user.name || session.user.email || 'Someone',
+      body: body.body,
+      image: body.image,
+    });
+    if (!sent.ok) return NextResponse.json({ error: sent.error }, { status: sent.status });
+    return NextResponse.json(chatMessageJson(sent.message, true), { status: 201 });
   } catch (error) {
     console.error('Send chat message error:', error);
     return NextResponse.json({ error: 'Failed to send the message' }, { status: 500 });

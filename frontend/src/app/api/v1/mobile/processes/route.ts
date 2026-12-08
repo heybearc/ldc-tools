@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { canManageGroup, requireMobileActor } from '@/lib/mobile-actor';
-import { processTemplateJson, validateProcessTemplate } from '@/lib/processes';
+import { processTemplateJson } from '@/lib/processes';
+import { prepareProcessTemplate, processStepCreates, processStepsInclude } from '@/lib/process-images';
 import { hiddenReleaseCheckProcess } from '@/lib/release-check-cleanup';
 
 export async function GET(request: NextRequest) {
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
           ...(canManage ? {} : { status: 'PUBLISHED' as const }),
           ...hiddenReleaseCheckProcess,
         },
-        include: { steps: { orderBy: { position: 'asc' } } },
+        include: { steps: processStepsInclude },
         orderBy: { name: 'asc' },
       }),
       canManage
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
     if (!(await canManageGroup(actor))) {
       return NextResponse.json({ error: 'Personnel can add a process' }, { status: 403 });
     }
-    const parsed = validateProcessTemplate(await request.json());
+    const parsed = await prepareProcessTemplate(await request.json(), null);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
     const created = await prisma.processTemplate.create({
       data: {
@@ -69,13 +70,7 @@ export async function POST(request: NextRequest) {
         status: 'DRAFT',
         createdById: actor.id,
         steps: {
-          create: parsed.value.steps.map((step, index) => ({
-            position: index,
-            title: step.title,
-            detail: step.detail,
-            explanation: step.explanation,
-            referenceUrl: step.referenceUrl,
-          })),
+          create: processStepCreates(parsed.value.steps),
         },
       },
       select: { id: true, name: true },

@@ -4,7 +4,8 @@ import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { getCGScope } from '@/lib/cg-scope';
 import { canPostWork } from '@/lib/work-item-access';
-import { processTemplateJson, validateProcessTemplate } from '@/lib/processes';
+import { processTemplateJson } from '@/lib/processes';
+import { prepareProcessTemplate, processStepCreates, processStepsInclude } from '@/lib/process-images';
 
 export async function PATCH(
   request: NextRequest,
@@ -32,7 +33,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Process not found' }, { status: 404 });
     }
 
-    const parsed = validateProcessTemplate(await request.json());
+    const parsed = await prepareProcessTemplate(await request.json(), existing.id);
     if (!parsed.ok) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
@@ -49,16 +50,10 @@ export async function PATCH(
           customEvery: parsed.value.customEvery,
           customUnit: parsed.value.customUnit,
           steps: {
-            create: parsed.value.steps.map((step, index) => ({
-              position: index,
-              title: step.title,
-              detail: step.detail,
-              explanation: step.explanation,
-              referenceUrl: step.referenceUrl,
-            })),
+            create: processStepCreates(parsed.value.steps),
           },
         },
-        include: { steps: { orderBy: { position: 'asc' } } },
+        include: { steps: processStepsInclude },
       });
     });
 

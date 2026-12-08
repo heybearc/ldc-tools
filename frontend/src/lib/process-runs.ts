@@ -23,7 +23,7 @@ export async function setProcessPublished(input: {
       status: input.publish ? 'PUBLISHED' : 'DRAFT',
       publishedAt: input.publish ? new Date() : null,
     },
-    include: { steps: { orderBy: { position: 'asc' } } },
+    include: { steps: { orderBy: { position: 'asc' }, include: { images: { orderBy: { position: 'asc' } } } } },
   });
   return { ok: true as const, template: updated };
 }
@@ -33,6 +33,7 @@ export interface ProcessRunStep {
   detail: string;
   explanation: string | null;
   referenceUrl: string | null;
+  images?: Array<{ mimeType: string; fileData: string }>;
 }
 
 export async function createProcessRun(input: {
@@ -76,6 +77,17 @@ export async function createProcessRun(input: {
           detail: step.detail,
           explanation: step.explanation,
           referenceUrl: step.referenceUrl,
+          ...((step.images || []).length > 0
+            ? {
+                images: {
+                  create: (step.images || []).map((image, position) => ({
+                    position,
+                    mimeType: image.mimeType,
+                    fileData: image.fileData,
+                  })),
+                },
+              }
+            : {}),
         })),
       },
     },

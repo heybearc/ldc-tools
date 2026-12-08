@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -182,8 +182,23 @@ export default function ProcessesScreen() {
             </View>
           ) : null}
           <Field label="Task" value={stepTitle} onChangeText={setStepTitle} />
-          <Field label="Instructions" value={stepDetail} onChangeText={setStepDetail} multiline />
-          <PrimaryButton label={busy === 'create' ? 'Saving…' : 'Save draft'} onPress={() => void create()} disabled={Boolean(busy)} />
+          <Field label="Note" value={stepDetail} onChangeText={setStepDetail} multiline />
+          <View style={styles.row}>
+            <PrimaryButton label={busy === 'create' ? 'Saving…' : 'Save draft'} onPress={() => void create()} disabled={Boolean(busy)} />
+            <Pressable
+              onPress={() => {
+                setName('');
+                setStepTitle('');
+                setStepDetail('');
+                setAppliesTo('TEAM');
+                setCadence('ONCE');
+                setError('');
+              }}
+              style={styles.cancel}
+            >
+              <Text style={styles.cancelText}>Cancel</Text>
+            </Pressable>
+          </View>
         </View>
       ) : null}
       {templates.length === 0 && !error ? <Text style={styles.empty}>No processes yet.</Text> : null}
@@ -245,5 +260,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 14, gap: 8 },
   title: { fontSize: 17, fontWeight: '700', color: '#111827' },
   detail: { color: '#374151' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  cancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  cancelText: { color: '#1e40af', fontWeight: '700' },
 });

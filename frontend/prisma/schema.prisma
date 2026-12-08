@@ -1170,9 +1170,23 @@ model WorkItemStep {
   done         Boolean @default(false)
 
   workItem     WorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  images       WorkItemStepImage[]
 
   @@index([workItemId])
   @@map("work_item_steps")
+}
+
+model WorkItemStepImage {
+  id       String @id @default(cuid())
+  stepId   String
+  position Int
+  mimeType String
+  fileData String @db.Text
+
+  step     WorkItemStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+
+  @@index([stepId])
+  @@map("work_item_step_images")
 }
 
 model WorkNote {
@@ -1245,9 +1259,23 @@ model ProcessStep {
   referenceUrl  String?
 
   template      ProcessTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  images        ProcessStepImage[]
 
   @@index([templateId])
   @@map("process_steps")
+}
+
+model ProcessStepImage {
+  id       String @id @default(cuid())
+  stepId   String
+  position Int
+  mimeType String
+  fileData String @db.Text
+
+  step     ProcessStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+
+  @@index([stepId])
+  @@map("process_step_images")
 }
 
 enum ChatChannelKind {
@@ -1280,9 +1308,21 @@ model ChatMessage {
 
   channel   ChatChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
   author    User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  image     ChatMessageImage?
 
   @@index([channelId, createdAt])
   @@map("chat_messages")
+}
+
+model ChatMessageImage {
+  id        String @id @default(cuid())
+  messageId String @unique
+  mimeType  String
+  fileData  String @db.Text
+
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@map("chat_message_images")
 }
 
 model ChatRead {

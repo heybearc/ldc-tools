@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireMobileActor } from '@/lib/mobile-actor';
-import { blockedUserIds, channelForMember, notifyChannel } from '@/lib/chat';
+import { blockedUserIds, channelForMember } from '@/lib/chat';
+import { chatMessageJson, postChatMessage } from '@/lib/chat-send';
 
 export async function GET(
   request: NextRequest,
@@ -24,16 +25,13 @@ export async function GET(
       },
       orderBy: { createdAt: 'asc' },
       take: 200,
-      include: { author: { select: { id: true, name: true, email: true } } },
+      include: {
+        author: { select: { id: true, name: true, email: true } },
+        image: { select: { id: true } },
+      },
     });
     return NextResponse.json({
-      messages: messages.map((message) => ({
-        id: message.id,
-        body: message.body,
-        createdAt: message.createdAt.toISOString(),
-        author: message.author,
-        mine: message.authorId === actor.id,
-      })),
+      messages: messages.map((message) => chatMessageJson(message, message.authorId === actor.id)),
     });
   } catch (error) {
     console.error('Mobile list messages error:', error);
@@ -53,36 +51,15 @@ export async function POST(
     if (!channel) return NextResponse.json({ error: 'Chat not found' }, { status: 404 });
 
     const body = await request.json().catch(() => ({}));
-    const text = typeof body.body === 'string' ? body.body.trim() : '';
-    if (!text) return NextResponse.json({ error: 'Write a message' }, { status: 400 });
-    if (text.length > 4000) return NextResponse.json({ error: 'That message is too long' }, { status: 400 });
-
-    const message = await prisma.chatMessage.create({
-      data: { channelId: channel.id, authorId: actor.id, body: text },
-      include: { author: { select: { id: true, name: true, email: true } } },
-    });
-    await prisma.chatRead.upsert({
-      where: { channelId_userId: { channelId: channel.id, userId: actor.id } },
-      create: { channelId: channel.id, userId: actor.id },
-      update: { readAt: new Date() },
-    });
-    notifyChannel({
-      channelId: channel.id,
-      constructionGroupId: channel.constructionGroupId,
-      kind: channel.kind,
-      directKey: channel.directKey,
+    const sent = await postChatMessage({
+      channel,
       authorId: actor.id,
-      authorName: actor.name || message.author.name || message.author.email,
-      body: text,
-    }).catch((error) => console.error('Chat push failed:', error));
-
-    return NextResponse.json({
-      id: message.id,
-      body: message.body,
-      createdAt: message.createdAt.toISOString(),
-      author: message.author,
-      mine: true,
-    }, { status: 201 });
+      authorName: actor.name || actor.email,
+      body: body.body,
+      image: body.image,
+    });
+    if (!sent.ok) return NextResponse.json({ error: sent.error }, { status: sent.status });
+    return NextResponse.json(chatMessageJson(sent.message, true), { status: 201 });
   } catch (error) {
     console.error('Mobile send message error:', error);
     return NextResponse.json({ error: 'Could not send the message. Try again in a moment.' }, { status: 500 });

@@ -6,6 +6,7 @@ import { pastedChatText, splitChatLinks } from '@/lib/chat-links';
 import { userError } from '@/lib/user-error';
 import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
+import { ChatComposerTools, readPicture } from '@/components/ChatComposerTools';
 
 interface Person {
   id: string;
@@ -25,6 +26,7 @@ interface Channel {
 interface Message {
   id: string;
   body: string;
+  imageId?: string | null;
   createdAt: string;
   mine: boolean;
   author: Person;
@@ -101,6 +103,7 @@ function ChatScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(requested);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
+  const [picture, setPicture] = useState<string | null>(null);
   const draftBox = useRef<HTMLTextAreaElement>(null);
   const [personQuery, setPersonQuery] = useState('');
   const [listQuery, setListQuery] = useState('');
@@ -245,6 +248,12 @@ function ChatScreen() {
   }, [draft]);
 
   function insertPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const image = Array.from(event.clipboardData.files).find((file) => file.type.startsWith('image/'));
+    if (image) {
+      event.preventDefault();
+      readPicture(image).then(setPicture).catch((err: Error) => setError(err.message));
+      return;
+    }
     const next = pastedChatText({
       plain: event.clipboardData.getData('text/plain'),
       html: event.clipboardData.getData('text/html'),
@@ -263,16 +272,33 @@ function ChatScreen() {
     });
   }
 
+  function insertEmoji(emoji: string) {
+    const box = draftBox.current;
+    if (!box) {
+      setDraft((current) => `${current}${emoji}`);
+      return;
+    }
+    const start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? box.value.length;
+    const value = `${box.value.slice(0, start)}${emoji}${box.value.slice(end)}`;
+    setDraft(value);
+    requestAnimationFrame(() => {
+      const cursor = start + emoji.length;
+      draftBox.current?.focus();
+      draftBox.current?.setSelectionRange(cursor, cursor);
+    });
+  }
+
   async function send(event: FormEvent) {
     event.preventDefault();
-    if (!selectedId || !draft.trim()) return;
+    if (!selectedId || (!draft.trim() && !picture)) return;
     setSending(true);
     setError('');
     try {
       const response = await fetch(`/api/v1/chat/channels/${selectedId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ body: draft.trim() }),
+        body: JSON.stringify({ body: draft.trim(), image: picture }),
       });
       const body = await response.json();
       if (!response.ok) {
@@ -280,6 +306,7 @@ function ChatScreen() {
         return;
       }
       setDraft('');
+      setPicture(null);
       setMessages((current) => current.some((message) => message.id === body.id) ? current : [...current, body]);
       newest.current = body.createdAt;
       loadChannels();
@@ -641,14 +668,29 @@ function ChatScreen() {
               <article key={message.id} className={`flex max-w-[78%] flex-col ${message.mine ? 'ml-auto items-end' : 'items-start'}`}>
                 {!message.mine && <p className="mb-1 px-1 text-xs font-medium text-slate-500">{personName(message.author)}</p>}
                 <div className={`rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${message.mine ? 'rounded-br-md bg-blue-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-900'}`}>
-                  <MessageBody body={message.body} mine={message.mine} />
+                  {message.imageId ? (
+                    <img
+                      src={`/api/v1/chat-images/${message.imageId}`}
+                      alt="GIF"
+                      className="mb-1 max-h-48 max-w-full rounded-lg"
+                    />
+                  ) : null}
+                  {message.body ? <MessageBody body={message.body} mine={message.mine} /> : null}
                 </div>
                 <time className="mt-1 px-1 text-[11px] text-slate-400" dateTime={message.createdAt}>{formatWhen(message.createdAt)}</time>
               </article>
             ))}
             <div />
           </div>
-          <form onSubmit={send} className="flex shrink-0 items-end gap-2 border-t border-slate-200 bg-white p-3">
+          <form onSubmit={send} className="shrink-0 border-t border-slate-200 bg-white p-3">
+            {picture && (
+              <div className="mb-2 flex items-end gap-2">
+                <img src={picture} alt="GIF to send" className="h-16 rounded border border-slate-200" />
+                <button type="button" className="text-sm text-slate-600 underline" onClick={() => setPicture(null)}>Remove</button>
+              </div>
+            )}
+            <div className="flex items-end gap-2">
+            <ChatComposerTools disabled={!selectedId} onEmoji={insertEmoji} onImage={setPicture} />
             <textarea
               ref={draftBox}
               rows={1}
@@ -667,11 +709,12 @@ function ChatScreen() {
             />
             <button
               type="submit"
-              disabled={sending || !selectedId || !draft.trim()}
+              disabled={sending || !selectedId || (!draft.trim() && !picture)}
               className="min-h-[44px] rounded-full bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               Send
             </button>
+            </div>
           </form>
         </section>
       </div>

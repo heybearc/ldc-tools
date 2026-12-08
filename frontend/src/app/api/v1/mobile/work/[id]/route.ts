@@ -14,6 +14,7 @@ const stepSelect = {
   referenceUrl: true,
   done: true,
   position: true,
+  images: { orderBy: { position: 'asc' as const }, select: { id: true } },
 } as const;
 
 export async function GET(
@@ -70,6 +71,7 @@ export async function GET(
         explanation: step.explanation,
         referenceUrl: step.referenceUrl,
         done: step.done,
+        images: step.images.map((image) => ({ id: image.id })),
       })),
     });
   } catch (error) {

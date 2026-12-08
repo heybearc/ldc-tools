@@ -4,6 +4,7 @@ import {
   Alert,
   AppState,
   FlatList,
+  Image,
   Keyboard,
   type KeyboardEvent,
   Linking,
@@ -15,6 +16,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -32,12 +34,33 @@ type Channel = {
 type Message = {
   id: string;
   body: string;
+  imageId?: string | null;
   mine: boolean;
   author: Person;
 };
 
+const EMOJI = ['😀', '😂', '👍', '👏', '🙏', '✅', '🔥', '🎉', '👀', '🛠️', '🏗️', '📷'];
+
 function personName(person: Person) {
   return person.name || person.email;
+}
+
+function ChatPicture({ apiBase, token, imageId }: { apiBase: string; token: string | null; imageId: string }) {
+  const [uri, setUri] = useState('');
+  useEffect(() => {
+    if (!token) return;
+    let cancel = false;
+    apiRequest<{ dataUrl: string }>(apiBase, `/api/v1/mobile/chat-images/${imageId}`, { token, action: 'Could not load the picture' })
+      .then((body) => {
+        if (!cancel) setUri(body.dataUrl);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancel = true;
+    };
+  }, [apiBase, token, imageId]);
+  if (!uri) return null;
+  return <Image source={{ uri }} style={styles.chatImage} resizeMode="cover" />;
 }
 
 export function ChatPane() {
@@ -48,6 +71,8 @@ export function ChatPane() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [blocked, setBlocked] = useState<Person[]>([]);
   const [draft, setDraft] = useState('');
+  const [picture, setPicture] = useState<string | null>(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [personQuery, setPersonQuery] = useState('');
   const [error, setError] = useState('');
@@ -212,16 +237,18 @@ export function ChatPane() {
 
   async function send() {
     const text = draft.trim();
-    if (!token || !selectedId || !text || sending) return;
+    if (!token || !selectedId || (!text && !picture) || sending) return;
     setSending(true);
     setError('');
     try {
       const body = await apiRequest<Message & { createdAt: string }>(
         apiBase,
         `/api/v1/mobile/chat/channels/${selectedId}/messages`,
-        { method: 'POST', token, body: { body: text }, action: 'Could not send the message' },
+        { method: 'POST', token, body: { body: text, image: picture }, action: 'Could not send the message' },
       );
       setDraft('');
+      setPicture(null);
+      setEmojiOpen(false);
       setMessages((current) => (current.some((message) => message.id === body.id) ? current : [...current, body]));
       newest.current = body.createdAt;
       void loadChannels();
@@ -439,6 +466,8 @@ export function ChatPane() {
             renderItem={({ item }) => (
               <View style={[styles.bubble, item.mine ? styles.mine : styles.theirs]}>
                 {!item.mine ? <Text style={styles.author}>{personName(item.author)}</Text> : null}
+                {item.imageId ? <ChatPicture apiBase={apiBase} token={token} imageId={item.imageId} /> : null}
+                {item.body ? (
                 <Text style={[styles.body, item.mine && styles.mineText]}>
                   {splitChatLinks(item.body).map((part, index) => part.href ? (
                     <Text
@@ -452,6 +481,7 @@ export function ChatPane() {
                     <Text key={index}>{part.text}</Text>
                   ))}
                 </Text>
+                ) : null}
                 {!item.mine ? (
                   <View style={styles.actions}>
                     <Pressable onPress={() => void reportMessage(item)}>
@@ -466,15 +496,45 @@ export function ChatPane() {
             )}
           />
           <View style={styles.composer}>
+            {picture ? (
+              <View style={styles.previewRow}>
+                <Image source={{ uri: picture }} style={styles.previewImage} />
+                <Pressable onPress={() => setPicture(null)}><Text style={styles.unblock}>Remove</Text></Pressable>
+              </View>
+            ) : null}
+            {emojiOpen ? (
+              <View style={styles.emojiRow}>
+                {EMOJI.map((emoji) => (
+                  <Pressable key={emoji} onPress={() => setDraft((current) => `${current}${emoji}`)} style={styles.emoji}>
+                    <Text style={styles.emojiText}>{emoji}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            <View style={styles.composerRow}>
+            <Pressable onPress={() => setEmojiOpen((open) => !open)} style={styles.tool}><Text style={styles.emojiText}>😀</Text></Pressable>
+            <Pressable
+              onPress={() => {
+                void ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], base64: true, quality: 1 }).then((result) => {
+                  const asset = result.canceled ? null : result.assets[0];
+                  if (!asset?.base64) return;
+                  setPicture(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
+                });
+              }}
+              style={styles.tool}
+            >
+              <Text style={styles.toolText}>GIF</Text>
+            </Pressable>
             <TextInput
               value={draft}
               onChangeText={setDraft}
               placeholder={selected ? `Message ${selected.title}` : 'Message'}
               style={styles.input}
             />
-            <Pressable onPress={() => void send()} disabled={sending || !draft.trim()} style={styles.send}>
+            <Pressable onPress={() => void send()} disabled={sending || (!draft.trim() && !picture)} style={styles.send}>
               {sending ? <ActivityIndicator color="#fff" /> : <Text style={styles.sendText}>Send</Text>}
             </Pressable>
+            </View>
           </View>
         </View>
       )}
@@ -520,7 +580,16 @@ const styles = StyleSheet.create({
   mineText: { color: '#fff' },
   link: { color: '#1e3a8a', textDecorationLine: 'underline' },
   mineLink: { color: '#fff' },
-  composer: { flexDirection: 'row', gap: 8, padding: 12, backgroundColor: '#fff' },
+  composer: { gap: 8, padding: 12, backgroundColor: '#fff' },
+  composerRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  previewImage: { width: 72, height: 72, borderRadius: 8 },
+  emojiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  emoji: { minHeight: 36, minWidth: 36, alignItems: 'center', justifyContent: 'center' },
+  emojiText: { fontSize: 20 },
+  tool: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  toolText: { color: '#1e40af', fontWeight: '700' },
+  chatImage: { width: 180, height: 120, borderRadius: 8, marginBottom: 6 },
   input: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 12, backgroundColor: '#fff' },
   send: { minHeight: 44, minWidth: 72, borderRadius: 8, backgroundColor: '#1e40af', alignItems: 'center', justifyContent: 'center' },
   sendText: { color: '#fff', fontWeight: '700' },

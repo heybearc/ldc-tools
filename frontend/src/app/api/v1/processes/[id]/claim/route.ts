@@ -24,7 +24,7 @@ export async function POST(
 
     const template = await prisma.processTemplate.findFirst({
       where: { id: params.id, isActive: true },
-      include: { steps: { orderBy: { position: 'asc' } } },
+      include: { steps: { orderBy: { position: 'asc' }, include: { images: true } } },
     });
     if (!template || !canAccessCG(scope, template.constructionGroupId)) {
       return NextResponse.json({ error: 'Process not found' }, { status: 404 });

@@ -6,11 +6,20 @@ import { ListChecks } from 'lucide-react';
 import { CADENCE_OPTIONS, cadenceLabel, scheduleLabel, taskInstructions, type ProcessAppliesTo, type ProcessCadence, type ProcessCustomUnit, type ProcessTemplateStatus } from '@/lib/processes';
 import { byTime, publishedOn } from '@/lib/published-date';
 import { userError } from '@/lib/user-error';
+import { PictureFrame, readPicture } from '@/components/ChatComposerTools';
+
+interface TaskImage {
+  key: string;
+  id: string | null;
+  dataUrl: string | null;
+  preview: string;
+}
 
 interface Task {
   title: string;
   instructions: string;
   referenceUrl: string;
+  images: TaskImage[];
 }
 
 interface Template {
@@ -30,10 +39,13 @@ interface Template {
     detail: string;
     explanation: string | null;
     referenceUrl: string | null;
+    images?: Array<{ id: string }>;
   }>;
 }
 
-const EMPTY_TASK: Task = { title: '', instructions: '', referenceUrl: '' };
+function emptyTask(): Task {
+  return { title: '', instructions: '', referenceUrl: '', images: [] };
+}
 
 export default function ProcessesPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -48,7 +60,7 @@ export default function ProcessesPage() {
   const [cadence, setCadence] = useState<ProcessCadence>('ONCE');
   const [customEvery, setCustomEvery] = useState('2');
   const [customUnit, setCustomUnit] = useState<ProcessCustomUnit>('WEEK');
-  const [tasks, setTasks] = useState<Task[]>([{ ...EMPTY_TASK }]);
+  const [tasks, setTasks] = useState<Task[]>([emptyTask()]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -89,6 +101,29 @@ export default function ProcessesPage() {
     setTasks((current) => current.map((task, i) => (i === index ? { ...task, ...patch } : task)));
   }
 
+  async function addPictures(index: number, files: File[]) {
+    const next: Task['images'] = [];
+    for (const file of files) {
+      try {
+        const dataUrl = await readPicture(file);
+        next.push({ key: `${Date.now()}-${next.length}-${file.name}`, id: null, dataUrl, preview: dataUrl });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not read that picture');
+        return;
+      }
+    }
+    setTasks((current) => current.map((task, i) => {
+      if (i !== index) return task;
+      const images = [...task.images, ...next].slice(0, 4);
+      return { ...task, images };
+    }));
+  }
+
+  function closeForm() {
+    resetForm();
+    setShowForm(false);
+  }
+
   function resetForm() {
     setEditingId(null);
     setName('');
@@ -97,7 +132,7 @@ export default function ProcessesPage() {
     setCadence('ONCE');
     setCustomEvery('2');
     setCustomUnit('WEEK');
-    setTasks([{ ...EMPTY_TASK }]);
+    setTasks([emptyTask()]);
   }
 
   function editTemplate(template: Template) {
@@ -112,6 +147,12 @@ export default function ProcessesPage() {
       title: step.title,
       instructions: taskInstructions(step.detail, step.explanation),
       referenceUrl: step.referenceUrl || '',
+      images: (step.images || []).map((image) => ({
+        key: image.id,
+        id: image.id,
+        dataUrl: null,
+        preview: `/api/v1/process-images/${image.id}`,
+      })),
     })));
     setShowForm(true);
     setError('');
@@ -133,6 +174,7 @@ export default function ProcessesPage() {
           title: task.title,
           detail: task.instructions,
           referenceUrl: task.referenceUrl || null,
+          images: task.images.map((image) => (image.dataUrl ? { dataUrl: image.dataUrl } : { id: image.id })),
         })),
       };
       const response = await fetch(editingId ? `/api/v1/processes/${editingId}` : '/api/v1/processes', {
@@ -360,7 +402,15 @@ export default function ProcessesPage() {
             </div>
           )}
           {tasks.map((task, index) => (
-            <div key={index} className="space-y-3 border-t border-gray-100 pt-4">
+            <div key={index}
+              className="space-y-3 rounded-md border border-gray-200 p-4"
+              onPaste={(event) => {
+                const files = Array.from(event.clipboardData.files).filter((file) => file.type.startsWith('image/'));
+                if (files.length === 0) return;
+                event.preventDefault();
+                void addPictures(index, files);
+              }}
+            >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-medium text-gray-700">Task {index + 1}</span>
                 {tasks.length > 1 && (
@@ -374,21 +424,22 @@ export default function ProcessesPage() {
                 )}
               </div>
               <label className="block">
-                <span className="text-sm font-medium text-gray-700">Title</span>
+                <span className="text-sm font-medium text-gray-700">What to do</span>
                 <input
                   required
                   value={task.title}
                   onChange={(event) => updateTask(index, { title: event.target.value })}
+                  placeholder="Open the project roster"
                   className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
                 />
               </label>
               <label className="block">
-                <span className="text-sm font-medium text-gray-700">Instructions</span>
+                <span className="text-sm font-medium text-gray-700">Note</span>
                 <textarea
                   rows={2}
                   value={task.instructions}
                   onChange={(event) => updateTask(index, { instructions: event.target.value })}
-                  placeholder="What done looks like"
+                  placeholder="What done looks like, or one warning"
                   className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
                 />
               </label>
@@ -402,15 +453,58 @@ export default function ProcessesPage() {
                   className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
                 />
               </label>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-medium text-gray-700">Screenshots</span>
+                  <label className="cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm">
+                    Choose a picture
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      multiple
+                      className="hidden"
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files || []);
+                        event.target.value = '';
+                        if (files.length) void addPictures(index, files);
+                      }}
+                    />
+                  </label>
+                  <span className="text-sm text-gray-500">Or paste one into this task.</span>
+                </div>
+                {task.images.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {task.images.map((image) => (
+                      <div key={image.key} className="space-y-1">
+                        <PictureFrame src={image.preview} alt="" />
+                        <button
+                          type="button"
+                          className="text-xs text-gray-600 underline"
+                          onClick={() => updateTask(index, { images: task.images.filter((item) => item.key !== image.key) })}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           ))}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setTasks((current) => [...current, { ...EMPTY_TASK }])}
+              onClick={() => setTasks((current) => [...current, emptyTask()])}
               className="px-4 py-2 min-h-[44px] rounded-md border border-gray-300 text-sm"
             >
               Add task
+            </button>
+            <button
+              type="button"
+              onClick={closeForm}
+              className="px-4 py-2 min-h-[44px] rounded-md border border-gray-300 text-sm"
+            >
+              Cancel
             </button>
             <button
               type="submit"
@@ -463,13 +557,20 @@ export default function ProcessesPage() {
                 )}
               </div>
               {template.purpose && <p className="mt-2 text-sm text-gray-700">{template.purpose}</p>}
-              <ol className="mt-3 space-y-2 list-decimal pl-5">
+              <ul className="mt-3 space-y-3">
                 {template.steps.map((step) => {
                   const instructions = taskInstructions(step.detail, step.explanation);
                   return (
                     <li key={step.id} className="text-sm text-gray-800">
                       <span className="font-medium">{step.title}</span>
                       {instructions && <p className="text-gray-600 whitespace-pre-wrap">{instructions}</p>}
+                      {(step.images || []).length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {step.images?.map((image) => (
+                            <PictureFrame key={image.id} src={`/api/v1/process-images/${image.id}`} alt={step.title} />
+                          ))}
+                        </div>
+                      )}
                       {step.referenceUrl && (
                         <a href={step.referenceUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
                           Reference
@@ -478,7 +579,7 @@ export default function ProcessesPage() {
                     </li>
                   );
                 })}
-              </ol>
+              </ul>
               {canPost && (
                 <div className="mt-4 flex flex-col sm:flex-row flex-wrap gap-2">
                   <button

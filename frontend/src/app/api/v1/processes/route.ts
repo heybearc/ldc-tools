@@ -4,11 +4,12 @@ import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { getCGScope } from '@/lib/cg-scope';
 import { canPostWork } from '@/lib/work-item-access';
-import { processTemplateJson, validateProcessTemplate } from '@/lib/processes';
+import { processTemplateJson } from '@/lib/processes';
+import { prepareProcessTemplate, processStepCreates, processStepsInclude } from '@/lib/process-images';
 import { hiddenReleaseCheckProcess } from '@/lib/release-check-cleanup';
 
 const templateInclude = {
-  steps: { orderBy: { position: 'asc' as const } },
+  steps: processStepsInclude,
 };
 
 export async function GET() {
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Personnel can add a process' }, { status: 403 });
     }
 
-    const parsed = validateProcessTemplate(await request.json());
+    const parsed = await prepareProcessTemplate(await request.json(), null);
     if (!parsed.ok) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
@@ -87,13 +88,7 @@ export async function POST(request: NextRequest) {
         status: 'DRAFT',
         createdById: session.user.id,
         steps: {
-          create: parsed.value.steps.map((step, index) => ({
-            position: index,
-            title: step.title,
-            detail: step.detail,
-            explanation: step.explanation,
-            referenceUrl: step.referenceUrl,
-          })),
+          create: processStepCreates(parsed.value.steps),
         },
       },
       include: templateInclude,
