@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <article className="mx-auto max-w-2xl rounded-lg bg-white p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold text-blue-800">LDC Tools</p>
         <h1 className="mt-2 text-3xl font-bold text-gray-900">Privacy policy</h1>
-        <p className="mt-2 text-sm text-gray-500">Effective November 5, 2026</p>
+        <p className="mt-2 text-sm text-gray-500">Effective December 8, 2026</p>
 
         <div className="mt-6 space-y-4 text-gray-700 leading-6">
           <p>
@@ -29,8 +29,9 @@ export default function PrivacyPage() {
             <li>Chat messages you send and receive with people in your group.</li>
           </ul>
           <p>
-            The app does not ask for your location, contacts, camera, or photo library. It does not
-            show ads and it does not use a third-party analytics or advertising SDK.
+            The app asks for photo library access only when you replace a directory profile photo.
+            It does not ask for your location, contacts, or camera. It does not show ads and it does
+            not use a third-party analytics or advertising SDK.
           </p>
           <h2 className="pt-2 text-xl font-bold text-gray-900">Who can see it</h2>
           <p>

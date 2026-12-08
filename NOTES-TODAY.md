@@ -19,7 +19,7 @@ purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 
 ### Blockers / Risks
 - This Mac cannot reach `10.92.0.5` on the LAN. `prox` in `~/.ssh/config.d/homelab.conf` is Tailscale `100.122.148.128`. Deploys through that jump succeeded.
-- Privacy page still says the app does not use the photo library. A directory photo replacement does. Not fixed.
+- Privacy page now says photo library access is asked only to replace a directory photo. Needs a LIVE release before App Store review.
 - Screenshot-on-a-process-step was design advice only. Not built.
 
 ### Shipped

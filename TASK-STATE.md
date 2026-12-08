@@ -90,7 +90,7 @@ Hub dates stay paused. Nothing else is queued.
 
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
-- The privacy page says the app does not ask for the photo library. Replacing a directory photo does ask. That mismatch can fail an App Store review.
+- Privacy page now says photo library access is asked only to replace a directory photo. That text is not on LIVE until the next traffic switch. App Store review reads https://ldctools.com/privacy.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
 - iOS build 24 is on TestFlight. Android version code 27 is on the Play internal track. Play does not email new testers; send the internal opt-in link. TestFlight processing continues after the upload. iOS was not submitted for App Store review.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
