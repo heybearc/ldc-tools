@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireMobileActor } from '@/lib/mobile-actor';
-import { directKey, personCanChat } from '@/lib/chat';
+import { directKey, personCanChat, restoreChannelForUser } from '@/lib/chat';
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
       update: {},
       select: { id: true },
     });
+    await restoreChannelForUser(channel.id, actor.id);
     return NextResponse.json({ id: channel.id });
   } catch (error) {
     console.error('Mobile open direct chat error:', error);

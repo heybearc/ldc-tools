@@ -29,7 +29,7 @@ export async function removeExpoPushToken(userId: string, token?: string) {
 }
 
 export async function chatBadgeCount(userId: string, constructionGroupId: string) {
-  const [channels, reads] = await Promise.all([
+  const [channels, reads, archived] = await Promise.all([
     prisma.chatChannel.findMany({
       where: { constructionGroupId },
       select: { id: true, kind: true, directKey: true },
@@ -38,9 +38,15 @@ export async function chatBadgeCount(userId: string, constructionGroupId: string
       where: { userId },
       select: { channelId: true, readAt: true },
     }),
+    prisma.chatArchive.findMany({
+      where: { userId },
+      select: { channelId: true },
+    }),
   ]);
   const readAt = new Map(reads.map((read) => [read.channelId, read.readAt]));
+  const archivedIds = new Set(archived.map((row) => row.channelId));
   const counts = await Promise.all(channels.map(async (channel) => {
+    if (archivedIds.has(channel.id)) return 0;
     if (channel.kind === 'DIRECT' && !channel.directKey.split(':').includes(userId)) return 0;
     const since = readAt.get(channel.id);
     return prisma.chatMessage.count({

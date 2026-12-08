@@ -56,7 +56,9 @@ export default function ConditionalLayout({ children, releaseHighlight }: Condit
         if (!response.ok) return;
         const body = await response.json();
         const total = (body.channels || []).reduce(
-          (sum: number, channel: { unread?: number }) => sum + (channel.unread || 0),
+          (sum: number, channel: { unread?: number; archived?: boolean }) => (
+            channel.archived ? sum : sum + (channel.unread || 0)
+          ),
           0,
         );
         if (!cancelled) setChatUnread(total);

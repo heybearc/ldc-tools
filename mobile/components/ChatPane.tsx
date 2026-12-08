@@ -27,9 +27,19 @@ import { setAppBadge } from '@/lib/push';
 type Person = { id: string; name: string | null; email: string };
 type Channel = {
   id: string;
+  kind?: 'TEAM' | 'DIRECT';
   title: string;
   unread: number;
+  archived?: boolean;
   latest: { body: string } | null;
+};
+type ManagedArchive = {
+  channelId: string;
+  kind: 'TEAM' | 'DIRECT';
+  title: string;
+  canOpen: boolean;
+  latest: { body: string } | null;
+  archives: Array<{ userId: string; name: string | null; email: string; archivedAt: string }>;
 };
 type Message = {
   id: string;
@@ -66,6 +76,9 @@ function ChatPicture({ apiBase, token, imageId }: { apiBase: string; token: stri
 export function ChatPane() {
   const { apiBase, token, signOut } = useAuth();
   const [channels, setChannels] = useState<Channel[]>([]);
+  const [canManage, setCanManage] = useState(false);
+  const [showArchive, setShowArchive] = useState(false);
+  const [managed, setManaged] = useState<ManagedArchive[]>([]);
   const [teammates, setTeammates] = useState<Person[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -99,13 +112,14 @@ export function ChatPane() {
   const loadChannels = useCallback(async () => {
     if (!token) return;
     try {
-      const body = await apiRequest<{ channels: Channel[]; teammates: Person[] }>(apiBase, '/api/v1/mobile/chat', {
+      const body = await apiRequest<{ channels: Channel[]; teammates: Person[]; canManage?: boolean }>(apiBase, '/api/v1/mobile/chat', {
         token,
         action: 'Could not load chat',
       });
       const nextChannels = body.channels || [];
       setChannels(nextChannels);
-      const total = unreadTotal(nextChannels);
+      setCanManage(Boolean(body.canManage));
+      const total = unreadTotal(nextChannels.filter((channel) => !channel.archived));
       publishChatUnread(total);
       void setAppBadge(total);
       setTeammates(body.teammates || []);
@@ -166,7 +180,7 @@ export function ChatPane() {
       if (requestId !== messageRequest.current) return;
       setChannels((current) => {
         const next = current.map((channel) => channel.id === channelId ? { ...channel, unread: 0 } : channel);
-        const total = unreadTotal(next);
+        const total = unreadTotal(next.filter((channel) => !channel.archived));
         publishChatUnread(total);
         void setAppBadge(total);
         return next;
@@ -180,6 +194,22 @@ export function ChatPane() {
   useFocusEffect(useCallback(() => {
     void loadChannels();
   }, [loadChannels]));
+
+  useEffect(() => {
+    if (!showArchive || !canManage || !token) return;
+    let cancelled = false;
+    apiRequest<{ archives: ManagedArchive[] }>(apiBase, '/api/v1/mobile/chat/archive', {
+      token,
+      action: 'Could not load the archive',
+    }).then((body) => {
+      if (!cancelled) setManaged(body.archives || []);
+    }).catch((err) => {
+      if (!cancelled) void fail(err, 'Could not load the archive. Try again in a moment.');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showArchive, canManage, token, apiBase, channels, fail]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (next) => {
@@ -349,7 +379,7 @@ export function ChatPane() {
         const next = current.map((channel) => (
           channel.id === channelId ? { ...channel, unread: body.unread || 0 } : channel
         ));
-        const total = unreadTotal(next);
+        const total = unreadTotal(next.filter((channel) => !channel.archived));
         publishChatUnread(total);
         void setAppBadge(total);
         return next;
@@ -357,6 +387,64 @@ export function ChatPane() {
     } catch (err) {
       holdUnread.current = previousHold;
       await fail(err, 'Could not update the chat. Try again in a moment.');
+    }
+  }
+
+  async function archiveChannel(channelId: string) {
+    if (!token) return;
+    setError('');
+    try {
+      await apiRequest(apiBase, `/api/v1/mobile/chat/channels/${channelId}/archive`, {
+        method: 'POST',
+        token,
+        action: 'Could not archive the chat',
+      });
+      if (!showArchive && selectedId === channelId) setSelectedId(null);
+      await loadChannels();
+    } catch (err) {
+      await fail(err, 'Could not archive the chat. Try again in a moment.');
+    }
+  }
+
+  async function restoreChannel(channelId: string, userId?: string) {
+    if (!token) return;
+    setError('');
+    try {
+      await apiRequest(apiBase, `/api/v1/mobile/chat/channels/${channelId}/archive`, {
+        method: 'DELETE',
+        token,
+        body: userId ? { userId } : {},
+        action: 'Could not restore the chat',
+      });
+      await loadChannels();
+    } catch (err) {
+      await fail(err, 'Could not restore the chat. Try again in a moment.');
+    }
+  }
+
+  function deleteChannel(channel: { id: string; title: string; kind?: string }) {
+    const message = channel.kind === 'TEAM'
+      ? 'The room comes back empty. Messages are removed for everyone.'
+      : 'Messages are removed for everyone.';
+    Alert.alert(`Delete ${channel.title}?`, message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => void confirmDelete(channel.id) },
+    ]);
+  }
+
+  async function confirmDelete(channelId: string) {
+    if (!token) return;
+    setError('');
+    try {
+      await apiRequest(apiBase, `/api/v1/mobile/chat/channels/${channelId}`, {
+        method: 'DELETE',
+        token,
+        action: 'Could not delete the chat',
+      });
+      if (selectedId === channelId) setSelectedId(null);
+      await loadChannels();
+    } catch (err) {
+      await fail(err, 'Could not delete the chat. Try again in a moment.');
     }
   }
 
@@ -372,6 +460,7 @@ export function ChatPane() {
       });
       setPersonQuery('');
       setPickerOpen(false);
+      setShowArchive(false);
       await loadChannels();
       setSelectedId(body.id);
     } catch (err) {
@@ -381,6 +470,9 @@ export function ChatPane() {
 
   const selected = channels.find((channel) => channel.id === selectedId) || null;
   const showThread = Boolean(selectedId);
+  const manageArchive = showArchive && canManage;
+  const listed = channels.filter((channel) => (showArchive ? Boolean(channel.archived) : !channel.archived));
+  const archivedUnread = channels.reduce((sum, channel) => sum + (channel.archived ? channel.unread : 0), 0);
   const needle = personQuery.trim().toLowerCase();
   const shownTeammates = needle
     ? teammates.filter((person) => `${personName(person)} ${person.email}`.toLowerCase().includes(needle))
@@ -391,9 +483,45 @@ export function ChatPane() {
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!showThread ? (
         <FlatList
-          data={channels}
+          data={manageArchive ? [] : listed}
           keyExtractor={(item) => item.id}
-          ListHeaderComponent={<Text style={styles.listTitle}>Chats</Text>}
+          ListHeaderComponent={(
+            <View>
+              <View style={styles.archiveBar}>
+                <Text style={styles.listTitle}>{showArchive ? 'Archive' : 'Chats'}</Text>
+                <Pressable onPress={() => setShowArchive((open) => !open)} style={styles.readToggle}>
+                  <Text style={styles.readToggleText}>
+                    {showArchive ? 'Active chats' : `Archive${archivedUnread > 0 ? ` (${archivedUnread})` : ''}`}
+                  </Text>
+                </Pressable>
+              </View>
+              {manageArchive && managed.map((item) => (
+                <View key={item.channelId} style={styles.channel}>
+                  <Pressable
+                    disabled={!item.canOpen}
+                    onPress={() => item.canOpen && openChannel(item.channelId)}
+                    style={styles.channelMain}
+                  >
+                    <Text style={styles.channelTitle}>{item.title}</Text>
+                    <Text style={styles.preview} numberOfLines={1}>
+                      {item.canOpen ? (item.latest?.body || 'No messages yet') : 'Direct message'}
+                    </Text>
+                    {item.archives.map((entry) => (
+                      <View key={entry.userId} style={styles.archivePerson}>
+                        <Text style={styles.preview}>Archived by {entry.name || entry.email}</Text>
+                        <Pressable onPress={() => void restoreChannel(item.channelId, entry.userId)}>
+                          <Text style={styles.readToggleText}>Restore</Text>
+                        </Pressable>
+                      </View>
+                    ))}
+                  </Pressable>
+                  <Pressable onPress={() => deleteChannel({ id: item.channelId, title: item.title, kind: item.kind })} style={styles.readToggle}>
+                    <Text style={styles.deleteText}>Delete</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          )}
           renderItem={({ item }) => (
             <View style={styles.channel}>
               <Pressable onPress={() => openChannel(item.id)} style={styles.channelMain}>
@@ -403,12 +531,24 @@ export function ChatPane() {
                 </View>
                 {item.latest ? <Text style={styles.preview} numberOfLines={1}>{item.latest.body}</Text> : null}
               </Pressable>
-              <Pressable onPress={() => void setReadState(item.id, item.unread === 0)} style={styles.readToggle}>
-                <Text style={styles.readToggleText}>{item.unread > 0 ? 'Mark read' : 'Mark unread'}</Text>
-              </Pressable>
+              <View>
+                <Pressable onPress={() => void setReadState(item.id, item.unread === 0)} style={styles.readToggle}>
+                  <Text style={styles.readToggleText}>{item.unread > 0 ? 'Mark read' : 'Mark unread'}</Text>
+                </Pressable>
+                <Pressable onPress={() => void (item.archived ? restoreChannel(item.id) : archiveChannel(item.id))} style={styles.readToggle}>
+                  <Text style={styles.readToggleText}>{item.archived ? 'Restore' : 'Archive'}</Text>
+                </Pressable>
+                {canManage ? (
+                  <Pressable onPress={() => deleteChannel(item)} style={styles.readToggle}>
+                    <Text style={styles.deleteText}>Delete</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             </View>
           )}
-          ListEmptyComponent={<Text style={styles.empty}>No chats yet.</Text>}
+          ListEmptyComponent={manageArchive && managed.length > 0 ? null : (
+            <Text style={styles.empty}>{showArchive ? 'No archived chats.' : 'No chats yet.'}</Text>
+          )}
           ListFooterComponent={(
             <View style={styles.people}>
               <Pressable onPress={() => setPickerOpen((open) => !open)} style={styles.newChat}>
@@ -446,8 +586,20 @@ export function ChatPane() {
       ) : (
         <View style={styles.thread}>
           <Pressable onPress={() => setSelectedId(null)} style={styles.backBar}>
-            <Text style={styles.backText}>‹ All chats</Text>
-            <Text style={styles.channelTitle} numberOfLines={1}>{selected?.title || 'Chat'}</Text>
+            <Text style={styles.backText}>‹ {showArchive ? 'Archive' : 'All chats'}</Text>
+            <View style={styles.threadTitleRow}>
+              <Text style={styles.channelTitle} numberOfLines={1}>{selected?.title || 'Chat'}</Text>
+              {selected ? (
+                <Pressable onPress={() => void (selected.archived ? restoreChannel(selected.id) : archiveChannel(selected.id))}>
+                  <Text style={styles.readToggleText}>{selected.archived ? 'Restore' : 'Archive'}</Text>
+                </Pressable>
+              ) : null}
+              {selected && canManage ? (
+                <Pressable onPress={() => deleteChannel(selected)}>
+                  <Text style={styles.deleteText}>Delete</Text>
+                </Pressable>
+              ) : null}
+            </View>
           </Pressable>
           <FlatList
             ref={listRef}
@@ -546,7 +698,11 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f9fafb' },
   error: { color: '#b91c1c', padding: 12 },
   empty: { color: '#6b7280', padding: 16 },
-  listTitle: { fontSize: 13, fontWeight: '700', color: '#6b7280', paddingHorizontal: 16, paddingTop: 16 },
+  listTitle: { fontSize: 13, fontWeight: '700', color: '#6b7280' },
+  archiveBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 16 },
+  archivePerson: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
+  deleteText: { color: '#b91c1c', fontSize: 12, fontWeight: '700' },
+  threadTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   heading: { fontSize: 13, fontWeight: '700', color: '#6b7280', marginBottom: 8 },
   people: { padding: 16, gap: 8 },
   newChat: { backgroundColor: '#0f172a', borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' },

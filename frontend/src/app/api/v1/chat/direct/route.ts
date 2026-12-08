@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { getCGScope } from '@/lib/cg-scope';
-import { directKey, personCanChat } from '@/lib/chat';
+import { directKey, personCanChat, restoreChannelForUser } from '@/lib/chat';
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
       update: {},
       select: { id: true },
     });
+    await restoreChannelForUser(channel.id, session.user.id);
     return NextResponse.json({ id: channel.id });
   } catch (error) {
     console.error('Open direct chat error:', error);

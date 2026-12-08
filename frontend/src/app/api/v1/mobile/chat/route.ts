@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireMobileActor } from '@/lib/mobile-actor';
-import { blockedUserIds, chatPeople, ensureTeamChannel } from '@/lib/chat';
+import { archivedChannelIds, blockedUserIds, chatPeople, ensureTeamChannel, userCanManageChats } from '@/lib/chat';
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
     await ensureTeamChannel(groupId);
     const blocked = new Set(await blockedUserIds(actor.id));
-    const [channels, teammates, reads] = await Promise.all([
+    const [channels, teammates, reads, archivedIds, canManage] = await Promise.all([
       prisma.chatChannel.findMany({
         where: { constructionGroupId: groupId },
         include: {
@@ -29,6 +29,8 @@ export async function GET(request: NextRequest) {
         where: { userId: actor.id },
         select: { channelId: true, readAt: true },
       }),
+      archivedChannelIds(actor.id),
+      userCanManageChats(actor.id),
     ]);
 
     const readAt = new Map(reads.map((read) => [read.channelId, read.readAt]));
@@ -47,6 +49,7 @@ export async function GET(request: NextRequest) {
     }));
 
     return NextResponse.json({
+      canManage,
       teammates: teammates.filter((person) => person.id !== actor.id && !blocked.has(person.id)),
       channels: visible.map((channel, index) => {
         const otherId = channel.kind === 'DIRECT'
@@ -58,6 +61,7 @@ export async function GET(request: NextRequest) {
         return {
           id: channel.id,
           kind: channel.kind,
+          archived: archivedIds.has(channel.id),
           title: channel.kind === 'TEAM' ? 'Team chat' : (other?.name || other?.email || 'Direct message'),
           otherUserId: otherId,
           unread: unreadCounts[index] || 0,

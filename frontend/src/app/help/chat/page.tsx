@@ -37,6 +37,11 @@ export default async function ChatHelpPage() {
             Open Chat and choose Team chat. The conversation fills the screen, and the message box stays at the bottom. A web address in a message is a link. Pasting a linked title keeps the address with the title. A message there goes to the Personnel team in this construction group. On a phone, the list stays up until you choose a conversation. The phone app has the same team room and direct messages. Type a message and choose Send. Choose Mark unread to keep a conversation marked until you are ready, or Mark read to clear it. The Chat link shows how many conversations are still unread. The phone app can also show an alert, a badge, and a sound for a new chat message, an announcement, or work that is available to claim. Allow alerts when the phone asks.
           </p>
 
+          <h2>Archive and delete</h2>
+          <p>
+            Choose Archive to take a conversation off your list. It stays available under Archive, and Restore puts it back. A new chat with that person also brings it back. Admins can open Archive to see who filed a conversation away, restore it for them, or delete the chat for everyone. Delete removes the messages. Team chat comes back as an empty room.
+          </p>
+
           <h2>A direct message</h2>
           <p>
             Choose New chat. Search by name or email, or choose a person from the list. That conversation stays between the two of you. The Personnel team stays out of the conversation list until you start a chat. Turn on notifications in the browser when you want this computer to be told about a new message. Each phone and computer does this once.

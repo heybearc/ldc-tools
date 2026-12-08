@@ -20,7 +20,17 @@ interface Channel {
   title: string;
   otherUserId: string | null;
   unread: number;
+  archived?: boolean;
   latest: { body: string; createdAt: string; authorName: string } | null;
+}
+
+interface ManagedArchive {
+  channelId: string;
+  kind: 'TEAM' | 'DIRECT';
+  title: string;
+  canOpen: boolean;
+  latest: { body: string; createdAt: string; authorName: string } | null;
+  archives: Array<{ userId: string; name: string | null; email: string; archivedAt: string }>;
 }
 
 interface Message {
@@ -73,7 +83,7 @@ function formatWhen(iso: string) {
 }
 
 function publishUnread(channels: Channel[]) {
-  const total = channels.reduce((sum, channel) => sum + channel.unread, 0);
+  const total = channels.reduce((sum, channel) => sum + (channel.archived ? 0 : channel.unread), 0);
   window.dispatchEvent(new CustomEvent('ldc-chat-unread', { detail: total }));
 }
 
@@ -98,6 +108,9 @@ function ChatScreen() {
   const params = useSearchParams();
   const requested = params.get('channel');
   const [channels, setChannels] = useState<Channel[]>([]);
+  const [canManage, setCanManage] = useState(false);
+  const [showArchive, setShowArchive] = useState(false);
+  const [managed, setManaged] = useState<ManagedArchive[]>([]);
   const [teammates, setTeammates] = useState<Person[]>([]);
   const [vapid, setVapid] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(requested);
@@ -130,6 +143,7 @@ function ChatScreen() {
       }
       const nextChannels: Channel[] = body.channels || [];
       setChannels(nextChannels);
+      setCanManage(Boolean(body.canManage));
       publishUnread(nextChannels);
       setTeammates(body.teammates || []);
       setVapid(body.vapidPublicKey || null);
@@ -199,6 +213,29 @@ function ChatScreen() {
   useEffect(() => {
     loadChannels();
   }, [loadChannels]);
+
+  useEffect(() => {
+    if (!showArchive || !canManage) return;
+    let cancelled = false;
+    async function loadArchive() {
+      try {
+        const response = await fetch('/api/v1/chat/archive', { cache: 'no-store' });
+        const body = await response.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!response.ok) {
+          setError(userError(response.status, body.error, 'Could not load the archive'));
+          return;
+        }
+        setManaged(body.archives || []);
+      } catch {
+        if (!cancelled) setError(userError(0, '', 'Could not load the archive'));
+      }
+    }
+    void loadArchive();
+    return () => {
+      cancelled = true;
+    };
+  }, [showArchive, canManage, channels]);
 
   useEffect(() => {
     let cancelled = false;
@@ -351,6 +388,61 @@ function ChatScreen() {
     }
   }
 
+  async function archiveChannel(channelId: string) {
+    setError('');
+    try {
+      const response = await fetch(`/api/v1/chat/channels/${channelId}/archive`, { method: 'POST' });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(userError(response.status, body.error, 'Could not archive the chat'));
+        return;
+      }
+      if (!showArchive && selectedId === channelId) setSelectedId(null);
+      await loadChannels();
+    } catch {
+      setError(userError(0, '', 'Could not archive the chat'));
+    }
+  }
+
+  async function restoreChannel(channelId: string, userId?: string) {
+    setError('');
+    try {
+      const response = await fetch(`/api/v1/chat/channels/${channelId}/archive`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(userId ? { userId } : {}),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(userError(response.status, body.error, 'Could not restore the chat'));
+        return;
+      }
+      await loadChannels();
+    } catch {
+      setError(userError(0, '', 'Could not restore the chat'));
+    }
+  }
+
+  async function deleteChannel(channel: { id: string; title: string; kind: string }) {
+    const message = channel.kind === 'TEAM'
+      ? `Delete ${channel.title} for everyone? The room comes back empty.`
+      : `Delete ${channel.title} for everyone? Messages cannot be recovered.`;
+    if (!window.confirm(message)) return;
+    setError('');
+    try {
+      const response = await fetch(`/api/v1/chat/channels/${channel.id}`, { method: 'DELETE' });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(userError(response.status, body.error, 'Could not delete the chat'));
+        return;
+      }
+      if (selectedId === channel.id) setSelectedId(null);
+      await loadChannels();
+    } catch {
+      setError(userError(0, '', 'Could not delete the chat'));
+    }
+  }
+
   async function openDirect(userId: string) {
     setError('');
     const response = await fetch('/api/v1/chat/direct', {
@@ -365,6 +457,7 @@ function ChatScreen() {
     }
     setPersonQuery('');
     setNewChatOpen(false);
+    setShowArchive(false);
     await loadChannels();
     setSelectedId(body.id);
   }
@@ -459,6 +552,7 @@ function ChatScreen() {
     ? teammates.filter((person) => `${personName(person)} ${person.email}`.toLowerCase().includes(needle))
     : [];
   const listNeedle = listQuery.trim().toLowerCase();
+  const archivedUnread = channels.reduce((sum, channel) => sum + (channel.archived ? channel.unread : 0), 0);
   const visibleChannels = [...channels]
     .sort((a, b) => {
       if (a.kind !== b.kind) return a.kind === 'TEAM' ? -1 : 1;
@@ -466,9 +560,14 @@ function ChatScreen() {
       const bt = b.latest?.createdAt || '';
       return bt.localeCompare(at) || a.title.localeCompare(b.title);
     })
+    .filter((channel) => (showArchive ? Boolean(channel.archived) : !channel.archived))
     .filter((channel) => (
       !listNeedle || `${channel.title} ${channel.latest?.body || ''}`.toLowerCase().includes(listNeedle)
     ));
+  const manageArchive = showArchive && canManage;
+  const shownManaged = managed.filter((item) => (
+    !listNeedle || `${item.title} ${item.latest?.body || ''} ${item.archives.map((entry) => entry.name || entry.email).join(' ')}`.toLowerCase().includes(listNeedle)
+  ));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -510,6 +609,13 @@ function ChatScreen() {
                 New chat
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowArchive((open) => !open)}
+              className="mt-2 min-h-[44px] text-sm font-medium text-slate-700 hover:text-slate-900"
+            >
+              {showArchive ? 'Active chats' : `Archive${archivedUnread > 0 ? ` (${archivedUnread} unread)` : ''}`}
+            </button>
             {newChatOpen && (
               <div className="mt-3 space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
                 <label className="block text-xs font-medium text-slate-600">
@@ -575,7 +681,47 @@ function ChatScreen() {
             )}
           </div>
           <ul className="min-h-0 flex-1 overflow-y-auto">
-            {visibleChannels.map((channel) => (
+            {manageArchive && shownManaged.map((item) => (
+              <li key={item.channelId} className="border-b border-slate-100 bg-white px-3 py-2">
+                <div className="flex items-start justify-between gap-2">
+                  {item.canOpen ? (
+                    <button type="button" onClick={() => openChannel(item.channelId)} className="min-w-0 flex-1 py-1 text-left">
+                      <span className="block truncate text-sm font-semibold text-slate-900">{item.title}</span>
+                      <span className="block truncate text-xs text-slate-500">{item.latest?.body || (item.kind === 'TEAM' ? 'Personnel team' : 'Direct message')}</span>
+                    </button>
+                  ) : (
+                    <div className="min-w-0 flex-1 py-1">
+                      <span className="block truncate text-sm font-semibold text-slate-900">{item.title}</span>
+                      <span className="block text-xs text-slate-500">Direct message</span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void deleteChannel({ id: item.channelId, title: item.title, kind: item.kind })}
+                    className="min-h-[44px] shrink-0 text-[11px] font-medium text-red-700 hover:text-red-900"
+                  >
+                    Delete
+                  </button>
+                </div>
+                <ul className="mt-1">
+                  {item.archives.map((entry) => (
+                    <li key={entry.userId} className="flex items-center justify-between gap-2 py-1">
+                      <span className="truncate text-xs text-slate-500">
+                        Archived by {entry.name || entry.email} · {formatWhen(entry.archivedAt)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void restoreChannel(item.channelId, entry.userId)}
+                        className="min-h-[44px] shrink-0 text-[11px] font-medium text-slate-600 hover:text-slate-900"
+                      >
+                        Restore
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+            {!manageArchive && visibleChannels.map((channel) => (
               <li key={channel.id} className="border-b border-slate-100">
                 <div className="flex items-stretch">
                   <button
@@ -605,19 +751,37 @@ function ChatScreen() {
                       </span>
                     </span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void setReadState(channel.id, channel.unread === 0)}
-                    className="px-2 text-[11px] font-medium text-slate-500 hover:bg-white hover:text-slate-800"
-                  >
-                    {channel.unread > 0 ? 'Mark read' : 'Mark unread'}
-                  </button>
+                  <div className="flex flex-col justify-center">
+                    <button
+                      type="button"
+                      onClick={() => void setReadState(channel.id, channel.unread === 0)}
+                      className="min-h-[32px] px-2 text-[11px] font-medium text-slate-500 hover:bg-white hover:text-slate-800"
+                    >
+                      {channel.unread > 0 ? 'Mark read' : 'Mark unread'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void (channel.archived ? restoreChannel(channel.id) : archiveChannel(channel.id))}
+                      className="min-h-[32px] px-2 text-[11px] font-medium text-slate-500 hover:bg-white hover:text-slate-800"
+                    >
+                      {channel.archived ? 'Restore' : 'Archive'}
+                    </button>
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => void deleteChannel(channel)}
+                        className="min-h-[32px] px-2 text-[11px] font-medium text-red-700 hover:bg-white"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
                 </div>
               </li>
             ))}
-            {visibleChannels.length === 0 && (
+            {((manageArchive && shownManaged.length === 0) || (!manageArchive && visibleChannels.length === 0)) && (
               <li className="px-4 py-8 text-center text-sm text-slate-500">
-                {channels.length === 0 ? 'No conversations yet.' : 'No conversations match.'}
+                {listNeedle ? 'No conversations match.' : showArchive ? 'No archived chats.' : 'No conversations yet.'}
               </li>
             )}
           </ul>
@@ -636,12 +800,32 @@ function ChatScreen() {
                 {selected.kind === 'TEAM' ? 'All' : initials(selected.title)}
               </span>
             )}
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-slate-900">{selected?.title || 'Chat'}</span>
               <span className="block text-xs font-normal text-slate-500">
                 {selected?.kind === 'TEAM' ? 'Personnel team' : selected ? 'Direct message' : 'Choose a conversation'}
               </span>
             </span>
+            {selected && (
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => void (selected.archived ? restoreChannel(selected.id) : archiveChannel(selected.id))}
+                  className="min-h-[44px] px-2 text-sm font-medium text-slate-700 hover:text-slate-900"
+                >
+                  {selected.archived ? 'Restore' : 'Archive'}
+                </button>
+                {canManage && (
+                  <button
+                    type="button"
+                    onClick={() => void deleteChannel(selected)}
+                    className="min-h-[44px] px-2 text-sm font-medium text-red-700"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           <div
             ref={thread}

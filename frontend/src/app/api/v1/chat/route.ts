@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { getCGScope } from '@/lib/cg-scope';
-import { chatPeople, ensureTeamChannel } from '@/lib/chat';
+import { archivedChannelIds, chatPeople, ensureTeamChannel, userCanManageChats } from '@/lib/chat';
 import { getPushConfig } from '@/lib/web-push';
 
 export async function GET() {
@@ -19,7 +19,7 @@ export async function GET() {
 
     const groupId = scope.constructionGroupId;
     await ensureTeamChannel(groupId);
-    const [channels, teammates, reads, push] = await Promise.all([
+    const [channels, teammates, reads, push, archivedIds, canManage] = await Promise.all([
       prisma.chatChannel.findMany({
         where: { constructionGroupId: groupId },
         include: {
@@ -33,6 +33,8 @@ export async function GET() {
         select: { channelId: true, readAt: true },
       }),
       getPushConfig(),
+      archivedChannelIds(session.user.id),
+      userCanManageChats(session.user.id),
     ]);
 
     const readAt = new Map(reads.map((read) => [read.channelId, read.readAt]));
@@ -52,6 +54,7 @@ export async function GET() {
 
     return NextResponse.json({
       currentUserId: session.user.id,
+      canManage,
       vapidPublicKey: push.publicKey,
       teammates: teammates.filter((person) => person.id !== session.user.id),
       channels: visible.map((channel, index) => {
@@ -63,6 +66,7 @@ export async function GET() {
         return {
           id: channel.id,
           kind: channel.kind,
+          archived: archivedIds.has(channel.id),
           title: channel.kind === 'TEAM' ? 'Team chat' : (other?.name || other?.email || 'Direct message'),
           otherUserId: otherId,
           unread: unreadCounts[index] || 0,

@@ -128,6 +128,7 @@ const ARTICLES: Article[] = [
         paragraphs: [
           'Chat opens on the list. A number on a conversation is how many messages you have not opened. All chats returns to that list.',
           'New chat searches or lists the Personnel team so you can start a direct conversation.',
+          'Archive takes a conversation off your list. Open Archive and choose Restore to bring it back. Admins can restore someone else’s archive or delete a chat for everyone.',
         ],
       },
     ],

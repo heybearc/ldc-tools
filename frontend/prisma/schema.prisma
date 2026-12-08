@@ -88,6 +88,7 @@ model User {
   workHelpReads       WorkHelpRead[]
   chatMessages        ChatMessage[]
   chatReads           ChatRead[]
+  chatArchives        ChatArchive[]
   chatPushSubscriptions ChatPushSubscription[]
   expoPushTokens        ExpoPushToken[]
   chatBlocksMade      ChatBlock[] @relation("ChatBlocksMade")
@@ -1293,6 +1294,7 @@ model ChatChannel {
   constructionGroup   ConstructionGroup @relation(fields: [constructionGroupId], references: [id], onDelete: Cascade)
   messages            ChatMessage[]
   reads               ChatRead[]
+  archives            ChatArchive[]
 
   @@unique([constructionGroupId, directKey])
   @@index([constructionGroupId])
@@ -1336,6 +1338,20 @@ model ChatRead {
 
   @@unique([channelId, userId])
   @@map("chat_reads")
+}
+
+model ChatArchive {
+  id         String   @id @default(cuid())
+  channelId  String
+  userId     String
+  archivedAt DateTime @default(now())
+
+  channel    ChatChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([channelId, userId])
+  @@index([userId])
+  @@map("chat_archives")
 }
 
 model ChatBlock {
