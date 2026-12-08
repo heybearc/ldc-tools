@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.59.0**
+Current: **1.59.1**
 
 ## Version History
+- **v1.59.1** (2026-12-08) - The privacy page says a directory photo can use the photo library
 - **v1.59.0** (2026-12-07) - One task can go to several people, a temporary password must be replaced, and directory groups can be edited
 - **v1.58.1** (2026-12-04) - Assign to lists the whole Personnel team, including people who have been invited
 - **v1.58.0** (2026-12-01) - Help requests can be resolved, pages stay where you left them, and a refreshed crew form still imports
