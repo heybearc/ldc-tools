@@ -1,21 +1,23 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-08  
+**Last updated:** 2026-12-09  
 **Current branch:** main  
-**Working on:** Unlisted App Store release. v1.60.0 is LIVE. Hub dates stay paused.
+**Working on:** v1.61.0 is on STANDBY only. The iOS archive does not finish on this Mac. Hub dates stay paused.
 
 ---
 
 ## Current Task
-The App Store version is Waiting for Review. Add the unlisted note, then have the Account Holder submit Apple’s unlisted request. Do not release until that request is approved. Hub dates stay paused.
+v1.61.0 (`5e5b4a0`, catalog script `a97332a`) is tagged and deployed on STANDBY green CT135. LIVE is still v1.60.0 on blue CT133. Traffic was not switched. Phone personnel can add work, open Add process, and see every assigned open task plus finished work. The qa-01 gate passed. The installed TestFlight app does not have that UI until a new iOS build is uploaded and traffic switches.
 
 ### What I'm doing right now
-App Store Connect, version Waiting for Review. Review notes are still editable.
+The local iOS lane. Xcode 27.2 never writes `Assets.car` during `CompileAssetCatalogVariant` (thinned). The same catalog compiles on its own in a few seconds.
 
 ### Exact Next Command
-On the version Waiting for Review, open App Review Information and put in Notes: this app is intended for unlisted distribution. The Account Holder submits https://developer.apple.com/support/unlisted-app-distribution/ for Apple ID `6830767824`. Do not release until Pricing and Availability shows Unlisted. Hub dates stay paused.
+Do not switch traffic and do not run `/sync`. Build the phone app with EAS, or on a Mac that is not Xcode 27.2. Then `npm run release:android`. Then `switch_traffic`. Do not click Release This Version until Pricing and Availability shows Unlisted App. Apple ID `6830767824`. Hub dates stay paused.
 
 ### Recent completions
+- ✅ v1.61.0 is on STANDBY green only (`5e5b4a0`). Personnel can add work and see assigned and finished work. qa-01 gate passed (`generated-release-mobile-work.spec.ts`). Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.61.0. Not LIVE. No store upload.
+- ✅ iOS catalog script (`a97332a`) kills `AssetCatalogAgent-AssetRuntime`, leaves the storyboard `ibtoold` alone, and accepts the symbol step that exits without `Assets.car`. The thinned catalog step inside `xcodebuild` still fails. iOS build number is 25. Builds 26 and 27 were never uploaded.
 - ✅ Shipped v1.60.0 (`5dd4dc8`). Anyone can archive a chat and restore it. Admins can restore someone else’s archive and delete a chat for everyone. A process task can include up to four screenshots. qa-01 full suite 120 passed, 1 skipped. Generated chat-archive test passed. The screenshot form test skipped because the test account has no Add process button. LIVE blue CT133. STANDBY green CT135 synced. iOS build 25 is on TestFlight (`skip_submission`). Android version code 28 is on the Play internal track. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.60.0. Migration `20261208_chat_archives` applied. Google Play has no unlisted listing. Closed testing is the nearest option.
 - ✅ Process tasks and chat pictures (`12e57ae`) shipped inside v1.60.0. Migration `20261208_task_screenshots_and_chat_images` applied. A GIF is a pasted or chosen picture. There is no GIF search catalog.
 - ✅ iPad chat header clears the status bar in source (`12e57ae`). It waits for the next store build after this review.
@@ -95,7 +97,7 @@ On the version Waiting for Review, open App Review Information and put in Notes:
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- An App Store version is Waiting for Review. The unlisted note is not in App Review Information yet. Do not release until Apple approves the unlisted request for Apple ID `6830767824`. iOS build 25 is TestFlight only. Android version code 28 is on the Play internal track. Play has no unlisted production listing.
+- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 25 is TestFlight only. Android version code 28 is on the Play internal track. This Mac’s Xcode 27.2 cannot finish the thinned asset catalog, so the v1.61.0 store build is blocked. Play has no unlisted production listing.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -109,4 +111,4 @@ On the version Waiting for Review, open App Review Information and put in Notes:
 ---
 
 ## Exact Next Command
-Add the unlisted sentence in App Review Information → Notes on the version Waiting for Review. The Account Holder submits the unlisted request. Do not release until it is approved. Hub dates stay paused.
+Do not switch traffic. Build iOS on EAS or a Mac that is not Xcode 27.2, then Android, then switch. Do not release the App Store version until it shows Unlisted. Hub dates stay paused.
