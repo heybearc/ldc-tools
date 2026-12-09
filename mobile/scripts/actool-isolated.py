@@ -14,7 +14,7 @@ import sys
 import time
 
 REAL = "/Applications/Xcode.app/Contents/Developer/usr/bin/actool"
-ATTEMPTS = 4
+ATTEMPTS = 5
 WAIT_SECONDS = 20
 
 PLIST = """<?xml version="1.0" encoding="UTF-8"?>
@@ -72,16 +72,70 @@ def stop(proc):
     proc.wait()
 
 
+def release_stuck_agents(keep_pid):
+    """Kill catalog agents left behind by an earlier actool.
+
+    A finished symbol-generation actool leaves ibtoold and
+    AssetCatalogAgent-AssetRuntime running (parented to launchd). The next
+    catalog compile writes the app icons, then never writes Assets.car, until
+    those leftovers are gone. Leave the actool we just started, and its
+    children, alone.
+    """
+    try:
+        listing = subprocess.check_output(["ps", "-axo", "pid=,ppid=,comm="], text=True)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return
+    rows = []
+    children = {}
+    for line in listing.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) < 3:
+            continue
+        pid, ppid = int(parts[0]), int(parts[1])
+        rows.append((pid, os.path.basename(parts[2])))
+        children.setdefault(ppid, []).append(pid)
+    keep = set()
+    if keep_pid:
+        stack = [keep_pid]
+        while stack:
+            pid = stack.pop()
+            if pid in keep:
+                continue
+            keep.add(pid)
+            stack.extend(children.get(pid, []))
+    killed = 0
+    for pid, name in rows:
+        if pid in keep:
+            continue
+        if name in {"ibtoold", "AssetCatalogAgent", "AssetCatalogAgent-AssetRuntime", "AssetCatalogSimulatorAgent"} or "AssetCatalogAgent" in name:
+            try:
+                os.kill(pid, signal.SIGKILL)
+                killed += 1
+            except ProcessLookupError:
+                pass
+    return killed
+
+
 def main():
     args = sys.argv[1:]
     if "--compile" not in args:
         os.execv(REAL, [REAL, *args])
     compile_dir = arg_value(args, "--compile")
     plist_path = arg_value(args, "--output-partial-info-plist")
+    dep_path = arg_value(args, "--export-dependency-info")
     command = [REAL, "--lightweight-asset-runtime-mode", "enabled", *args]
     car = os.path.join(compile_dir, "Assets.car") if compile_dir else ""
 
     for attempt in range(ATTEMPTS):
+        if attempt:
+            # The previous actool is already dead. Drop the dependency file it
+            # may have left locked, and clear agents before the next launch.
+            release_stuck_agents(0)
+            if dep_path and os.path.lexists(dep_path):
+                try:
+                    os.remove(dep_path)
+                except OSError:
+                    pass
         if car and os.path.isfile(car) and not car_ready(car):
             os.remove(car)
         log_path = os.path.join(compile_dir or "/tmp", f".actool-attempt-{attempt}.log")
@@ -94,10 +148,17 @@ def main():
                 start_new_session=True,
             )
             deadline = time.time() + WAIT_SECONDS
+            released = False
             while time.time() < deadline and proc.poll() is None:
                 if car and car_ready(car):
                     time.sleep(1)
                     break
+                # The splash-screen compiler is finished within a second.
+                # After that, leftover catalog agents are what block Assets.car.
+                if not released and time.time() > deadline - WAIT_SECONDS + 8:
+                    if release_stuck_agents(proc.pid):
+                        print("cleared leftover asset catalog agents", file=sys.stderr)
+                    released = True
                 time.sleep(0.25)
         # GenerateAssetSymbols exits 0 without writing Assets.car. The catalog
         # compile is a later invocation. Retry only a hang or a real failure.
