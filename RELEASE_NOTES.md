@@ -1,5 +1,13 @@
 # LDC Tools Release Notes
 
+## v1.61.1 - The phone update can be installed
+
+**Release Date:** December 9, 2026
+
+### 🐛 Bug Fixes
+
+- The phone build that adds work and lists every assignment can be installed
+
 ## v1.61.0 - Add work on the phone, and see every assignment
 
 **Release Date:** December 9, 2026
