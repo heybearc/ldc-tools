@@ -17,6 +17,8 @@ test('each phone feature can load its data', async ({ request }) => {
   expect(home.ok()).toBeTruthy();
   const homeBody = await home.json();
   expect(Array.isArray(homeBody.work)).toBeTruthy();
+  expect(Array.isArray(homeBody.assigned)).toBeTruthy();
+  expect(Array.isArray(homeBody.closed)).toBeTruthy();
   expect(Array.isArray(homeBody.available)).toBeTruthy();
   expect(Array.isArray(homeBody.directory.constructionGroup)).toBeTruthy();
 

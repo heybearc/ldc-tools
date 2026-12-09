@@ -3,8 +3,9 @@ import { prisma } from '@/lib/prisma';
 import { loadDirectoryGroups } from '@/lib/directory-groups';
 import { directorySections, personFromAssignment } from '@/lib/mobile-directory';
 import { readMobileToken } from '@/lib/mobile-session';
-import { mobileGateResponse } from '@/lib/mobile-actor';
+import { mobileGateResponse, scopeForActor } from '@/lib/mobile-actor';
 import { timingLabel } from '@/lib/work-items';
+import { assignableUserWhere, canPostWork } from '@/lib/work-item-access';
 import { formatPhoneForDisplay } from '@/lib/phone-utils';
 import { hiddenReleaseCheckWork } from '@/lib/release-check-cleanup';
 import { assignedToUser } from '@/lib/work-assignees';
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     const user = await prisma.user.findUnique({
       where: { id: token.id },
-      select: { id: true, name: true, email: true, constructionGroupId: true, status: true },
+      select: { id: true, name: true, email: true, role: true, constructionGroupId: true, status: true },
     });
     const denied = mobileGateResponse(user);
     if (denied || !user?.constructionGroupId) {
@@ -52,13 +53,32 @@ export async function GET(request: NextRequest) {
       processSchedule: true,
       dueOn: true,
       createdAt: true,
+      completedAt: true,
+      assignee: { select: { name: true, email: true } },
+      assigneeRows: {
+        orderBy: { assignedAt: 'asc' as const },
+        select: { user: { select: { name: true, email: true } } },
+      },
       project: { select: { name: true } },
       steps: {
         orderBy: { position: 'asc' as const },
         select: { id: true, done: true },
       },
     } as const;
-    const [work, available, teams, groups] = await Promise.all([
+    const canAssign = await canPostWork(user.id, scopeForActor({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      constructionGroupId: groupId,
+    }));
+    const assignedWhere = {
+      OR: [
+        { assigneeId: { not: null } },
+        { assigneeRows: { some: {} } },
+      ],
+    };
+    const [work, available, assigned, closed, teammates, teams, groups] = await Promise.all([
       prisma.workItem.findMany({
         where: { constructionGroupId: groupId, status: 'OPEN', ...hiddenReleaseCheckWork, ...assignedToUser(user.id) },
         orderBy: [{ dueOn: 'asc' }, { createdAt: 'desc' }],
@@ -71,6 +91,32 @@ export async function GET(request: NextRequest) {
         take: 50,
         select: workSelect,
       }),
+      canAssign
+        ? prisma.workItem.findMany({
+            where: { constructionGroupId: groupId, status: 'OPEN', ...hiddenReleaseCheckWork, ...assignedWhere },
+            orderBy: [{ dueOn: 'asc' }, { createdAt: 'desc' }],
+            take: 150,
+            select: workSelect,
+          })
+        : Promise.resolve([]),
+      prisma.workItem.findMany({
+        where: {
+          constructionGroupId: groupId,
+          status: 'DONE',
+          ...hiddenReleaseCheckWork,
+          ...(canAssign ? {} : assignedToUser(user.id)),
+        },
+        orderBy: [{ completedAt: 'desc' }, { createdAt: 'desc' }],
+        take: 80,
+        select: workSelect,
+      }),
+      canAssign
+        ? prisma.user.findMany({
+            where: assignableUserWhere(groupId),
+            select: { id: true, name: true, email: true },
+            orderBy: [{ name: 'asc' }, { email: 'asc' }],
+          })
+        : Promise.resolve([]),
       prisma.tradeTeam.findMany({
         where: { constructionGroupId: groupId, isActive: true },
         orderBy: { name: 'asc' },
@@ -149,12 +195,17 @@ export async function GET(request: NextRequest) {
     ];
     const mapWork = (item: typeof work[number]) => {
       const dueOn = item.dueOn ? item.dueOn.toISOString().slice(0, 10) : null;
+      const people = item.assigneeRows.length > 0
+        ? item.assigneeRows.map((row) => row.user)
+        : (item.assignee ? [item.assignee] : []);
       return {
         id: item.id,
         title: item.title,
         detail: item.detail,
         timing: timingLabel(item.timingKind, dueOn, item.project?.name || null, item.processCadence, item.processSchedule),
         publishedAt: item.createdAt.toISOString(),
+        completedAt: item.completedAt?.toISOString() || null,
+        assignee: people.map((person) => person.name || person.email).join(', '),
         stepsDone: item.steps.filter((step) => step.done).length,
         stepsTotal: item.steps.length,
       };
@@ -162,7 +213,15 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       user: { id: user.id, name: user.name, email: user.email },
+      canAssign,
       work: work.map(mapWork),
+      assigned: (canAssign ? assigned : work).map(mapWork),
+      closed: closed.map(mapWork),
+      teammates: teammates.map((person) => ({
+        id: person.id,
+        name: person.name || person.email,
+        email: person.email,
+      })),
       available: available.map(mapWork),
       people,
       directory: {

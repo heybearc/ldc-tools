@@ -48,6 +48,9 @@ test('the store app can sign in and read assigned work and the directory', async
   expect(home.ok()).toBeTruthy();
   const payload = await home.json();
   expect(Array.isArray(payload.work)).toBe(true);
+  expect(Array.isArray(payload.assigned)).toBe(true);
+  expect(Array.isArray(payload.closed)).toBe(true);
+  expect(typeof payload.canAssign).toBe('boolean');
   expect(Array.isArray(payload.available)).toBe(true);
   expect(Array.isArray(payload.people)).toBe(true);
   expect(Array.isArray(payload.directory?.constructionGroup)).toBe(true);

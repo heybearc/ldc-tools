@@ -13,8 +13,9 @@ const ARTICLES: Article[] = [
       {
         heading: 'What is on My Work',
         paragraphs: [
-          'My Work lists open tasks assigned to you in this construction group. It does not list someone else’s tasks or another group’s work.',
-          'Each task shows when it was published, the due date when it has one, and how many steps are done.',
+          'My Work lists open tasks assigned to you in this construction group. It does not list someone else’s tasks or another group’s work. Finished tasks assigned to you are listed under Finished.',
+          'Personnel and an admin also see every open task assigned in this group, and every finished task. They can add work from My Work, and add a process from Processes.',
+          'Each task shows when it was published, who it is assigned to, the due date when it has one, and how many steps are done.',
         ],
       },
       {

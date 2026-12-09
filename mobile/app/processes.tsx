@@ -152,7 +152,7 @@ export default function ProcessesScreen() {
     <ScrollView testID="screen-processes" style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {canManage ? (
-        <View style={styles.card}>
+        <View testID="add-process" style={styles.card}>
           <Text style={styles.title}>New process</Text>
           <Field label="Name" value={name} onChangeText={setName} />
           <View style={styles.row}>

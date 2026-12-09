@@ -40,13 +40,21 @@ export type WorkItem = {
   detail: string;
   timing: string;
   publishedAt?: string | null;
+  completedAt?: string | null;
+  assignee?: string;
   stepsDone?: number;
   stepsTotal?: number;
 };
 
+export type Teammate = { id: string; name: string; email: string };
+
 export type Home = {
   user: { name: string | null; email: string };
+  canAssign?: boolean;
   work: WorkItem[];
+  assigned?: WorkItem[];
+  closed?: WorkItem[];
+  teammates?: Teammate[];
   available?: WorkItem[];
   people?: Person[];
   directory?: Directory;
