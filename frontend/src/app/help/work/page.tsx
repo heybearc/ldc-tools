@@ -65,7 +65,7 @@ export default async function WorkHelpPage() {
             Anyone on the work list can add a note or ask for help on a task. A help request is listed at the top of Work.
             If email is already configured, the Personnel Contact and Assistant are told. Support is not.
             They can reply on the request, or choose Resolve when it is handled. A resolved request leaves the Help requested list. A new reply shows as unread until they open it. The person who asked also sees unread replies.
-            The work list refreshes while it is open and stays where you left it. Your assigned tasks are on My Work, and a short list of them is on the dashboard.
+            The work list refreshes while it is open and stays where you left it. Your assigned tasks are on My Work, and a short list of them is on the dashboard. On the phone, Personnel and an admin see every assigned task in the group and every finished task. They can add work from My Work and add a process from Processes.
           </p>
         </div>
       </div>

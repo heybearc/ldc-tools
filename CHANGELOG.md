@@ -5,6 +5,12 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.61.0] - 2026-12-09
+
+### Added
+- On the phone, Personnel and an admin can add a work item and a process
+- My Work lists every assigned task in the group, and finished work
+
 ## [1.60.0] - 2026-12-08
 
 ### Added

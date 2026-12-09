@@ -1,5 +1,14 @@
 # LDC Tools Release Notes
 
+## v1.61.0 - Add work on the phone, and see every assignment
+
+**Release Date:** December 9, 2026
+
+### ✨ New Features
+
+- Personnel and an admin can add work and a process in the phone app
+- My Work lists every assigned task in the group, and finished work
+
 ## v1.60.0 - Archive a chat, and add screenshots to a task
 
 **Release Date:** December 8, 2026

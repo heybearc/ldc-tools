@@ -39,6 +39,9 @@ export default async function MobileHelpPage() {
             Downloading the app does not create an account. An administrator creates that account first.
           </p>
           <p>
+            Personnel and an admin can add work from My Work. Assigned lists every open task in the group, and Finished lists closed work. Add process opens Processes, where a new process is saved as a draft until it is published.
+          </p>
+          <p>
             <Link href="/mobile">Open the install page</Link>
           </p>
         </div>
