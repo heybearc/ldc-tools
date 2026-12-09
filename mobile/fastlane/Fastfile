@@ -162,8 +162,10 @@ platform :ios do
     workspace, scheme, profile = manual_ios_signing!
     ipa = File.join(PROJECT, "build", IPA_NAME)
 
-    2.times do |attempt|
+    recycle = File.join(PROJECT, "scripts/recycle-asset-catalog.sh")
+    3.times do |attempt|
       begin
+        system(recycle, "--derived")
         gym(
           workspace: workspace,
           scheme: scheme,
@@ -171,7 +173,7 @@ platform :ios do
           export_method: "app-store",
           output_directory: File.dirname(ipa),
           output_name: IPA_NAME,
-          clean: attempt.zero?,
+          clean: true,
           xcargs: "ASSETCATALOG_EXEC=#{File.join(PROJECT, "scripts/actool")}",
           export_options: {
             provisioningProfiles: {
@@ -181,11 +183,10 @@ platform :ios do
         )
         break
       rescue StandardError => error
-        raise if attempt == 1
+        raise if attempt == 2
 
-        UI.important("Archive failed (#{error.message}). Recycling the asset catalog tools and retrying once.")
-        system("killall -9 actool ibtoold >/dev/null 2>&1 || true")
-        system("pkill -9 -f AssetCatalogAgent >/dev/null 2>&1 || true")
+        UI.important("Archive failed (#{error.message}). Clearing stuck asset catalog processes and DerivedData, then retrying.")
+        system(recycle, "--derived")
       end
     end
 

@@ -8,13 +8,16 @@ the icon plist the agent would have emitted.
 """
 
 import os
+import signal
 import subprocess
 import sys
 import time
 
 REAL = "/Applications/Xcode.app/Contents/Developer/usr/bin/actool"
-ATTEMPTS = 4
-WAIT_SECONDS = 20
+HERE = os.path.dirname(os.path.abspath(__file__))
+RECYCLE = os.path.join(HERE, "recycle-asset-catalog.sh")
+ATTEMPTS = 6
+WAIT_SECONDS = 45
 
 PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -61,6 +64,20 @@ def car_ready(path):
     return os.path.isfile(path) and os.path.getsize(path) > 1000
 
 
+def recycle_agents():
+    subprocess.call([RECYCLE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def stop(proc):
+    if proc.poll() is not None:
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        proc.kill()
+    proc.wait()
+
+
 def main():
     args = sys.argv[1:]
     if "--compile" not in args:
@@ -70,8 +87,17 @@ def main():
     command = [REAL, "--lightweight-asset-runtime-mode", "enabled", *args]
     car = os.path.join(compile_dir, "Assets.car") if compile_dir else ""
 
-    for _attempt in range(ATTEMPTS):
-        proc = subprocess.Popen(command, stdin=subprocess.DEVNULL)
+    for attempt in range(ATTEMPTS):
+        if car and os.path.isfile(car) and not car_ready(car):
+            os.remove(car)
+        recycle_agents()
+        proc = subprocess.Popen(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
         deadline = time.time() + WAIT_SECONDS
         while time.time() < deadline and proc.poll() is None:
             if car and car_ready(car):
@@ -83,14 +109,15 @@ def main():
                 return 0
             if car and car_ready(car):
                 break
+            print(f"actool attempt {attempt + 1} exited {proc.returncode}", file=sys.stderr)
             continue
         if car and car_ready(car):
-            proc.kill()
-            proc.wait()
+            stop(proc)
             break
-        proc.kill()
-        proc.wait()
+        stop(proc)
+        print(f"actool attempt {attempt + 1} produced no Assets.car within {WAIT_SECONDS}s", file=sys.stderr)
     else:
+        print("actool gave up after the catalog tool stayed stuck", file=sys.stderr)
         return 1
 
     if plist_path and not (os.path.isfile(plist_path) and os.path.getsize(plist_path) > 0):
