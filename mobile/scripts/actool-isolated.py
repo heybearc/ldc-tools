@@ -72,55 +72,6 @@ def stop(proc):
     proc.wait()
 
 
-def reap_orphans():
-    """Kill catalog agents whose parent is already gone.
-
-    A wedged actool's ibtoold and AssetCatalogAgent-AssetRuntime are
-    reparented to launchd when that actool is killed, so they are not in
-    its process group. A storyboard compile still owns a live ibtoold, and
-    that one must keep running.
-    """
-    try:
-        listing = subprocess.check_output(
-            ["ps", "-axo", "pid=,ppid=,comm="], text=True
-        )
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return
-    rows = []
-    alive = set()
-    for line in listing.splitlines():
-        parts = line.split(None, 2)
-        if len(parts) < 3:
-            continue
-        pid, ppid, comm = int(parts[0]), int(parts[1]), parts[2]
-        alive.add(pid)
-        rows.append((pid, ppid, os.path.basename(comm)))
-
-    def catalog(name):
-        return name in {
-            "ibtoold",
-            "AssetCatalogAgent",
-            "AssetCatalogAgent-AssetRuntime",
-            "AssetCatalogSimulatorAgent",
-        } or "AssetCatalogAgent" in name
-
-    # The agent is a child of the orphaned ibtoold, so one pass that only
-    # matches ppid 1 leaves AssetCatalogAgent-AssetRuntime running.
-    doomed = {pid for pid, ppid, name in rows if catalog(name) and (ppid == 1 or ppid not in alive)}
-    changed = True
-    while changed:
-        changed = False
-        for pid, ppid, name in rows:
-            if catalog(name) and pid not in doomed and ppid in doomed:
-                doomed.add(pid)
-                changed = True
-    for pid in doomed:
-        try:
-            os.kill(pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-
-
 def main():
     args = sys.argv[1:]
     if "--compile" not in args:
@@ -131,7 +82,6 @@ def main():
     car = os.path.join(compile_dir, "Assets.car") if compile_dir else ""
 
     for attempt in range(ATTEMPTS):
-        reap_orphans()
         if car and os.path.isfile(car) and not car_ready(car):
             os.remove(car)
         log_path = os.path.join(compile_dir or "/tmp", f".actool-attempt-{attempt}.log")
@@ -150,7 +100,6 @@ def main():
                     break
                 time.sleep(0.25)
         if proc.poll() is not None and proc.returncode == 0 and (not car or car_ready(car)):
-            reap_orphans()
             sys.stdout.write(open(log_path, encoding="utf-8").read())
             return 0
         if proc.poll() is not None:
@@ -162,7 +111,6 @@ def main():
             stop(proc)
             break
         stop(proc)
-        reap_orphans()
         print(f"actool attempt {attempt + 1} produced no Assets.car within {WAIT_SECONDS}s", file=sys.stderr)
     else:
         print("actool gave up after the catalog tool stayed stuck", file=sys.stderr)
