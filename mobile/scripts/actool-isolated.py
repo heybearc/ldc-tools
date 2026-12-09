@@ -99,7 +99,9 @@ def main():
                     time.sleep(1)
                     break
                 time.sleep(0.25)
-        if proc.poll() is not None and proc.returncode == 0 and (not car or car_ready(car)):
+        # GenerateAssetSymbols exits 0 without writing Assets.car. The catalog
+        # compile is a later invocation. Retry only a hang or a real failure.
+        if proc.poll() is not None and proc.returncode == 0:
             sys.stdout.write(open(log_path, encoding="utf-8").read())
             return 0
         if proc.poll() is not None:
