@@ -14,8 +14,6 @@ import sys
 import time
 
 REAL = "/Applications/Xcode.app/Contents/Developer/usr/bin/actool"
-HERE = os.path.dirname(os.path.abspath(__file__))
-RECYCLE = os.path.join(HERE, "recycle-asset-catalog.sh")
 ATTEMPTS = 6
 WAIT_SECONDS = 45
 
@@ -64,10 +62,6 @@ def car_ready(path):
     return os.path.isfile(path) and os.path.getsize(path) > 1000
 
 
-def recycle_agents():
-    subprocess.call([RECYCLE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
 def stop(proc):
     if proc.poll() is not None:
         return
@@ -90,7 +84,6 @@ def main():
     for attempt in range(ATTEMPTS):
         if car and os.path.isfile(car) and not car_ready(car):
             os.remove(car)
-        recycle_agents()
         proc = subprocess.Popen(
             command,
             stdin=subprocess.DEVNULL,
