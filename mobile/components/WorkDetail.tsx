@@ -108,7 +108,9 @@ export function WorkDetail({ id }: { id: string }) {
   }
 
   const open = item?.status === 'OPEN' && item.mine;
-  const doneCount = item?.steps.filter((step) => step.done).length || 0;
+  const doneCount = item?.status === 'DONE'
+    ? item.steps.length
+    : (item?.steps.filter((step) => step.done).length || 0);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -116,7 +118,7 @@ export function WorkDetail({ id }: { id: string }) {
       {item ? (
         <View style={styles.card}>
           <Text style={styles.title}>{item.title}</Text>
-          {item.timing ? <Text style={styles.timing}>{item.timing}</Text> : null}
+          {item.status !== 'DONE' && item.timing ? <Text style={styles.timing}>{item.timing}</Text> : null}
           {item.detail ? <Text style={styles.detail}>{item.detail}</Text> : null}
           {item.explanation ? <Text style={styles.detail}>{item.explanation}</Text> : null}
           {item.referenceUrl ? (
@@ -130,18 +132,18 @@ export function WorkDetail({ id }: { id: string }) {
               {item.steps.map((step) => (
                 <View key={step.id} style={styles.step}>
                   <Pressable
-                    disabled={!open || Boolean(busy)}
+                    disabled={item.status === 'DONE' || !open || Boolean(busy)}
                     onPress={() => void run('Could not update the step', `/api/v1/mobile/work/${id}/steps/${step.id}`, {
                       method: 'PATCH',
                       body: { done: !step.done },
                     })}
                     style={styles.stepToggle}
                   >
-                    <View style={[styles.box, step.done && styles.boxOn]}>
-                      {step.done ? <Text style={styles.check}>✓</Text> : null}
+                    <View style={[styles.box, (item.status === 'DONE' || step.done) && styles.boxOn]}>
+                      {item.status === 'DONE' || step.done ? <Text style={styles.check}>✓</Text> : null}
                     </View>
                     <View style={styles.stepBody}>
-                      <Text style={[styles.stepTitle, step.done && styles.doneText]}>{step.title}</Text>
+                      <Text style={[styles.stepTitle, (item.status === 'DONE' || step.done) && styles.doneText]}>{step.title}</Text>
                       {step.detail ? <Text style={styles.detail}>{step.detail}</Text> : null}
                       {step.explanation ? <Text style={styles.detail}>{step.explanation}</Text> : null}
                       {(step.images || []).map((image) => (

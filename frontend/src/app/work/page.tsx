@@ -1014,28 +1014,33 @@ function Pager({
 function StepList({
   steps,
   onToggle,
+  finished = false,
 }: {
   steps: Step[];
   onToggle?: (stepId: string, done: boolean) => void;
+  finished?: boolean;
 }) {
   if (steps.length === 0) return null;
-  const doneCount = steps.filter((step) => step.done).length;
+  const doneCount = finished ? steps.length : steps.filter((step) => step.done).length;
   const list = (
     <ul className="mt-2 space-y-3">
-      {steps.map((step) => (
+      {steps.map((step) => {
+        const done = finished || Boolean(step.done);
+        return (
         <li key={step.id} className="text-sm text-gray-800">
           <label className="flex items-start gap-2">
-            {onToggle && (
+            {(onToggle || finished) && (
               <input
                 type="checkbox"
                 className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300"
-                checked={Boolean(step.done)}
+                checked={done}
+                disabled={finished || !onToggle}
                 aria-label={step.title}
-                onChange={(event) => onToggle(step.id, event.target.checked)}
+                onChange={(event) => onToggle?.(step.id, event.target.checked)}
               />
             )}
             <span className="min-w-0">
-              <span className={`font-medium ${step.done ? 'line-through text-gray-500' : ''}`}>{step.title}</span>
+              <span className={`font-medium ${done ? 'line-through text-gray-500' : ''}`}>{step.title}</span>
               {step.detail ? <p className="text-gray-600 whitespace-pre-wrap">{step.detail}</p> : null}
               {step.explanation && step.explanation !== step.detail ? <p className="text-gray-600 whitespace-pre-wrap">{step.explanation}</p> : null}
               {(step.images || []).length > 0 && (
@@ -1053,10 +1058,11 @@ function StepList({
             </span>
           </label>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
-  if (onToggle) {
+  if (onToggle || finished) {
     return (
       <div className="mt-3">
         <p className="text-sm font-medium text-gray-700">Tasks ({doneCount} of {steps.length})</p>
@@ -1266,6 +1272,7 @@ export function WorkRow({
   const [savingNote, setSavingNote] = useState(false);
   const [noteError, setNoteError] = useState('');
   const [noteNotice, setNoteNotice] = useState('');
+  const [savedNotes, setSavedNotes] = useState<WorkNote[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const canClaim = item.status === 'OPEN' && item.claimable && !item.assignee;
   const mine = itemAssignees(item).some((person) => person.id === currentUserId);
@@ -1274,6 +1281,11 @@ export function WorkRow({
   const canCheckSteps = item.status === 'OPEN' && (canRun || mine);
   const canRelease = item.status === 'OPEN' && itemAssignees(item).length > 0 && (mine || canRun);
   const doneOn = item.status === 'DONE' ? formatDone(item.completedAt) : '';
+  const finished = item.status === 'DONE';
+  const notes = [
+    ...(item.notes || []),
+    ...savedNotes.filter((note) => !(item.notes || []).some((existing) => existing.id === note.id)),
+  ];
 
   async function toggleStep(stepId: string, done: boolean) {
     setNoteError('');
@@ -1332,6 +1344,16 @@ export function WorkRow({
         setNoteError(userError(response.status, body.error, 'Could not save the note'));
         return;
       }
+      if (body?.id) {
+        setSavedNotes((current) => [...current, {
+          id: body.id,
+          parentId: null,
+          kind: body.kind === 'HELP' ? 'HELP' : 'NOTE',
+          body: body.body || text,
+          createdAt: body.createdAt || new Date().toISOString(),
+          author: body.author || { id: currentUserId, name: null, email: '' },
+        }]);
+      }
       setNote('');
       if (kind === 'HELP') {
         setNoteNotice(
@@ -1343,6 +1365,8 @@ export function WorkRow({
         setNoteNotice('Note saved.');
       }
       await onChanged();
+    } catch {
+      setNoteError('Could not save the note. Try again in a moment.');
     } finally {
       setSavingNote(false);
     }
@@ -1364,15 +1388,17 @@ export function WorkRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold text-gray-900">{item.title}</h2>
-            <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
-              {item.timingLabel}
-            </span>
+            {!finished && (
+              <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+                {item.timingLabel}
+              </span>
+            )}
             {item.helpUnread && (
               <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
                 Unread
               </span>
             )}
-            {item.status === 'OPEN' && isOverdue(item.dueOn) && (
+            {!finished && isOverdue(item.dueOn) && (
               <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-800">
                 Overdue
               </span>
@@ -1394,13 +1420,13 @@ export function WorkRow({
             )}
           </div>
           <p className="mt-2 text-gray-700 whitespace-pre-wrap">{item.detail}</p>
-          {item.dueOn && formatCalendarDate(item.dueOn) && (
+          {!finished && item.dueOn && formatCalendarDate(item.dueOn) && (
             <p className="mt-2 text-sm text-gray-800">Due date: {formatCalendarDate(item.dueOn)}</p>
           )}
           {item.explanation && (
             <p className="mt-2 text-sm text-gray-600 whitespace-pre-wrap">{item.explanation}</p>
           )}
-          {(item.timingKind === 'CREW_REQUEST' || item.requestorEmail) && (
+          {!finished && (item.timingKind === 'CREW_REQUEST' || item.requestorEmail) && (
             <label className="mt-3 flex items-center gap-2 text-sm text-gray-700">
               <input
                 key={item.notifyRequestor === false ? 'email-off' : 'email-on'}
@@ -1437,8 +1463,8 @@ export function WorkRow({
               Reference
             </a>
           )}
-          <StepList steps={item.steps || []} onToggle={canCheckSteps ? toggleStep : undefined} />
-          <NoteList itemId={item.id} notes={item.notes || []} onChanged={onChanged} />
+          <StepList steps={item.steps || []} finished={finished} onToggle={canCheckSteps ? toggleStep : undefined} />
+          <NoteList itemId={item.id} notes={notes} onChanged={onChanged} />
           <div className="mt-3 space-y-2">
             <label className="block">
               <span className="text-sm font-medium text-gray-700">Note or help</span>

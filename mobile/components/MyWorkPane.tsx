@@ -26,8 +26,8 @@ function WorkCard({ item, finished, onPress }: { item: WorkItem; finished?: bool
       {item.assignee ? <Text style={styles.timing}>{item.assignee}</Text> : null}
       {finished && publishedOn(item.completedAt) ? <Text style={styles.timing}>Finished {publishedOn(item.completedAt)}</Text> : null}
       {!finished && publishedOn(item.publishedAt) ? <Text style={styles.timing}>Published {publishedOn(item.publishedAt)}</Text> : null}
-      {item.timing ? <Text style={styles.timing}>{item.timing}</Text> : null}
-      {stepLine(item.stepsDone, item.stepsTotal) ? <Text style={styles.timing}>{stepLine(item.stepsDone, item.stepsTotal)}</Text> : null}
+      {!finished && item.timing ? <Text style={styles.timing}>{item.timing}</Text> : null}
+      {!finished && stepLine(item.stepsDone, item.stepsTotal) ? <Text style={styles.timing}>{stepLine(item.stepsDone, item.stepsTotal)}</Text> : null}
       {item.detail ? <Text style={styles.detail}>{item.detail}</Text> : null}
     </Pressable>
   );
