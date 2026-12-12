@@ -52,6 +52,7 @@ export interface ProcessTemplateInput {
   cadence: ProcessCadence;
   customEvery: number | null;
   customUnit: ProcessCustomUnit | null;
+  dueRule: string | null;
   steps: ProcessStepInput[];
 }
 
@@ -78,23 +79,91 @@ function referenceUrl(value: unknown): { ok: true; value: string | null } | { ok
   return { ok: true, value: text };
 }
 
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+const ORDINALS: Record<string, string> = {
+  '1': 'first',
+  '2': 'second',
+  '3': 'third',
+  '4': 'fourth',
+  '-1': 'last',
+};
+
+function dayOrdinal(day: number) {
+  const mod = day % 100;
+  if (mod >= 11 && mod <= 13) return `${day}th`;
+  if (day % 10 === 1) return `${day}st`;
+  if (day % 10 === 2) return `${day}nd`;
+  if (day % 10 === 3) return `${day}rd`;
+  return `${day}th`;
+}
+
+export function encodeDueRule(input: {
+  kind: 'none' | 'day' | 'last-day' | 'weekday';
+  day: string;
+  nth: string;
+  weekday: string;
+}): string | null {
+  if (input.kind === 'none') return null;
+  if (input.kind === 'last-day') return 'last-day';
+  if (input.kind === 'day') {
+    const day = Number(input.day);
+    if (!Number.isInteger(day) || day < 1 || day > 31) return null;
+    return `day:${day}`;
+  }
+  if (!['1', '2', '3', '4', '-1'].includes(input.nth) || !/^[1-7]$/.test(input.weekday)) return null;
+  return `nth:${input.nth}:${input.weekday}`;
+}
+
+export function decodeDueRule(rule: string | null | undefined) {
+  const empty = { kind: 'none' as const, day: '1', nth: '1', weekday: '1' };
+  if (!rule) return empty;
+  if (rule === 'last-day') return { ...empty, kind: 'last-day' as const };
+  const day = /^day:(\d{1,2})$/.exec(rule);
+  if (day) return { ...empty, kind: 'day' as const, day: String(Number(day[1])) };
+  const nth = /^nth:(-1|[1-4]):([1-7])$/.exec(rule);
+  if (nth) return { kind: 'weekday' as const, day: '1', nth: nth[1], weekday: nth[2] };
+  return empty;
+}
+
+export function dueOnLabel(rule: string | null | undefined): string {
+  if (!rule) return '';
+  if (rule === 'last-day') return 'the last day of the month';
+  const day = /^day:(\d{1,2})$/.exec(rule);
+  if (day) {
+    const number = Number(day[1]);
+    if (!Number.isInteger(number) || number < 1 || number > 31) return '';
+    return `the ${dayOrdinal(number)} of the month`;
+  }
+  const nth = /^nth:(-1|[1-4]):([1-7])$/.exec(rule);
+  if (!nth) return '';
+  const place = ORDINALS[nth[1]];
+  const weekday = WEEKDAYS[Number(nth[2]) - 1];
+  if (!place || !weekday) return '';
+  return `the ${place} ${weekday}`;
+}
+
 export function cadenceLabel(
   cadence: ProcessCadence,
   customEvery?: number | null,
   customUnit?: ProcessCustomUnit | null,
+  dueRule?: string | null,
 ): string {
-  if (cadence === 'ONCE') return 'One time';
-  if (cadence === 'DAILY') return 'Daily';
-  if (cadence === 'WEEKLY') return 'Weekly';
-  if (cadence === 'BIWEEKLY') return 'Every two weeks';
-  if (cadence === 'MONTHLY') return 'Monthly';
-  if (cadence === 'QUARTERLY') return 'Quarterly';
-  if (cadence === 'YEARLY') return 'Yearly';
-  if (!customEvery || !customUnit) return 'Custom';
-  const names = customEvery === 1
-    ? { DAY: 'day', WEEK: 'week', MONTH: 'month' }
-    : { DAY: 'days', WEEK: 'weeks', MONTH: 'months' };
-  return `Every ${customEvery} ${names[customUnit]}`;
+  let base = 'Custom';
+  if (cadence === 'ONCE') base = 'One time';
+  else if (cadence === 'DAILY') base = 'Daily';
+  else if (cadence === 'WEEKLY') base = 'Weekly';
+  else if (cadence === 'BIWEEKLY') base = 'Every two weeks';
+  else if (cadence === 'MONTHLY') base = 'Monthly';
+  else if (cadence === 'QUARTERLY') base = 'Quarterly';
+  else if (cadence === 'YEARLY') base = 'Yearly';
+  else if (customEvery && customUnit) {
+    const names = customEvery === 1
+      ? { DAY: 'day', WEEK: 'week', MONTH: 'month' }
+      : { DAY: 'days', WEEK: 'weeks', MONTH: 'months' };
+    base = `Every ${customEvery} ${names[customUnit]}`;
+  }
+  const when = dueOnLabel(dueRule);
+  return when ? `${base}, on ${when}` : base;
 }
 
 export function scheduleLabel(
@@ -102,9 +171,10 @@ export function scheduleLabel(
   cadence: ProcessCadence,
   customEvery?: number | null,
   customUnit?: ProcessCustomUnit | null,
+  dueRule?: string | null,
 ): string {
   const place = appliesTo === 'PROJECT' ? 'Project' : 'Standalone';
-  return `${place} · ${cadenceLabel(cadence, customEvery, customUnit)}`;
+  return `${place} · ${cadenceLabel(cadence, customEvery, customUnit, dueRule)}`;
 }
 
 export function taskInstructions(detail: string, explanation: string | null): string {
@@ -164,6 +234,15 @@ export function validateProcessTemplate(body: Record<string, unknown>): { ok: tr
     customUnit = unit as ProcessCustomUnit;
   }
 
+  let dueRule: string | null = null;
+  if (cadence === 'CUSTOM' && customUnit === 'MONTH') {
+    const rule = cleanText(body.dueRule);
+    if (rule && !dueOnLabel(rule)) {
+      return { ok: false, error: 'Choose the first of the month, the last day, or a weekday such as the first Monday' };
+    }
+    dueRule = rule || null;
+  }
+
   if (!Array.isArray(body.steps) || body.steps.length === 0) {
     return { ok: false, error: 'Add at least one task' };
   }
@@ -204,7 +283,7 @@ export function validateProcessTemplate(body: Record<string, unknown>): { ok: tr
     });
   }
 
-  return { ok: true, value: { name, purpose, appliesTo, cadence, customEvery, customUnit, steps } };
+  return { ok: true, value: { name, purpose, appliesTo, cadence, customEvery, customUnit, dueRule, steps } };
 }
 
 export function processTemplateJson(template: {
@@ -215,6 +294,7 @@ export function processTemplateJson(template: {
   cadence: ProcessCadence;
   customEvery: number | null;
   customUnit: ProcessCustomUnit | null;
+  dueRule?: string | null;
   status: ProcessTemplateStatus;
   publishedAt: Date | null;
   createdAt: Date;
@@ -235,6 +315,7 @@ export function processTemplateJson(template: {
     cadence: template.cadence,
     customEvery: template.customEvery,
     customUnit: template.customUnit,
+    dueRule: template.dueRule || null,
     status: template.status,
     publishedAt: template.publishedAt ? template.publishedAt.toISOString() : null,
     createdAt: template.createdAt.toISOString(),

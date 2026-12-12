@@ -45,6 +45,7 @@ export async function createProcessRun(input: {
   cadence: ProcessCadence;
   customEvery: number | null;
   customUnit: ProcessCustomUnit | null;
+  dueRule?: string | null;
   steps: ProcessRunStep[];
   projectId: string | null;
   assigneeId: string | null;
@@ -68,7 +69,7 @@ export async function createProcessRun(input: {
       status: 'OPEN',
       processTemplateId: input.templateId,
       processCadence: input.cadence,
-      processSchedule: cadenceLabel(input.cadence, input.customEvery, input.customUnit),
+      processSchedule: cadenceLabel(input.cadence, input.customEvery, input.customUnit, input.dueRule),
       createdById: input.createdById,
       steps: {
         create: input.steps.map((step, index) => ({

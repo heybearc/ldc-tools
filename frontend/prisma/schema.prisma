@@ -1234,6 +1234,7 @@ model ProcessTemplate {
   cadence             ProcessCadence       @default(ONCE)
   customEvery         Int?
   customUnit          ProcessCustomUnit?
+  dueRule             String?
   status              ProcessTemplateStatus @default(DRAFT)
   publishedAt         DateTime?
   isActive            Boolean              @default(true)

@@ -49,6 +49,7 @@ export async function PATCH(
           cadence: parsed.value.cadence,
           customEvery: parsed.value.customEvery,
           customUnit: parsed.value.customUnit,
+          dueRule: parsed.value.dueRule,
           steps: {
             create: processStepCreates(parsed.value.steps),
           },

@@ -15,12 +15,41 @@ type Template = {
   cadence?: string;
   customEvery?: number | null;
   customUnit?: 'DAY' | 'WEEK' | 'MONTH' | null;
+  dueRule?: string | null;
   status?: 'DRAFT' | 'PUBLISHED';
   publishedAt?: string | null;
   createdAt?: string;
   steps: Step[];
 };
 type Project = { id: string; name: string };
+
+function encodeDue(kind: string, day: string, nth: string, weekday: string) {
+  if (kind === 'last-day') return 'last-day';
+  if (kind === 'day') {
+    const number = Number(day);
+    return Number.isInteger(number) && number >= 1 && number <= 31 ? `day:${number}` : null;
+  }
+  if (kind === 'weekday' && ['1', '2', '3', '4', '-1'].includes(nth) && /^[1-7]$/.test(weekday)) {
+    return `nth:${nth}:${weekday}`;
+  }
+  return null;
+}
+
+function duePhrase(rule?: string | null) {
+  if (!rule) return '';
+  if (rule === 'last-day') return ', on the last day of the month';
+  const day = /^day:(\d{1,2})$/.exec(rule);
+  if (day) {
+    const number = Number(day[1]);
+    const suffix = number % 100 >= 11 && number % 100 <= 13 ? 'th' : number % 10 === 1 ? 'st' : number % 10 === 2 ? 'nd' : number % 10 === 3 ? 'rd' : 'th';
+    return `, on the ${number}${suffix} of the month`;
+  }
+  const nth = /^nth:(-1|[1-4]):([1-7])$/.exec(rule);
+  if (!nth) return '';
+  const places = { '1': 'first', '2': 'second', '3': 'third', '4': 'fourth', '-1': 'last' } as Record<string, string>;
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  return `, on the ${places[nth[1]]} ${days[Number(nth[2]) - 1]}`;
+}
 
 export default function ProcessesScreen() {
   const { apiBase, token, signOut } = useAuth();
@@ -34,6 +63,10 @@ export default function ProcessesScreen() {
   const [cadence, setCadence] = useState('ONCE');
   const [customEvery, setCustomEvery] = useState('2');
   const [customUnit, setCustomUnit] = useState<'DAY' | 'WEEK' | 'MONTH'>('WEEK');
+  const [dueKind, setDueKind] = useState<'none' | 'day' | 'last-day' | 'weekday'>('none');
+  const [dueDay, setDueDay] = useState('1');
+  const [dueNth, setDueNth] = useState('1');
+  const [dueWeekday, setDueWeekday] = useState('1');
   const [stepTitle, setStepTitle] = useState('');
   const [stepDetail, setStepDetail] = useState('');
   const [error, setError] = useState('');
@@ -134,6 +167,9 @@ export default function ProcessesScreen() {
           cadence,
           customEvery: cadence === 'CUSTOM' ? Number(customEvery) : null,
           customUnit: cadence === 'CUSTOM' ? customUnit : null,
+          dueRule: cadence === 'CUSTOM' && customUnit === 'MONTH'
+            ? dueKind === 'none' ? null : encodeDue(dueKind, dueDay, dueNth, dueWeekday) || 'invalid'
+            : null,
           steps: [{ title: stepTitle, detail: stepDetail, explanation: '', referenceUrl: '' }],
         },
       });
@@ -179,6 +215,31 @@ export default function ProcessesScreen() {
               <Choice label="Days" selected={customUnit === 'DAY'} onPress={() => setCustomUnit('DAY')} />
               <Choice label="Weeks" selected={customUnit === 'WEEK'} onPress={() => setCustomUnit('WEEK')} />
               <Choice label="Months" selected={customUnit === 'MONTH'} onPress={() => setCustomUnit('MONTH')} />
+            </View>
+          ) : null}
+          {cadence === 'CUSTOM' && customUnit === 'MONTH' ? (
+            <View style={styles.row}>
+              <Choice label="No set day" selected={dueKind === 'none'} onPress={() => setDueKind('none')} />
+              <Choice label="Day of month" selected={dueKind === 'day'} onPress={() => setDueKind('day')} />
+              <Choice label="Last day" selected={dueKind === 'last-day'} onPress={() => setDueKind('last-day')} />
+              <Choice label="Weekday" selected={dueKind === 'weekday'} onPress={() => setDueKind('weekday')} />
+              {dueKind === 'day' ? <Field label="Day (1 is the first)" value={dueDay} onChangeText={setDueDay} /> : null}
+              {dueKind === 'weekday' ? (
+                <>
+                  <Choice label="First" selected={dueNth === '1'} onPress={() => setDueNth('1')} />
+                  <Choice label="Second" selected={dueNth === '2'} onPress={() => setDueNth('2')} />
+                  <Choice label="Third" selected={dueNth === '3'} onPress={() => setDueNth('3')} />
+                  <Choice label="Fourth" selected={dueNth === '4'} onPress={() => setDueNth('4')} />
+                  <Choice label="Last" selected={dueNth === '-1'} onPress={() => setDueNth('-1')} />
+                  <Choice label="Monday" selected={dueWeekday === '1'} onPress={() => setDueWeekday('1')} />
+                  <Choice label="Tuesday" selected={dueWeekday === '2'} onPress={() => setDueWeekday('2')} />
+                  <Choice label="Wednesday" selected={dueWeekday === '3'} onPress={() => setDueWeekday('3')} />
+                  <Choice label="Thursday" selected={dueWeekday === '4'} onPress={() => setDueWeekday('4')} />
+                  <Choice label="Friday" selected={dueWeekday === '5'} onPress={() => setDueWeekday('5')} />
+                  <Choice label="Saturday" selected={dueWeekday === '6'} onPress={() => setDueWeekday('6')} />
+                  <Choice label="Sunday" selected={dueWeekday === '7'} onPress={() => setDueWeekday('7')} />
+                </>
+              ) : null}
             </View>
           ) : null}
           <Field label="Task" value={stepTitle} onChangeText={setStepTitle} />
@@ -231,7 +292,7 @@ export default function ProcessesScreen() {
             {template.appliesTo === 'PROJECT' ? 'Project' : 'Standalone'}
             {' · '}
             {template.cadence === 'CUSTOM' && template.customEvery && template.customUnit
-              ? `Every ${template.customEvery} ${template.customUnit.toLowerCase()}${template.customEvery === 1 ? '' : 's'}`
+              ? `Every ${template.customEvery} ${template.customUnit.toLowerCase()}${template.customEvery === 1 ? '' : 's'}${duePhrase(template.dueRule)}`
               : (template.cadence || 'One time').toLowerCase()}
           </Text>
           {template.steps.map((step) => (

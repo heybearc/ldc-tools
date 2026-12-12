@@ -183,7 +183,7 @@ export function WorkDetail({ id }: { id: string }) {
                 style={styles.primary}
               >
                 {busy === 'Could not start the work' || busy === 'Could not finish the work' ? <ActivityIndicator color="#fff" /> : (
-                  <Text style={styles.primaryText}>{item.startedAt ? 'Finished' : 'Start'}</Text>
+                  <Text style={styles.primaryText}>{item.startedAt ? 'Finish' : 'Start'}</Text>
                 )}
               </Pressable>
               <Pressable

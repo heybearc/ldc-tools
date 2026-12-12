@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ListChecks } from 'lucide-react';
-import { CADENCE_OPTIONS, cadenceLabel, scheduleLabel, taskInstructions, type ProcessAppliesTo, type ProcessCadence, type ProcessCustomUnit, type ProcessTemplateStatus } from '@/lib/processes';
+import { CADENCE_OPTIONS, cadenceLabel, decodeDueRule, encodeDueRule, scheduleLabel, taskInstructions, type ProcessAppliesTo, type ProcessCadence, type ProcessCustomUnit, type ProcessTemplateStatus } from '@/lib/processes';
 import { byTime, publishedOn } from '@/lib/published-date';
 import { userError } from '@/lib/user-error';
 import { PictureFrame, readPicture } from '@/components/ChatComposerTools';
@@ -30,6 +30,7 @@ interface Template {
   cadence: ProcessCadence;
   customEvery: number | null;
   customUnit: ProcessCustomUnit | null;
+  dueRule?: string | null;
   status: ProcessTemplateStatus;
   publishedAt: string | null;
   createdAt: string;
@@ -60,6 +61,10 @@ export default function ProcessesPage() {
   const [cadence, setCadence] = useState<ProcessCadence>('ONCE');
   const [customEvery, setCustomEvery] = useState('2');
   const [customUnit, setCustomUnit] = useState<ProcessCustomUnit>('WEEK');
+  const [dueKind, setDueKind] = useState<'none' | 'day' | 'last-day' | 'weekday'>('none');
+  const [dueDay, setDueDay] = useState('1');
+  const [dueNth, setDueNth] = useState('1');
+  const [dueWeekday, setDueWeekday] = useState('1');
   const [tasks, setTasks] = useState<Task[]>([emptyTask()]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -132,6 +137,10 @@ export default function ProcessesPage() {
     setCadence('ONCE');
     setCustomEvery('2');
     setCustomUnit('WEEK');
+    setDueKind('none');
+    setDueDay('1');
+    setDueNth('1');
+    setDueWeekday('1');
     setTasks([emptyTask()]);
   }
 
@@ -143,6 +152,11 @@ export default function ProcessesPage() {
     setCadence(template.cadence);
     setCustomEvery(String(template.customEvery || 2));
     setCustomUnit(template.customUnit || 'WEEK');
+    const due = decodeDueRule(template.dueRule);
+    setDueKind(due.kind);
+    setDueDay(due.day);
+    setDueNth(due.nth);
+    setDueWeekday(due.weekday);
     setTasks(template.steps.map((step) => ({
       title: step.title,
       instructions: taskInstructions(step.detail, step.explanation),
@@ -170,6 +184,11 @@ export default function ProcessesPage() {
         cadence,
         customEvery: cadence === 'CUSTOM' ? Number(customEvery) : null,
         customUnit: cadence === 'CUSTOM' ? customUnit : null,
+        dueRule: cadence === 'CUSTOM' && customUnit === 'MONTH'
+          ? dueKind === 'none'
+            ? null
+            : encodeDueRule({ kind: dueKind, day: dueDay, nth: dueNth, weekday: dueWeekday }) || 'invalid'
+          : null,
         steps: tasks.map((task) => ({
           title: task.title,
           detail: task.instructions,
@@ -217,7 +236,7 @@ export default function ProcessesPage() {
         return;
       }
       const projectName = projects.find((project) => project.id === projectId)?.name;
-      const rhythm = cadenceLabel(template.cadence, template.customEvery, template.customUnit);
+      const rhythm = cadenceLabel(template.cadence, template.customEvery, template.customUnit, template.dueRule);
       const assigned = Number(body.item?.assigneeCount || 0);
       const assignedLine = assigned === 1
         ? 'It is assigned to 1 person on that project.'
@@ -401,6 +420,72 @@ export default function ProcessesPage() {
               </label>
             </div>
           )}
+          {cadence === 'CUSTOM' && customUnit === 'MONTH' && (
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="block">
+                <span className="text-sm font-medium text-gray-700">Due on</span>
+                <select
+                  value={dueKind}
+                  onChange={(event) => setDueKind(event.target.value as typeof dueKind)}
+                  className="mt-1 rounded-md border border-gray-300 px-3 py-2 bg-white min-h-[44px]"
+                >
+                  <option value="none">No set day</option>
+                  <option value="day">A day of the month</option>
+                  <option value="last-day">The last day of the month</option>
+                  <option value="weekday">A weekday</option>
+                </select>
+              </label>
+              {dueKind === 'day' && (
+                <label className="block">
+                  <span className="text-sm font-medium text-gray-700">Day</span>
+                  <input
+                    required
+                    type="number"
+                    min={1}
+                    max={31}
+                    value={dueDay}
+                    onChange={(event) => setDueDay(event.target.value)}
+                    className="mt-1 w-24 rounded-md border border-gray-300 px-3 py-2"
+                  />
+                  <span className="mt-1 block text-sm text-gray-500">1 is the first of the month.</span>
+                </label>
+              )}
+              {dueKind === 'weekday' && (
+                <>
+                  <label className="block">
+                    <span className="text-sm font-medium text-gray-700">Which</span>
+                    <select
+                      value={dueNth}
+                      onChange={(event) => setDueNth(event.target.value)}
+                      className="mt-1 rounded-md border border-gray-300 px-3 py-2 bg-white min-h-[44px]"
+                    >
+                      <option value="1">First</option>
+                      <option value="2">Second</option>
+                      <option value="3">Third</option>
+                      <option value="4">Fourth</option>
+                      <option value="-1">Last</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-sm font-medium text-gray-700">Weekday</span>
+                    <select
+                      value={dueWeekday}
+                      onChange={(event) => setDueWeekday(event.target.value)}
+                      className="mt-1 rounded-md border border-gray-300 px-3 py-2 bg-white min-h-[44px]"
+                    >
+                      <option value="1">Monday</option>
+                      <option value="2">Tuesday</option>
+                      <option value="3">Wednesday</option>
+                      <option value="4">Thursday</option>
+                      <option value="5">Friday</option>
+                      <option value="6">Saturday</option>
+                      <option value="7">Sunday</option>
+                    </select>
+                  </label>
+                </>
+              )}
+            </div>
+          )}
           {tasks.map((task, index) => (
             <div key={index}
               className="space-y-3 rounded-md border border-gray-200 p-4"
@@ -548,7 +633,7 @@ export default function ProcessesPage() {
                   {template.status === 'PUBLISHED' ? 'Published' : 'Draft'}
                 </span>
                 <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
-                  {scheduleLabel(template.appliesTo, template.cadence, template.customEvery, template.customUnit)}
+                  {scheduleLabel(template.appliesTo, template.cadence, template.customEvery, template.customUnit, template.dueRule)}
                 </span>
                 {publishedOn(template.status === 'PUBLISHED' ? template.publishedAt : template.createdAt) && (
                   <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">

@@ -67,6 +67,7 @@ export async function POST(request: NextRequest) {
         cadence: parsed.value.cadence,
         customEvery: parsed.value.customEvery,
         customUnit: parsed.value.customUnit,
+        dueRule: parsed.value.dueRule,
         status: 'DRAFT',
         createdById: actor.id,
         steps: {

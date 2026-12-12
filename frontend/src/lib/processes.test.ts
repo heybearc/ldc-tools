@@ -46,6 +46,48 @@ test('a project template can repeat, and a draft cannot start', () => {
   });
   assert.equal(custom.ok, true);
   if (custom.ok) assert.equal(cadenceLabel(custom.value.cadence, custom.value.customEvery, custom.value.customUnit), 'Every 10 days');
+  const monthlyDay = validateProcessTemplate({
+    name: 'First Monday check',
+    appliesTo: 'TEAM',
+    cadence: 'CUSTOM',
+    customEvery: 1,
+    customUnit: 'MONTH',
+    dueRule: 'nth:1:1',
+    steps: [{ title: 'Walk the site' }],
+  });
+  assert.equal(monthlyDay.ok, true);
+  if (monthlyDay.ok) {
+    assert.equal(monthlyDay.value.dueRule, 'nth:1:1');
+    assert.equal(
+      cadenceLabel(monthlyDay.value.cadence, monthlyDay.value.customEvery, monthlyDay.value.customUnit, monthlyDay.value.dueRule),
+      'Every 1 month, on the first Monday',
+    );
+  }
+  const firstOfMonth = validateProcessTemplate({
+    name: 'Month start',
+    appliesTo: 'TEAM',
+    cadence: 'CUSTOM',
+    customEvery: 1,
+    customUnit: 'MONTH',
+    dueRule: 'day:1',
+    steps: [{ title: 'Walk the site' }],
+  });
+  assert.equal(firstOfMonth.ok, true);
+  if (firstOfMonth.ok) {
+    assert.equal(
+      cadenceLabel(firstOfMonth.value.cadence, firstOfMonth.value.customEvery, firstOfMonth.value.customUnit, firstOfMonth.value.dueRule),
+      'Every 1 month, on the 1st of the month',
+    );
+  }
+  const preset = validateProcessTemplate({
+    name: 'Plain monthly',
+    appliesTo: 'TEAM',
+    cadence: 'MONTHLY',
+    dueRule: 'day:1',
+    steps: [{ title: 'Walk the site' }],
+  });
+  assert.equal(preset.ok, true);
+  if (preset.ok) assert.equal(preset.value.dueRule, null);
   assert.equal(placementForTemplate({ appliesTo: 'PROJECT', cadence: 'WEEKLY', status: 'DRAFT' }, 'project-1').ok, false);
   assert.deepEqual(placementForTemplate({ appliesTo: 'PROJECT', cadence: 'WEEKLY', status: 'PUBLISHED' }, 'project-1'), {
     ok: true,

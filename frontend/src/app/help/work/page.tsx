@@ -47,7 +47,7 @@ export default async function WorkHelpPage() {
           <p>
             When a claimable task has no assignee, anyone signed in to this construction group can choose Claim. That assigns the task to you.
             Everyone signed in to this group gets an email, a phone alert, and a browser alert if they allowed notifications. The message names the task and links to LDC Tools. The person who made the work available is not included. When work is assigned to someone else, that person gets the same email, phone alert, and browser alert. The Work link shows how many tasks are waiting.
-            Open the task to check off its steps. Choose Start, then Finished, when the whole task is finished. Choose Return to pool when you cannot get to it. It becomes claimable again.
+            Open the task to check off its steps. Choose Start, then Finish, when the whole task is finished. Choose Return to pool when you cannot get to it. It becomes claimable again.
           </p>
 
           <h2>Import crew requests</h2>
@@ -60,7 +60,7 @@ export default async function WorkHelpPage() {
 
           <h2>Finish a task</h2>
           <p>
-            An admin, an overseer, an assistant, the person who claimed it, or the assigned person can choose Start, then Finished. Support can do that only when the work is assigned to them. Changing the assignee, or returning the work to the pool, shows Start again. Mark selected finished only includes tasks that have been started. The page says whether the completion email was sent. The email subject is the task title. A crew request uses “Crew request completed” plus that title. Finished tasks stay in a collapsed Finished section, with the date they were finished.
+            An admin, an overseer, an assistant, the person who claimed it, or the assigned person can choose Start, then Finish. Support can do that only when the work is assigned to them. Changing the assignee, or returning the work to the pool, shows Start again. Mark selected finished only includes tasks that have been started. The page says whether the completion email was sent. The email subject is the task title. A crew request uses “Crew request completed” plus that title. Finished tasks stay in a collapsed Finished section, with the date they were finished.
             A published process is listed as available. A draft is not. Claiming a standalone process keeps every task inside that process. A project process is started from Processes after you choose the project. Finishing the process marks that one work item done.
             Anyone on the work list can add a note or ask for help on a task. A help request is listed at the top of Work.
             If email is already configured, the Personnel Contact and Assistant are told. Support is not.

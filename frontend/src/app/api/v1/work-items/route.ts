@@ -236,6 +236,7 @@ export async function GET() {
         cadence: process.cadence,
         customEvery: process.customEvery,
         customUnit: process.customUnit,
+        dueRule: process.dueRule,
         status: process.status,
         publishedAt: process.publishedAt ? process.publishedAt.toISOString() : null,
         steps: process.steps.map((step) => ({

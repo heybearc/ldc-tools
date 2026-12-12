@@ -33,7 +33,7 @@ async function ensureGroup(page: Page) {
   return probe.json();
 }
 
-test('a task shows Start, then Finished, and a later claim starts over', async ({ page }) => {
+test('a task shows Start, then Finish, and a later claim starts over', async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page);
   await removeReleaseChecks(page);
@@ -49,7 +49,7 @@ test('a task shows Start, then Finished, and a later claim starts over', async (
     const response = await page.request.post('/api/v1/work-items', {
       data: {
         title,
-        detail: 'Release check for Start, then Finished.',
+        detail: 'Release check for Start, then Finish.',
         timingKind: 'NONE',
         claimable: true,
       },
@@ -68,7 +68,7 @@ test('a task shows Start, then Finished, and a later claim starts over', async (
 
   const heading = await revealWork(page, buttonTitle);
   const row = heading.locator('xpath=ancestor::article[1]');
-  await expect(row.getByRole('button', { name: 'Finished', exact: true })).toHaveCount(0);
+  await expect(row.getByRole('button', { name: 'Finish', exact: true })).toHaveCount(0);
   const startedUi = page.waitForResponse((response) => (
     response.url().includes(`/api/v1/work-items/${created[0].id}`)
     && response.request().method() === 'PATCH'
@@ -76,8 +76,8 @@ test('a task shows Start, then Finished, and a later claim starts over', async (
   ));
   await row.getByRole('button', { name: 'Start', exact: true }).click();
   await startedUi;
-  await expect(row.getByRole('button', { name: 'Finished', exact: true })).toBeVisible({ timeout: 15000 });
-  await row.getByRole('button', { name: 'Finished', exact: true }).click();
+  await expect(row.getByRole('button', { name: 'Finish', exact: true })).toBeVisible({ timeout: 15000 });
+  await row.getByRole('button', { name: 'Finish', exact: true }).click();
   const openSection = page.locator('section').filter({ has: page.getByRole('button', { name: 'Select all' }) });
   await expect(openSection.getByRole('heading', { name: buttonTitle, exact: true })).toHaveCount(0);
   const finishedSection = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Finished \(/ }) });

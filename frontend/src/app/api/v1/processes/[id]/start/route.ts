@@ -58,6 +58,7 @@ export async function POST(
       cadence: placement.cadence,
       customEvery: template.customEvery,
       customUnit: template.customUnit,
+      dueRule: template.dueRule,
       steps: template.steps,
       projectId: placement.projectId,
       assigneeId: null,

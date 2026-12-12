@@ -76,6 +76,7 @@ interface ProcessOffer {
   cadence: ProcessCadence;
   customEvery: number | null;
   customUnit: ProcessCustomUnit | null;
+  dueRule?: string | null;
   publishedAt?: string | null;
   steps: Step[];
 }
@@ -752,7 +753,7 @@ export default function WorkPage() {
                         </span>
                       </div>
                       <p className="mt-2 text-sm text-gray-600">
-                        {scheduleLabel(process.appliesTo, process.cadence, process.customEvery, process.customUnit)}
+                        {scheduleLabel(process.appliesTo, process.cadence, process.customEvery, process.customUnit, process.dueRule)}
                         {' · '}
                         {process.steps.length === 1 ? '1 task' : `${process.steps.length} tasks`}
                         {publishedOn(process.publishedAt) ? ` · Published ${publishedOn(process.publishedAt)}` : ''}
@@ -1552,7 +1553,7 @@ export function WorkRow({
               onClick={onDone}
               className="px-3 py-2 min-h-[44px] rounded-md border border-gray-300 text-sm font-medium text-gray-700 disabled:opacity-60"
             >
-              Finished
+              Finish
             </button>
           )}
           {canRelease && (
