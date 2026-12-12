@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { ClipboardList, Plus, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { isAirgappedEmail } from '@/lib/reachable-email';
@@ -10,6 +10,7 @@ import { userError } from '@/lib/user-error';
 import { calendarToday, completionEmailOff, formatCalendarDate, isOverdue } from '@/lib/work-items';
 import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 import { PictureFrame } from '@/components/ChatComposerTools';
+import { AssigneeField, EMPTY_WORK_FORM, WorkItemForm, formFromWorkItem } from '@/components/WorkItemForm';
 
 interface Person {
   id: string;
@@ -91,20 +92,6 @@ interface WorkResponse {
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
-const EMPTY_FORM = {
-  title: '',
-  detail: '',
-  explanation: '',
-  referenceUrl: '',
-  timingKind: 'DEADLINE',
-  dueOn: '',
-  projectId: '',
-  claimable: false,
-  assigneeIds: [] as string[],
-  requestorName: '',
-  requestorEmail: '',
-};
-
 function personName(person: Person | null) {
   if (!person) return 'Unassigned';
   return person.name || person.email;
@@ -113,106 +100,6 @@ function personName(person: Person | null) {
 function itemAssignees(item: { assignee: Person | null; assignees?: Person[] }) {
   if (item.assignees && item.assignees.length > 0) return item.assignees;
   return item.assignee ? [item.assignee] : [];
-}
-
-function assigneeLabel(people: Person[], ids: string[], emptyLabel: string) {
-  const chosen = people.filter((person) => ids.includes(person.id));
-  if (chosen.length === 0) return emptyLabel;
-  if (chosen.length === 1) return personName(chosen[0]);
-  if (chosen.length === 2) return `${personName(chosen[0])}, ${personName(chosen[1])}`;
-  return `${chosen.length} people`;
-}
-
-function AssigneeField({
-  people,
-  value,
-  onChange,
-  emptyLabel,
-}: {
-  people: Person[];
-  value: string[];
-  onChange: (ids: string[]) => void;
-  emptyLabel: string;
-}) {
-  const listId = useId();
-  const box = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const needle = query.trim().toLowerCase();
-  const shown = needle
-    ? people.filter((person) => `${personName(person)} ${person.email}`.toLowerCase().includes(needle))
-    : people;
-
-  useEffect(() => {
-    function close(event: MouseEvent) {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, []);
-
-  function toggle(id: string) {
-    onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
-  }
-
-  return (
-    <div className="relative mt-1" ref={box}>
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen((current) => !current)}
-        className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left text-sm min-h-[44px]"
-      >
-        <span>{assigneeLabel(people, value, emptyLabel)}</span>
-        <span aria-hidden className="text-gray-400">▾</span>
-      </button>
-      {open && (
-        <div className="absolute z-20 mt-1 w-full rounded-md border border-gray-200 bg-white shadow-lg">
-          <input
-            autoFocus
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find a person"
-            className="w-full border-b border-gray-200 px-3 py-2 text-sm min-h-[44px]"
-          />
-          <ul id={listId} role="listbox" aria-multiselectable="true" className="max-h-60 overflow-y-auto py-1">
-            <li role="option" aria-selected={value.length === 0}>
-              <button
-                type="button"
-                onClick={() => {
-                  onChange([]);
-                  setOpen(false);
-                }}
-                className="w-full px-3 py-2 min-h-[44px] text-left text-sm text-gray-900 hover:bg-gray-50"
-              >
-                {emptyLabel}
-              </button>
-            </li>
-            {shown.map((person) => {
-              const on = value.includes(person.id);
-              return (
-                <li key={person.id} role="option" aria-selected={on}>
-                  <button
-                    type="button"
-                    onClick={() => toggle(person.id)}
-                    className="flex w-full items-center gap-2 px-3 py-2 min-h-[44px] text-left text-sm text-gray-900 hover:bg-gray-50"
-                  >
-                    <input type="checkbox" readOnly checked={on} tabIndex={-1} className="h-4 w-4 rounded border-gray-300" />
-                    {personName(person)}
-                  </button>
-                </li>
-              );
-            })}
-            {shown.length === 0 && (
-              <li className="px-3 py-3 text-sm text-gray-500">No one matches.</li>
-            )}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
 }
 
 function applyNotify(items: WorkItem[], overrides: Map<string, boolean>): WorkItem[] {
@@ -243,7 +130,7 @@ export default function WorkPage() {
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(EMPTY_WORK_FORM);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState('');
@@ -333,19 +220,7 @@ export default function WorkPage() {
   const needsDate = form.timingKind === 'DEADLINE' || form.timingKind === 'PROJECT_DATE';
 
   function beginEdit(item: WorkItem) {
-    setForm({
-      title: item.title,
-      detail: item.detail,
-      explanation: item.explanation || '',
-      referenceUrl: item.referenceUrl || '',
-      timingKind: item.timingKind,
-      dueOn: item.dueOn || '',
-      projectId: item.project?.id || '',
-      claimable: item.claimable,
-      assigneeIds: itemAssignees(item).map((person) => person.id),
-      requestorName: item.requestorName || '',
-      requestorEmail: item.requestorEmail || '',
-    });
+    setForm(formFromWorkItem(item));
     setEditingId(item.id);
     setShowForm(true);
     setError('');
@@ -387,7 +262,7 @@ export default function WorkPage() {
         setError(userError(response.status, body.error, editing ? 'Could not save the work' : 'Could not add the work'));
         return;
       }
-      setForm(EMPTY_FORM);
+      setForm(EMPTY_WORK_FORM);
       setEditingId(null);
       setShowForm(false);
       await load();
@@ -790,7 +665,7 @@ export default function WorkPage() {
                   return;
                 }
                 setEditingId(null);
-                setForm(EMPTY_FORM);
+                setForm(EMPTY_WORK_FORM);
                 setShowForm(true);
               }}
               className="inline-flex items-center justify-center px-4 py-2 min-h-[44px] rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
@@ -810,148 +685,20 @@ export default function WorkPage() {
       )}
 
       {showForm && data && (data.canAssign || editingId) && (
-        <form id="work-form" onSubmit={onSubmit} className="bg-white rounded-lg shadow p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-gray-900">{editingId ? 'Edit work' : 'Add work'}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="block md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Title</span>
-              <input
-                required
-                value={form.title}
-                onChange={(event) => setForm({ ...form, title: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-              />
-            </label>
-            <label className="block md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Detail</span>
-              <textarea
-                required
-                rows={3}
-                value={form.detail}
-                onChange={(event) => setForm({ ...form, detail: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-              />
-            </label>
-            <label className="block md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Explanation</span>
-              <textarea
-                rows={2}
-                value={form.explanation}
-                onChange={(event) => setForm({ ...form, explanation: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-              />
-            </label>
-            <label className="block">
-              <span className="text-sm font-medium text-gray-700">Reference link</span>
-              <input
-                type="url"
-                value={form.referenceUrl}
-                onChange={(event) => setForm({ ...form, referenceUrl: event.target.value })}
-                placeholder="https://"
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-              />
-            </label>
-            <label className="block">
-              <span className="text-sm font-medium text-gray-700">Timing</span>
-              <select
-                value={form.timingKind}
-                disabled={form.timingKind === 'PROCESS' || form.timingKind === 'CREW_REQUEST'}
-                onChange={(event) => setForm({ ...form, timingKind: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 bg-white disabled:bg-gray-100"
-              >
-                <option value="DEADLINE">Deadline</option>
-                <option value="NONE">No deadline</option>
-                <option value="PROJECT_DATE">Date on a project</option>
-                <option value="MONTHLY">Monthly</option>
-                <option value="YEARLY">Yearly</option>
-                {form.timingKind === 'CREW_REQUEST' && <option value="CREW_REQUEST">Crew request</option>}
-                {form.timingKind === 'PROCESS' && <option value="PROCESS">Process</option>}
-              </select>
-            </label>
-            {needsDate && (
-              <label className="block">
-                <span className="text-sm font-medium text-gray-700">Date</span>
-                <input
-                  required
-                  type="date"
-                  value={form.dueOn}
-                  onChange={(event) => setForm({ ...form, dueOn: event.target.value })}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-                />
-              </label>
-            )}
-            <label className="block">
-              <span className="text-sm font-medium text-gray-700">
-                Project{form.timingKind === 'PROJECT_DATE' ? '' : ' (optional)'}
-              </span>
-              <select
-                required={form.timingKind === 'PROJECT_DATE'}
-                value={form.projectId}
-                onChange={(event) => setForm({ ...form, projectId: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 bg-white"
-              >
-                <option value="">None</option>
-                {(data.projects || []).map((project) => (
-                  <option key={project.id} value={project.id}>{project.name}</option>
-                ))}
-              </select>
-            </label>
-            <div className="block">
-              <span className="text-sm font-medium text-gray-700">Assign to</span>
-              <AssigneeField
-                people={data.teammates || []}
-                value={form.assigneeIds}
-                onChange={(assigneeIds) => setForm({ ...form, assigneeIds })}
-                emptyLabel="Unassigned"
-              />
-            </div>
-            <label className="flex items-center gap-2 min-h-[44px] text-sm text-gray-800">
-              <input
-                type="checkbox"
-                checked={form.claimable}
-                onChange={(event) => setForm({ ...form, claimable: event.target.checked })}
-              />
-              Claimable by anyone in this construction group
-            </label>
-            <label className="block">
-              <span className="text-sm font-medium text-gray-700">Requestor name</span>
-              <input
-                value={form.requestorName}
-                onChange={(event) => setForm({ ...form, requestorName: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-              />
-            </label>
-            <label className="block">
-              <span className="text-sm font-medium text-gray-700">Requestor email</span>
-              <input
-                type="email"
-                value={form.requestorEmail}
-                onChange={(event) => setForm({ ...form, requestorEmail: event.target.value })}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-              />
-            </label>
-          </div>
-          <div className="flex gap-3">
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 min-h-[44px] rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-60"
-            >
-              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Save work'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowForm(false);
-                setEditingId(null);
-                setForm(EMPTY_FORM);
-              }}
-              className="px-4 py-2 min-h-[44px] rounded-md border border-gray-300 text-sm font-medium text-gray-700"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
+        <WorkItemForm
+          editing={Boolean(editingId)}
+          form={form}
+          onChange={setForm}
+          saving={saving}
+          onSubmit={onSubmit}
+          onCancel={() => {
+            setShowForm(false);
+            setEditingId(null);
+            setForm(EMPTY_WORK_FORM);
+          }}
+          projects={data.projects || []}
+          teammates={data.teammates || []}
+        />
       )}
 
       {loading ? (

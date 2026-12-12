@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ClipboardList } from 'lucide-react';
 import { WorkRow, type WorkItem } from '@/app/work/page';
+import { EMPTY_WORK_FORM, WorkItemForm, formFromWorkItem, type WorkFormValues } from '@/components/WorkItemForm';
 import { userError } from '@/lib/user-error';
 import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 
@@ -13,6 +13,8 @@ interface WorkResponse {
   canRun?: boolean;
   currentUserId: string;
   items: WorkItem[];
+  teammates?: { id: string; name: string | null; email: string }[];
+  projects?: { id: string; name: string }[];
 }
 
 export default function MyWorkPage() {
@@ -20,6 +22,9 @@ export default function MyWorkPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<WorkFormValues>(EMPTY_WORK_FORM);
+  const [saving, setSaving] = useState(false);
   const loadGeneration = useRef(0);
 
   const load = useCallback(async (options?: { keepPlace?: boolean }) => {
@@ -100,7 +105,50 @@ export default function MyWorkPage() {
     }
   }
 
-  const router = useRouter();
+  function beginEdit(item: WorkItem) {
+    setForm(formFromWorkItem(item));
+    setEditingId(item.id);
+    setError('');
+    window.setTimeout(() => {
+      document.getElementById('work-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
+  }
+
+  function closeEdit() {
+    setEditingId(null);
+    setForm(EMPTY_WORK_FORM);
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!editingId) return;
+    setSaving(true);
+    setError('');
+    const needsDate = form.timingKind === 'DEADLINE' || form.timingKind === 'PROJECT_DATE';
+    try {
+      const response = await fetch(`/api/v1/work-items/${editingId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          dueOn: needsDate ? form.dueOn : null,
+          projectId: form.projectId || null,
+          assigneeIds: form.assigneeIds,
+          claimable: form.claimable,
+        }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(userError(response.status, body.error, 'Could not save the work'));
+        return;
+      }
+      closeEdit();
+      await load({ keepPlace: true });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const currentUserId = data?.currentUserId || '';
   const mine = (data?.items || []).filter((item) => {
     const people = item.assignees && item.assignees.length > 0 ? item.assignees : (item.assignee ? [item.assignee] : []);
@@ -120,6 +168,19 @@ export default function MyWorkPage() {
       </div>
 
       {error && <p className="rounded-md bg-red-50 text-red-700 px-4 py-3 text-sm">{error}</p>}
+
+      {editingId && (
+        <WorkItemForm
+          editing
+          form={form}
+          onChange={setForm}
+          saving={saving}
+          onSubmit={onSubmit}
+          onCancel={closeEdit}
+          projects={data?.projects || []}
+          teammates={data?.teammates || []}
+        />
+      )}
 
       {loading ? (
         <p className="text-gray-500">Loading your work…</p>
@@ -145,7 +206,7 @@ export default function MyWorkPage() {
               onStart={() => startWorkItem(item.id)}
               onDone={() => setStatus(item.id, 'DONE')}
               onChanged={() => load({ keepPlace: true })}
-              onEdit={(item) => router.push(`/work?edit=${item.id}`)}
+              onEdit={beginEdit}
             />
           ))}
           {doneItems.length > 0 && (
@@ -166,7 +227,7 @@ export default function MyWorkPage() {
                     onStart={() => startWorkItem(item.id)}
                     onDone={() => setStatus(item.id, 'OPEN')}
                     onChanged={() => load({ keepPlace: true })}
-                    onEdit={(item) => router.push(`/work?edit=${item.id}`)}
+                    onEdit={beginEdit}
                   />
                 ))}
               </div>
