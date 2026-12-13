@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { announcementLinkLabel } from '@/lib/announcement-link';
 import { groupReferences, referenceMatches } from '@/lib/references';
 import { userError } from '@/lib/user-error';
@@ -26,6 +26,9 @@ export default function ReferencesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const uploadInput = useRef<HTMLInputElement>(null);
+  const storedFile = form.url.startsWith('/api/v1/reference-files/');
 
   const load = useCallback(async () => {
     setError('');
@@ -84,6 +87,39 @@ export default function ReferencesPage() {
     });
     setShowForm(true);
     setError('');
+  }
+
+  async function uploadFile(file: File) {
+    setUploading(true);
+    setError('');
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read that file'));
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch('/api/v1/references/files', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: file.name.replace(/\.[^.]+$/, '') || file.name,
+          fileName: file.name,
+          dataUrl,
+          category: '',
+        }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(userError(response.status, body.error, 'Could not store that file'));
+        return;
+      }
+      await load();
+    } catch {
+      setError(userError(0, '', 'Could not store that file'));
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function onSubmit(event: FormEvent) {
@@ -147,16 +183,37 @@ export default function ReferencesPage() {
           </p>
         </div>
         {canManage && (
-          <button
-            type="button"
-            onClick={() => {
-              if (showForm) resetForm();
-              setShowForm((open) => !open);
-            }}
-            className="px-4 py-2 min-h-[44px] rounded-md bg-blue-600 text-white text-sm font-medium"
-          >
-            Add link
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (showForm) resetForm();
+                setShowForm((open) => !open);
+              }}
+              className="px-4 py-2 min-h-[44px] rounded-md bg-blue-600 text-white text-sm font-medium"
+            >
+              Add link
+            </button>
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => uploadInput.current?.click()}
+              className="px-4 py-2 min-h-[44px] rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-800 disabled:opacity-60"
+            >
+              {uploading ? 'Uploading' : 'Upload a file'}
+            </button>
+            <input
+              ref={uploadInput}
+              type="file"
+              className="hidden"
+              accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,application/pdf,image/*,text/plain,text/csv"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void uploadFile(file);
+              }}
+            />
+          </div>
         )}
       </div>
 
@@ -179,6 +236,9 @@ export default function ReferencesPage() {
           </label>
           <label className="block">
             <span className="text-sm font-medium text-gray-700">Web address</span>
+            {storedFile ? (
+              <p className="mt-1 text-sm text-gray-600">This reference is a stored file. The link stays behind sign-in.</p>
+            ) : (
             <input
               required
               type="url"
@@ -187,6 +247,7 @@ export default function ReferencesPage() {
               placeholder="https://"
               className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
             />
+            )}
           </label>
           <label className="block">
             <span className="text-sm font-medium text-gray-700">Category</span>
@@ -265,7 +326,7 @@ export default function ReferencesPage() {
             {group.links.map((link) => (
               <li key={link.id} className="px-4 py-4 sm:px-6 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                  <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-base font-semibold text-blue-800 hover:underline break-words">
+                  <a href={link.url} {...(link.url.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })} className="text-base font-semibold text-blue-800 hover:underline break-words">
                     {link.title}
                   </a>
                   <p className="text-sm text-gray-500">{announcementLinkLabel(link.url)}</p>

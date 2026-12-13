@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { storedReferenceId } from './reference-file';
 import type { ReferenceInput } from '@/lib/references';
 
 const linkSelect = {
@@ -58,9 +59,13 @@ export async function updateReferenceLink(id: string, constructionGroupId: strin
 export async function deleteReferenceLink(id: string, constructionGroupId: string) {
   const existing = await prisma.referenceLink.findFirst({
     where: { id, constructionGroupId },
-    select: { id: true },
+    select: { id: true, url: true },
   });
   if (!existing) return false;
+  const fileId = storedReferenceId(existing.url);
   await prisma.referenceLink.delete({ where: { id } });
+  if (fileId) {
+    await prisma.referenceFile.deleteMany({ where: { id: fileId, constructionGroupId } });
+  }
   return true;
 }

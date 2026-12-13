@@ -17,6 +17,17 @@ test('a reference keeps a title, an https address, and a category', () => {
   assert.equal(parsed.value.category, 'Forms');
 });
 
+test('a stored file link stays on this site and still needs a title', () => {
+  const parsed = validateReference({
+    title: 'Safety sheet',
+    url: '/api/v1/reference-files/cm123',
+    category: 'Forms',
+  });
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.value.url, '/api/v1/reference-files/cm123');
+});
+
 test('a blank category is General, and a missing address is refused', () => {
   const general = validateReference({ title: 'Builder Assistant', url: 'http://ba.jw.org' });
   assert.equal(general.ok, true);

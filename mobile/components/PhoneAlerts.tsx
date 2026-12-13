@@ -13,7 +13,7 @@ export function PhoneAlerts({
   onUnread: (count: number) => void;
   onAvailable: (count: number) => void;
 }) {
-  const { apiBase, token } = useAuth();
+  const { apiBase, token, refreshSession } = useAuth();
   const router = useRouter();
 
   useEffect(() => watchWorkAlerts((path) => router.push(path)), [router]);
@@ -28,6 +28,7 @@ export function PhoneAlerts({
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
+    void refreshSession();
     void registerPhoneNotifications(apiBase, token);
     async function refresh() {
       if (!token) return;
@@ -56,7 +57,11 @@ export function PhoneAlerts({
     }
     void refresh();
     const subscription = AppState.addEventListener('change', (next) => {
-      if (next === 'active') void refresh();
+      if (next === 'active') {
+        void refreshSession();
+        void registerPhoneNotifications(apiBase, token);
+        void refresh();
+      }
     });
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') void refresh();
@@ -66,7 +71,7 @@ export function PhoneAlerts({
       subscription.remove();
       clearInterval(timer);
     };
-  }, [apiBase, token, onUnread, onAvailable]);
+  }, [apiBase, token, onUnread, onAvailable, refreshSession]);
 
   return null;
 }

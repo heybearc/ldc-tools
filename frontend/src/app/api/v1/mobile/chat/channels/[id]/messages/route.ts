@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
 import { requireMobileActor } from '@/lib/mobile-actor';
 import { blockedUserIds, channelForMember } from '@/lib/chat';
 import { chatMessageJson, postChatMessage } from '@/lib/chat-send';
+import { freshReceipt } from '@/lib/chat-receipt';
+import { audienceCount, listChannelThread } from '@/lib/chat-thread';
 
 export async function GET(
   request: NextRequest,
@@ -17,22 +18,13 @@ export async function GET(
 
     const after = request.nextUrl.searchParams.get('after');
     const blocked = await blockedUserIds(actor.id);
-    const messages = await prisma.chatMessage.findMany({
-      where: {
-        channelId: channel.id,
-        ...(blocked.length ? { authorId: { notIn: blocked } } : {}),
-        ...(after ? { createdAt: { gt: new Date(after) } } : {}),
-      },
-      orderBy: { createdAt: 'asc' },
-      take: 200,
-      include: {
-        author: { select: { id: true, name: true, email: true } },
-        image: { select: { id: true } },
-      },
+    const thread = await listChannelThread({
+      channel,
+      viewerId: actor.id,
+      after,
+      hideAuthorIds: blocked,
     });
-    return NextResponse.json({
-      messages: messages.map((message) => chatMessageJson(message, message.authorId === actor.id)),
-    });
+    return NextResponse.json(thread);
   } catch (error) {
     console.error('Mobile list messages error:', error);
     return NextResponse.json({ error: 'Could not load messages. Try again in a moment.' }, { status: 500 });
@@ -59,7 +51,9 @@ export async function POST(
       image: body.image,
     });
     if (!sent.ok) return NextResponse.json({ error: sent.error }, { status: sent.status });
-    return NextResponse.json(chatMessageJson(sent.message, true), { status: 201 });
+    const json = chatMessageJson(sent.message, true);
+    const others = await audienceCount(channel, actor.id);
+    return NextResponse.json({ ...json, receipt: freshReceipt(json.createdAt, others) }, { status: 201 });
   } catch (error) {
     console.error('Mobile send message error:', error);
     return NextResponse.json({ error: 'Could not send the message. Try again in a moment.' }, { status: 500 });

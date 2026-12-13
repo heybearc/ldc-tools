@@ -50,6 +50,21 @@ export function closedMobileAccount(status: string | null | undefined) {
   return status === 'INACTIVE' || status === 'SUSPENDED';
 }
 
+export async function refreshMobileToken(header: string | null) {
+  const token = readMobileToken(header);
+  if (!token) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: token.id },
+    select: { id: true, email: true, name: true, role: true, status: true, passwordHash: true },
+  });
+  if (!user || closedMobileAccount(user.status)) return null;
+  if (token.ph && user.passwordHash && token.ph !== passwordStamp(user.passwordHash)) return null;
+  return {
+    token: signMobileToken(user),
+    user: { id: user.id, email: user.email, name: user.name, role: user.role },
+  };
+}
+
 export async function signInForMobile(email: string, password: string) {
   const normalized = email.trim().toLowerCase();
   const user = await prisma.user.findUnique({ where: { email: normalized } });

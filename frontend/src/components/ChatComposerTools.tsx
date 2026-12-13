@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { CHAT_EMOJI } from '@/lib/chat-emoji';
+import { GifPicker } from '@/components/GifPicker';
 
 export function readPicture(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -30,7 +31,7 @@ export function ChatComposerTools({
   onImage: (dataUrl: string) => void;
 }) {
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
+  const [gifOpen, setGifOpen] = useState(false);
 
   return (
     <div className="relative flex items-center">
@@ -47,26 +48,24 @@ export function ChatComposerTools({
         type="button"
         disabled={disabled}
         aria-label="Add a GIF"
-        title="Paste a GIF or choose a file"
-        onClick={() => file.current?.click()}
+        title="Search GIFs"
+        onClick={() => {
+          setEmojiOpen(false);
+          setGifOpen((open) => !open);
+        }}
         className="min-h-[44px] rounded-full px-2 text-sm font-semibold text-slate-700 disabled:opacity-50"
       >
         GIF
       </button>
-      <input
-        ref={file}
-        type="file"
-        accept="image/gif,image/png,image/jpeg,image/webp"
-        className="hidden"
-        onChange={(event) => {
-          const chosen = event.target.files?.[0];
-          event.target.value = '';
-          if (!chosen) return;
-          readPicture(chosen).then(onImage).catch((error: Error) => {
-            window.alert(error.message);
-          });
-        }}
-      />
+      {gifOpen && (
+        <GifPicker
+          onClose={() => setGifOpen(false)}
+          onPick={(dataUrl) => {
+            onImage(dataUrl);
+            setGifOpen(false);
+          }}
+        />
+      )}
       {emojiOpen && (
         <div className="absolute bottom-12 left-0 z-20 grid w-72 grid-cols-8 gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
           {CHAT_EMOJI.map((emoji) => (

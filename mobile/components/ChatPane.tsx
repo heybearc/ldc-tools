@@ -16,12 +16,13 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
+import { GifSearch } from '@/components/GifSearch';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { publishChatUnread, unreadTotal } from '@/lib/chat-badge';
 import { splitChatLinks } from '@/lib/chat-links';
+import { formatChatWhen, receiptLine } from '@/lib/chat-time';
 import { setAppBadge } from '@/lib/push';
 
 type Person = { id: string; name: string | null; email: string };
@@ -41,12 +42,20 @@ type ManagedArchive = {
   latest: { body: string } | null;
   archives: Array<{ userId: string; name: string | null; email: string; archivedAt: string }>;
 };
+type ChatReceipt = {
+  deliveredAt: string;
+  seenAt: string | null;
+  seenCount: number;
+  audienceCount: number;
+};
 type Message = {
   id: string;
   body: string;
   imageId?: string | null;
+  createdAt?: string;
   mine: boolean;
   author: Person;
+  receipt?: ChatReceipt | null;
 };
 
 const EMOJI = ['😀', '😂', '👍', '👏', '🙏', '✅', '🔥', '🎉', '👀', '🛠️', '🏗️', '📷'];
@@ -86,6 +95,7 @@ export function ChatPane() {
   const [draft, setDraft] = useState('');
   const [picture, setPicture] = useState<string | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [gifOpen, setGifOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [personQuery, setPersonQuery] = useState('');
   const [error, setError] = useState('');
@@ -138,24 +148,38 @@ export function ChatPane() {
     const requestId = messageRequest.current;
     const query = after ? `?after=${encodeURIComponent(after)}` : '';
     try {
-      const body = await apiRequest<{ messages: Array<Message & { createdAt: string }> }>(
+      const body = await apiRequest<{ messages: Message[]; receipts?: Array<{ id: string; receipt: ChatReceipt | null }> }>(
         apiBase,
         `/api/v1/mobile/chat/channels/${channelId}/messages${query}`,
         { token, action: 'Could not load messages' },
       );
       if (requestId !== messageRequest.current) return;
       const incoming = body.messages || [];
+      const receipts = (body as { receipts?: Array<{ id: string; receipt: ChatReceipt | null }> }).receipts || [];
       setMessages((current) => {
+        let next = current;
         if (!after) {
-          if (current.length === incoming.length && current.every((message, index) => message.id === incoming[index]?.id)) {
-            return current;
-          }
-          return incoming;
+          const same = current.length === incoming.length && current.every((message, index) => (
+            message.id === incoming[index]?.id
+            && message.receipt?.seenAt === incoming[index]?.receipt?.seenAt
+          ));
+          next = same ? current : incoming;
+        } else {
+          const seen = new Set(current.map((message) => message.id));
+          const added = incoming.filter((message) => !seen.has(message.id));
+          next = added.length === 0 ? current : [...current, ...added];
         }
-        const seen = new Set(current.map((message) => message.id));
-        const added = incoming.filter((message) => !seen.has(message.id));
-        if (added.length === 0) return current;
-        return [...current, ...added];
+        if (receipts.length === 0) return next;
+        const map = new Map(receipts.map((item) => [item.id, item.receipt]));
+        let changed = false;
+        const merged = next.map((message) => {
+          if (!map.has(message.id)) return message;
+          const receipt = map.get(message.id) || null;
+          if (message.receipt?.seenAt === receipt?.seenAt && message.receipt?.seenCount === receipt?.seenCount) return message;
+          changed = true;
+          return { ...message, receipt };
+        });
+        return changed ? merged : next;
       });
       if (requestId !== messageRequest.current) return;
       if (incoming.length > 0) newest.current = incoming[incoming.length - 1].createdAt;
@@ -634,6 +658,8 @@ export function ChatPane() {
                   ))}
                 </Text>
                 ) : null}
+                {item.createdAt ? <Text style={styles.stamp}>{formatChatWhen(item.createdAt)}</Text> : null}
+                {item.mine && item.receipt ? <Text style={styles.stamp}>{receiptLine(item.receipt)}</Text> : null}
                 {!item.mine ? (
                   <View style={styles.actions}>
                     <Pressable onPress={() => void reportMessage(item)}>
@@ -654,6 +680,14 @@ export function ChatPane() {
                 <Pressable onPress={() => setPicture(null)}><Text style={styles.unblock}>Remove</Text></Pressable>
               </View>
             ) : null}
+            {gifOpen && token ? (
+              <GifSearch
+                apiBase={apiBase}
+                token={token}
+                onPick={setPicture}
+                onClose={() => setGifOpen(false)}
+              />
+            ) : null}
             {emojiOpen ? (
               <View style={styles.emojiRow}>
                 {EMOJI.map((emoji) => (
@@ -667,11 +701,8 @@ export function ChatPane() {
             <Pressable onPress={() => setEmojiOpen((open) => !open)} style={styles.tool}><Text style={styles.emojiText}>😀</Text></Pressable>
             <Pressable
               onPress={() => {
-                void ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], base64: true, quality: 1 }).then((result) => {
-                  const asset = result.canceled ? null : result.assets[0];
-                  if (!asset?.base64) return;
-                  setPicture(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
-                });
+                setEmojiOpen(false);
+                setGifOpen((open) => !open);
               }}
               style={styles.tool}
             >
@@ -729,6 +760,7 @@ const styles = StyleSheet.create({
   backText: { color: '#1e40af', fontWeight: '700', fontSize: 17 },
   messages: { padding: 12, gap: 8 },
   bubble: { maxWidth: '80%', borderRadius: 12, padding: 10 },
+  stamp: { color: '#6b7280', fontSize: 11, marginTop: 2 },
   mine: { alignSelf: 'flex-end', backgroundColor: '#1e40af' },
   theirs: { alignSelf: 'flex-start', backgroundColor: '#e5e7eb' },
   author: { fontSize: 12, fontWeight: '700', color: '#374151', marginBottom: 2 },

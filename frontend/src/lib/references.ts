@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+function storedReferenceId(url: string) {
+  const match = /^\/api\/v1\/reference-files\/([a-z0-9]+)$/i.exec(url.trim());
+  return match ? match[1] : null;
+}
+
 export type ReferenceInput = {
   title: string;
   url: string;
@@ -13,6 +18,7 @@ const referenceSchema = z.object({
   note: z.union([z.string().trim().max(500, 'Keep the note under 500 characters'), z.null()]).optional(),
   category: z.union([z.string().trim().max(40, 'Keep the category under 40 characters'), z.null()]).optional(),
 }).superRefine((value, ctx) => {
+  if (storedReferenceId(value.url)) return;
   let url: URL;
   try {
     url = new URL(value.url);
@@ -25,7 +31,7 @@ const referenceSchema = z.object({
   }
 }).transform((value) => ({
   title: value.title,
-  url: new URL(value.url).toString(),
+  url: storedReferenceId(value.url) ? value.url.trim() : new URL(value.url).toString(),
   note: value.note ? value.note : null,
   category: value.category?.replace(/\s+/g, ' ').trim() || 'General',
 }));

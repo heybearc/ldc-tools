@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { canAccessCG, getCGScope } from '@/lib/cg-scope';
 import { chatMessageJson, postChatMessage } from '@/lib/chat-send';
+import { freshReceipt } from '@/lib/chat-receipt';
+import { audienceCount, listChannelThread } from '@/lib/chat-thread';
 
 async function loadChannel(id: string, userId: string) {
   const scope = await getCGScope();
@@ -29,21 +31,12 @@ export async function GET(
     if ('error' in loaded && loaded.error) return loaded.error;
 
     const after = request.nextUrl.searchParams.get('after');
-    const messages = await prisma.chatMessage.findMany({
-      where: {
-        channelId: params.id,
-        ...(after ? { createdAt: { gt: new Date(after) } } : {}),
-      },
-      orderBy: { createdAt: 'asc' },
-      take: 200,
-      include: {
-        author: { select: { id: true, name: true, email: true } },
-        image: { select: { id: true } },
-      },
+    const thread = await listChannelThread({
+      channel: loaded.channel,
+      viewerId: session.user.id,
+      after,
     });
-    return NextResponse.json({
-      messages: messages.map((message) => chatMessageJson(message, message.authorId === session.user.id)),
-    });
+    return NextResponse.json(thread);
   } catch (error) {
     console.error('List chat messages error:', error);
     return NextResponse.json({ error: 'Failed to load messages' }, { status: 500 });
@@ -69,7 +62,9 @@ export async function POST(
       image: body.image,
     });
     if (!sent.ok) return NextResponse.json({ error: sent.error }, { status: sent.status });
-    return NextResponse.json(chatMessageJson(sent.message, true), { status: 201 });
+    const json = chatMessageJson(sent.message, true);
+    const others = await audienceCount(loaded.channel, session.user.id);
+    return NextResponse.json({ ...json, receipt: freshReceipt(json.createdAt, others) }, { status: 201 });
   } catch (error) {
     console.error('Send chat message error:', error);
     return NextResponse.json({ error: 'Failed to send the message' }, { status: 500 });

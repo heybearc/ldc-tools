@@ -1,6 +1,6 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
 
@@ -14,17 +14,38 @@ export default function RootLayout() {
   );
 }
 
+function LockScreen() {
+  const { unlock, signOut } = useAuth();
+  useEffect(() => {
+    void unlock();
+  }, [unlock]);
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
+      <Text style={{ fontSize: 22, fontWeight: '700' }}>LDC Tools is locked</Text>
+      <Text style={{ textAlign: 'center', color: '#4b5563' }}>
+        You stay signed in. Face ID opens the app. Alerts still arrive from Apple or Google while it is locked.
+      </Text>
+      <Pressable onPress={() => void unlock()} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Text style={{ color: '#1e40af', fontWeight: '700' }}>Unlock with Face ID</Text>
+      </Pressable>
+      <Pressable onPress={() => void signOut()} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Text style={{ color: '#6b7280' }}>Sign out</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function RootNavigator() {
-  const { ready, token } = useAuth();
+  const { ready, token, locked } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || locked) return;
     const onLogin = segments[0] === 'login';
     if (!token && !onLogin) router.replace('/login');
     if (token && onLogin) router.replace('/');
-  }, [ready, token, segments, router]);
+  }, [ready, token, locked, segments, router]);
 
   if (!ready) {
     return (
@@ -33,6 +54,8 @@ function RootNavigator() {
       </View>
     );
   }
+
+  if (token && locked) return <LockScreen />;
 
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back' }}>

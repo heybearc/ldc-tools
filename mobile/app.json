@@ -17,6 +17,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "Choose a profile photo for someone in your construction group directory.",
+        "NSFaceIDUsageDescription": "Unlock LDC Tools with Face ID while you stay signed in.",
+        "UIBackgroundModes": ["remote-notification"],
         "LSApplicationQueriesSchemes": [
           "tel",
           "mailto",
@@ -55,9 +57,11 @@
       [
         "expo-notifications",
         {
-          "color": "#1e40af"
+          "color": "#1e40af",
+          "enableBackgroundRemoteNotifications": true
         }
       ],
+      "expo-local-authentication",
       [
         "expo-image-picker",
         {

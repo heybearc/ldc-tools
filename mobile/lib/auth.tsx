@@ -1,11 +1,13 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { apiRequest } from './api';
+import { ApiError, apiRequest } from './api';
 import { defaultApiBase, normalizeApiBase } from './config';
+import { promptFaceUnlock } from './face-lock';
 
 const TOKEN_KEY = 'ldc.token';
 const USER_KEY = 'ldc.user';
 const API_BASE_KEY = 'ldc.apiBase';
+const FACE_KEY = 'ldc.faceLock';
 
 export type MobileUser = {
   id: string;
@@ -29,6 +31,11 @@ type AuthContextValue = {
   setApiBase: (value: string) => void;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  refreshSession: () => Promise<void>;
+  faceLock: boolean;
+  locked: boolean;
+  setFaceLock: (enabled: boolean) => Promise<void>;
+  unlock: () => Promise<boolean>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -38,17 +45,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<MobileUser | null>(null);
   const [apiBase, setApiBaseState] = useState(defaultApiBase());
+  const [faceLock, setFaceLockState] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [storedToken, storedUser] = await Promise.all([
+      const [storedToken, storedUser, face] = await Promise.all([
         SecureStore.getItemAsync(TOKEN_KEY),
         SecureStore.getItemAsync(USER_KEY),
+        SecureStore.getItemAsync(FACE_KEY),
       ]);
       if (cancelled) return;
       await SecureStore.deleteItemAsync(API_BASE_KEY).catch(() => undefined);
-      if (storedToken) setToken(storedToken);
+      const useFace = face === '1';
+      setFaceLockState(useFace);
+      if (storedToken) {
+        setToken(storedToken);
+        if (useFace) setLocked(true);
+      }
       if (storedUser) {
         try {
           setUser(JSON.parse(storedUser) as MobileUser);
@@ -87,12 +102,60 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   async function signOut() {
     setToken(null);
     setUser(null);
+    setLocked(false);
     await SecureStore.deleteItemAsync(TOKEN_KEY);
     await SecureStore.deleteItemAsync(USER_KEY);
   }
 
+  const refreshSession = useCallback(async () => {
+    const current = await SecureStore.getItemAsync(TOKEN_KEY);
+    if (!current) return;
+    try {
+      const result = await apiRequest<{ token?: string }>(apiBase, '/api/v1/auth/mobile/refresh', {
+        method: 'POST',
+        token: current,
+        action: 'Could not stay signed in',
+      });
+      if (!result.token) return;
+      setToken(result.token);
+      await SecureStore.setItemAsync(TOKEN_KEY, result.token);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setToken(null);
+        setUser(null);
+        setLocked(false);
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
+        await SecureStore.deleteItemAsync(USER_KEY);
+      }
+    }
+  }, [apiBase]);
+
+  async function setFaceLock(enabled: boolean) {
+    if (enabled) {
+      const result = await promptFaceUnlock();
+      if (!result.ok) {
+        throw new Error(result.unavailable
+          ? 'This phone does not have Face ID or a device passcode set up.'
+          : 'Face ID did not unlock the app.');
+      }
+    }
+    await SecureStore.setItemAsync(FACE_KEY, enabled ? '1' : '0');
+    setFaceLockState(enabled);
+    setLocked(false);
+  }
+
+  const unlock = useCallback(async () => {
+    const result = await promptFaceUnlock();
+    if (result.unavailable) {
+      setLocked(false);
+      return true;
+    }
+    if (result.ok) setLocked(false);
+    return result.ok;
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ ready, token, user, apiBase, setApiBase, signIn, signOut }}>
+    <AuthContext.Provider value={{ ready, token, user, apiBase, setApiBase, signIn, signOut, refreshSession, faceLock, locked, setFaceLock, unlock }}>
       {children}
     </AuthContext.Provider>
   );

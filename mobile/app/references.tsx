@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -25,6 +25,30 @@ export default function ReferencesScreen() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  async function openLink(link: ReferenceLink) {
+    if (!link.url.startsWith('/api/v1/reference-files/')) {
+      await Linking.openURL(link.url);
+      return;
+    }
+    if (!token) return;
+    const id = link.url.split('/').pop();
+    try {
+      const body = await apiRequest<{ mimeType: string; dataUrl: string }>(
+        apiBase,
+        `/api/v1/mobile/reference-files/${id}`,
+        { token, action: 'Could not open that file' },
+      );
+      if (body.mimeType.startsWith('image/')) {
+        setPreview(body.dataUrl);
+        return;
+      }
+      setError('This file stays behind sign-in. Open References on the website while you are signed in to download it.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not open that file');
+    }
+  }
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -118,13 +142,19 @@ export default function ReferencesScreen() {
           {editingId ? <Pressable onPress={resetForm}><Text style={styles.cancel}>Cancel</Text></Pressable> : null}
         </View>
       ) : null}
+      <Modal visible={Boolean(preview)} transparent animationType="fade" onRequestClose={() => setPreview(null)}>
+        <Pressable style={styles.modal} onPress={() => setPreview(null)}>
+          {preview ? <Image source={{ uri: preview }} style={styles.preview} resizeMode="contain" /> : null}
+        </Pressable>
+      </Modal>
       {visible.length === 0 ? <Text style={styles.empty}>{links.length === 0 ? 'No links yet.' : 'No links match that search.'}</Text> : null}
       {visible.map((link) => (
         <View key={link.id} style={styles.card}>
           <Text style={styles.kicker}>{link.category}</Text>
-          <Pressable onPress={() => { void Linking.openURL(link.url); }}>
+          <Pressable onPress={() => { void openLink(link); }}>
             <Text style={styles.title}>{link.title}</Text>
           </Pressable>
+          {link.url.startsWith('/api/v1/reference-files/') ? <Text style={styles.detail}>Stored file · sign-in required</Text> : null}
           {link.note ? <Text style={styles.detail}>{link.note}</Text> : null}
           {canManage ? (
             <View style={styles.actions}>
@@ -164,4 +194,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 16, marginTop: 8 },
   action: { color: '#1e40af', fontWeight: '700' },
   remove: { color: '#b91c1c', fontWeight: '700' },
+  modal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  preview: { width: '100%', height: '80%' },
 });

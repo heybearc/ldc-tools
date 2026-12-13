@@ -19,9 +19,13 @@ Notifications.setNotificationHandler({
 export async function registerPhoneNotifications(apiBase: string, token: string) {
   if (!Device.isDevice) return null;
   const current = await Notifications.getPermissionsAsync();
-  const permission = current.granted ? current : await Notifications.requestPermissionsAsync({
-    ios: { allowAlert: true, allowBadge: true, allowSound: true },
-  });
+  let permission = current;
+  if (!current.granted) {
+    if (current.status === 'denied') return null;
+    permission = await Notifications.requestPermissionsAsync({
+      ios: { allowAlert: true, allowBadge: true, allowSound: true },
+    });
+  }
   if (!permission.granted) return null;
 
   if (Platform.OS === 'android') {

@@ -23,6 +23,7 @@ export const announcementLinkSchema = z
   });
 
 export function announcementLinkLabel(url: string) {
+  if (url.startsWith('/api/v1/reference-files/')) return 'Stored file';
   try {
     return new URL(url).hostname.replace(/^www\./, '');
   } catch {

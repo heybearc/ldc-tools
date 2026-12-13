@@ -3,6 +3,7 @@
 import { ClipboardEvent, FormEvent, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { pastedChatText, splitChatLinks } from '@/lib/chat-links';
+import { formatChatWhen } from '@/lib/chat-time';
 import { userError } from '@/lib/user-error';
 import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
@@ -33,6 +34,13 @@ interface ManagedArchive {
   archives: Array<{ userId: string; name: string | null; email: string; archivedAt: string }>;
 }
 
+interface ChatReceipt {
+  deliveredAt: string;
+  seenAt: string | null;
+  seenCount: number;
+  audienceCount: number;
+}
+
 interface Message {
   id: string;
   body: string;
@@ -40,6 +48,7 @@ interface Message {
   createdAt: string;
   mine: boolean;
   author: Person;
+  receipt?: ChatReceipt | null;
 }
 
 function personName(person: { name: string | null; email: string }) {
@@ -73,13 +82,28 @@ function MessageBody({ body, mine }: { body: string; mine: boolean }) {
 }
 
 function formatWhen(iso: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  const now = new Date();
-  if (date.toDateString() === now.toDateString()) {
-    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return formatChatWhen(iso);
+}
+
+function receiptLine(receipt: ChatReceipt) {
+  const delivered = `Delivered ${formatWhen(receipt.deliveredAt)}`;
+  if (!receipt.seenAt || receipt.seenCount === 0) return delivered;
+  const who = receipt.audienceCount > 1 ? `Seen by ${receipt.seenCount}` : 'Seen';
+  return `${delivered} · ${who} ${formatWhen(receipt.seenAt)}`;
+}
+
+function mergeReceipts(current: Message[], receipts: Array<{ id: string; receipt: ChatReceipt | null }>) {
+  if (receipts.length === 0) return current;
+  const map = new Map(receipts.map((item) => [item.id, item.receipt]));
+  let changed = false;
+  const next = current.map((message) => {
+    if (!map.has(message.id)) return message;
+    const receipt = map.get(message.id) || null;
+    if (message.receipt?.seenAt === receipt?.seenAt && message.receipt?.seenCount === receipt?.seenCount) return message;
+    changed = true;
+    return { ...message, receipt };
+  });
+  return changed ? next : current;
 }
 
 function publishUnread(channels: Channel[]) {
@@ -114,6 +138,7 @@ function ChatScreen() {
   const [teammates, setTeammates] = useState<Person[]>([]);
   const [vapid, setVapid] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(requested);
+  const [rowMenu, setRowMenu] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [picture, setPicture] = useState<string | null>(null);
@@ -147,7 +172,7 @@ function ChatScreen() {
       publishUnread(nextChannels);
       setTeammates(body.teammates || []);
       setVapid(body.vapidPublicKey || null);
-      const wide = window.matchMedia('(min-width: 1024px)').matches;
+      const wide = window.matchMedia('(min-width: 768px)').matches;
       setSelectedId((current) => current || (wide ? body.channels?.[0]?.id || null : null));
     } catch {
       setError(userError(0, '', 'Could not load chat'));
@@ -172,17 +197,22 @@ function ChatScreen() {
       return;
     }
     const incoming: Message[] = body.messages || [];
+    const receipts: Array<{ id: string; receipt: ChatReceipt | null }> = body.receipts || [];
     setMessages((current) => {
+      let next = current;
       if (!after) {
-        if (current.length === incoming.length && current.every((message, index) => message.id === incoming[index]?.id)) {
-          return current;
-        }
-        return incoming;
+        const same = current.length === incoming.length && current.every((message, index) => (
+          message.id === incoming[index]?.id
+          && message.receipt?.seenAt === incoming[index]?.receipt?.seenAt
+          && message.receipt?.seenCount === incoming[index]?.receipt?.seenCount
+        ));
+        next = same ? current : incoming;
+      } else {
+        const seen = new Set(current.map((message) => message.id));
+        const added = incoming.filter((message) => !seen.has(message.id));
+        next = added.length === 0 ? current : [...current, ...added];
       }
-      const seen = new Set(current.map((message) => message.id));
-      const added = incoming.filter((message) => !seen.has(message.id));
-      if (added.length === 0) return current;
-      return [...current, ...added];
+      return mergeReceipts(next, receipts);
     });
     if (requestId !== messageRequest.current) return;
     if (incoming.length > 0) newest.current = incoming[incoming.length - 1].createdAt;
@@ -586,8 +616,8 @@ function ChatScreen() {
       </header>
       {error && <p className="border-b border-red-100 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
       {notice && <p className="border-b border-emerald-100 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{notice}</p>}
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className={`${selectedId ? 'hidden lg:flex' : 'flex'} min-h-0 flex-col border-slate-200 bg-slate-50 lg:border-r`}>
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] md:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className={`${selectedId ? 'hidden md:flex' : 'flex'} min-h-0 flex-col border-slate-200 bg-slate-50 md:border-r`}>
           <div ref={peopleBox} className="border-b border-slate-200 p-3">
             <div className="flex items-center gap-2">
               <input
@@ -751,29 +781,29 @@ function ChatScreen() {
                       </span>
                     </span>
                   </button>
-                  <div className="flex flex-col justify-center">
+                  <div className="relative flex items-center pr-2">
                     <button
                       type="button"
-                      onClick={() => void setReadState(channel.id, channel.unread === 0)}
-                      className="min-h-[32px] px-2 text-[11px] font-medium text-slate-500 hover:bg-white hover:text-slate-800"
+                      aria-label={`Chat actions for ${channel.title}`}
+                      onClick={() => setRowMenu((current) => current === channel.id ? null : channel.id)}
+                      className="min-h-[44px] min-w-[44px] rounded-md text-lg text-slate-500 hover:bg-white"
                     >
-                      {channel.unread > 0 ? 'Mark read' : 'Mark unread'}
+                      ···
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void (channel.archived ? restoreChannel(channel.id) : archiveChannel(channel.id))}
-                      className="min-h-[32px] px-2 text-[11px] font-medium text-slate-500 hover:bg-white hover:text-slate-800"
-                    >
-                      {channel.archived ? 'Restore' : 'Archive'}
-                    </button>
-                    {canManage && (
-                      <button
-                        type="button"
-                        onClick={() => void deleteChannel(channel)}
-                        className="min-h-[32px] px-2 text-[11px] font-medium text-red-700 hover:bg-white"
-                      >
-                        Delete
-                      </button>
+                    {rowMenu === channel.id && (
+                      <div className="absolute right-2 top-10 z-10 w-36 rounded-md border border-slate-200 bg-white py-1 shadow-lg">
+                        <button type="button" onClick={() => { setRowMenu(null); void setReadState(channel.id, channel.unread === 0); }} className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
+                          {channel.unread > 0 ? 'Mark read' : 'Mark unread'}
+                        </button>
+                        <button type="button" onClick={() => { setRowMenu(null); void (channel.archived ? restoreChannel(channel.id) : archiveChannel(channel.id)); }} className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
+                          {channel.archived ? 'Restore' : 'Archive'}
+                        </button>
+                        {canManage && (
+                          <button type="button" onClick={() => { setRowMenu(null); void deleteChannel(channel); }} className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-slate-50">
+                            Delete
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -786,12 +816,12 @@ function ChatScreen() {
             )}
           </ul>
         </aside>
-        <section className={`${selectedId ? 'flex' : 'hidden lg:flex'} min-h-0 flex-col overflow-hidden bg-white`}>
+        <section className={`${selectedId ? 'flex' : 'hidden md:flex'} min-h-0 flex-col overflow-hidden bg-white`}>
           <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
             <button
               type="button"
               onClick={() => setSelectedId(null)}
-              className="min-h-[44px] text-sm font-medium text-blue-700 lg:hidden"
+              className="min-h-[44px] text-sm font-medium text-blue-700 md:hidden"
             >
               Chats
             </button>
@@ -862,6 +892,9 @@ function ChatScreen() {
                   {message.body ? <MessageBody body={message.body} mine={message.mine} /> : null}
                 </div>
                 <time className="mt-1 px-1 text-[11px] text-slate-400" dateTime={message.createdAt}>{formatWhen(message.createdAt)}</time>
+                {message.mine && message.receipt ? (
+                  <p className="mt-0.5 px-1 text-[11px] text-slate-400">{receiptLine(message.receipt)}</p>
+                ) : null}
               </article>
             ))}
             <div />
