@@ -47,7 +47,7 @@ test('editing work on My Work stays on My Work after save and cancel', async ({ 
   await form.getByRole('button', { name: 'Cancel' }).click();
   await expect(form).toHaveCount(0);
   await expect(page).toHaveURL(/\/my-work$/);
-  await expect(page.getByRole('heading', { name: 'My Work' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My Work', exact: true })).toBeVisible();
 
   await row.getByRole('button', { name: 'Edit' }).click();
   const updatedTitle = `Release check my work edited ${stamp}`;

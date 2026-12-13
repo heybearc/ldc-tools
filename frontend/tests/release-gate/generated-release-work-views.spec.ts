@@ -75,10 +75,10 @@ test('work can be limited to a project, to overdue dates, and to email that is o
   await expect(page.getByRole('heading', { name: laterTitle, exact: true })).toHaveCount(0);
 
   if (project) {
-    await page.getByLabel('Project').selectOption(project.id);
+    await page.getByRole('combobox', { name: 'Project', exact: true }).selectOption(project.id);
     await expect(page.getByRole('heading', { name: overdueTitle, exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: laterTitle, exact: true })).toHaveCount(0);
-    await page.getByLabel('Project').selectOption('');
+    await page.getByRole('combobox', { name: 'Project', exact: true }).selectOption('');
   }
 
   await page.getByRole('button', { name: /Overdue/, pressed: true }).click();
