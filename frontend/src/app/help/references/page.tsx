@@ -39,6 +39,7 @@ export default async function ReferencesHelpPage() {
           <h2>Add or change a link</h2>
           <p>
             Personnel Contact, Assistant, and Support can add, edit, or remove a link. A title and a web address are required. A category and a short note are optional.
+            They can also upload a file. That file is stored for this group, and the link opens only while someone is signed in.
             A link on a task, or a web address in chat, stays on that item. It does not appear here unless someone adds it.
           </p>
           <p>

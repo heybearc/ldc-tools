@@ -1,5 +1,17 @@
 # LDC Tools Release Notes
 
+## v1.62.0 - Chat threads, GIFs, and stored files
+
+**Release Date:** December 13, 2026
+
+### ✨ New Features
+
+- Conversations stay in a list, and the messages open beside that list
+- GIF search replaces choosing a file from the computer
+- A message shows the day and time, then Delivered, and Seen after the other person opens it
+- References can store a file. The link opens only while you are signed in
+- The phone stays signed in, and Face ID can unlock it in the next phone update
+
 ## v1.61.1 - The phone update can be installed
 
 **Release Date:** December 9, 2026

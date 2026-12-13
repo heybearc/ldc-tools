@@ -5,6 +5,13 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.62.0] - 2026-12-13
+
+### Added
+- Chat keeps the conversation list beside the thread
+- GIF search, delivery and seen times, and reference file uploads behind sign-in
+- The phone session renews while the app is in use, with an optional Face ID lock
+
 ## [1.61.1] - 2026-12-09
 
 ### Fixed
