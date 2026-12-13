@@ -133,6 +133,12 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Applies to:** ldc-tools work and processes
 - **Decision:** A work item or process run keeps one shared row and a `work_item_assignees` list. `assigneeId` stays the first person for older readers. Starting a published project process assigns everyone already on that project. An empty project stays claimable. Each newly added person is notified, except the person who made the change.
 
+## D-LDC-023: Finish is the action; a custom month can name its due day
+- **Date:** 2026-12-13
+- **Applies to:** ldc-tools work and processes
+- **Decision:** After Start, the button says Finish. The Finished section and the "Finished {date}" badge stay. Monthly stays a plain repeat. Under Custom, a month unit can set `dueRule`: a day of the month, the last day, or the first through fourth or last weekday. Work already started keeps its old schedule line until it is started again.
+- **Why:** Finished on an open task read as already done. A monthly process had no place to say the first of the month or the first Monday.
+
 ## D-LDC-013: Team chat is separate from help
 - **Date:** 2026-10-30
 - **Decision:** Each construction group has one team room and direct messages, with browser notifications after the person turns them on. Help stays a note on the work item and emails only the Personnel Contact and Assistant.

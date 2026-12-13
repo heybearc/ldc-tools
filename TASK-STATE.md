@@ -1,21 +1,27 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-09  
+**Last updated:** 2026-12-13  
 **Current branch:** main  
-**Working on:** v1.61.0 is on STANDBY only. The iOS archive does not finish on this Mac. Hub dates stay paused.
+**Working on:** v1.61.1 is LIVE and synced. Later work on main is not on STANDBY. HAProxy status is an error, so do not deploy. Hub dates stay paused.
 
 ---
 
 ## Current Task
-v1.61.0 (`5e5b4a0`, catalog script `a97332a`) is tagged and deployed on STANDBY green CT135. LIVE is still v1.60.0 on blue CT133. Traffic was not switched. Phone personnel can add work, open Add process, and see every assigned open task plus finished work. The qa-01 gate passed. The installed TestFlight app does not have that UI until a new iOS build is uploaded and traffic switches.
+v1.61.1 (`792d33b`) is on both colors. Last verified switch: LIVE green CT135 `10.92.3.25`, STANDBY blue CT133 `10.92.3.34`. iOS build 26 is on TestFlight. Android version code 29 is on the Play internal track. Do not click Release This Version until Pricing and Availability shows Unlisted App.
+
+`main` is `77e394e` and is ahead of that deploy. Not on either node: My Work edits stay on My Work (`2a44da0`), a finished item no longer looks open (`7f3398d`), and the action after Start says Finish. A Custom monthly process can name its due day (`77e394e`, nullable `dueRule`).
 
 ### What I'm doing right now
-The local iOS lane. Xcode 27.2 never writes `Assets.car` during `CompileAssetCatalogVariant` (thinned). The same catalog compiles on its own in a few seconds.
+Waiting on a readable HAProxy status. The Dec 13 status marked both colors down, backend `error`, and swapped LIVE and STANDBY. Public `https://ldctools.com`, blue, and green still answer.
 
 ### Exact Next Command
-Do not switch traffic and do not run `/sync`. Build the phone app with EAS, or on a Mac that is not Xcode 27.2. Then `npm run release:android`. Then `switch_traffic`. Do not click Release This Version until Pricing and Availability shows Unlisted App. Apple ID `6830767824`. Hub dates stay paused.
+`get_deployment_status` for ldc-tools. Deploy only when the backend is real and matches the last switch. Then `deploy_to_standby` with `pullGithub: true`, `createBackup: true`, and `runMigrations: true` (nullable `dueRule` only). Do not switch traffic. The installed phone app does not show Finish or the due day until the next store build. Hub dates stay paused.
 
 ### Recent completions
+- ✅ Finish button and custom due day (`77e394e`) are on `main`. Not deployed. Migration `20261212_process_due_rule` is nullable `dueRule` and has not been applied.
+- ✅ A finished item hides Overdue and keeps a saved note (`7f3398d`). Not deployed. The Chainsaw item was still open; the button said Finished.
+- ✅ Editing on My Work stays on My Work (`2a44da0`). Not deployed.
+- ✅ Shipped v1.61.1 (`792d33b`). iOS archive tooling so the previous phone update can be installed. Site behavior unchanged. iOS build 26 uploaded. Android version code 29 on the Play internal track. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.61.1. Both colors synced. No traffic change in that ship beyond the sync.
 - ✅ v1.61.0 is on STANDBY green only (`5e5b4a0`). Personnel can add work and see assigned and finished work. qa-01 gate passed (`generated-release-mobile-work.spec.ts`). Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.61.0. Not LIVE. No store upload.
 - ✅ iOS catalog script (`a97332a`) kills `AssetCatalogAgent-AssetRuntime`, leaves the storyboard `ibtoold` alone, and accepts the symbol step that exits without `Assets.car`. The thinned catalog step inside `xcodebuild` still fails. iOS build number is 25. Builds 26 and 27 were never uploaded.
 - ✅ Shipped v1.60.0 (`5dd4dc8`). Anyone can archive a chat and restore it. Admins can restore someone else’s archive and delete a chat for everyone. A process task can include up to four screenshots. qa-01 full suite 120 passed, 1 skipped. Generated chat-archive test passed. The screenshot form test skipped because the test account has no Add process button. LIVE blue CT133. STANDBY green CT135 synced. iOS build 25 is on TestFlight (`skip_submission`). Android version code 28 is on the Play internal track. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.60.0. Migration `20261208_chat_archives` applied. Google Play has no unlisted listing. Closed testing is the nearest option.
@@ -97,7 +103,8 @@ Do not switch traffic and do not run `/sync`. Build the phone app with EAS, or o
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 25 is TestFlight only. Android version code 28 is on the Play internal track. This Mac’s Xcode 27.2 cannot finish the thinned asset catalog, so the v1.61.0 store build is blocked. Play has no unlisted production listing.
+- undeployed work on branch main: `2a44da0`, `7f3398d`, `77e394e`. Next action is `get_deployment_status`, then `deploy_to_standby` with `runMigrations: true` for nullable `dueRule`. Do not deploy while the HAProxy backend is `error`.
+- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 26 is on TestFlight. Android version code 29 is on the Play internal track. The installed app does not have Finish or the custom due day until the next store build. Play has no unlisted production listing.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -111,4 +118,4 @@ Do not switch traffic and do not run `/sync`. Build the phone app with EAS, or o
 ---
 
 ## Exact Next Command
-Do not switch traffic. Build iOS on EAS or a Mac that is not Xcode 27.2, then Android, then switch. Do not release the App Store version until it shows Unlisted. Hub dates stay paused.
+`get_deployment_status` for ldc-tools. If the backend is real, `deploy_to_standby` (`pullGithub: true`, `runMigrations: true`). Do not switch traffic. Do not release the App Store version until it shows Unlisted. Hub dates stay paused.
