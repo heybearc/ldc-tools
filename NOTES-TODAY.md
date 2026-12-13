@@ -24,4 +24,11 @@ purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 - `20261212_process_due_rule` is a nullable column and has not been applied. The next standby deploy needs `runMigrations: true`.
 
 ### Links / Commands
-- https://github.com/heybearc/ldc-tools/releases/tag/v1.61.1 
+- https://github.com/heybearc/ldc-tools/releases/tag/v1.61.1
+
+### Later the same day
+- Chat is a list beside the thread. GIFs come from GifJif. Seen uses channel `readAt` with weekday and time. Reference files stay behind login. Recorded D-LDC-024.
+- Phone session refresh extends stay-signed-in. Face ID unlocks that session. Push is not Background App Refresh. The installed build does not have the native flags yet.
+- qa-01 first gate failed on the My Work heading and the Project combobox. Exact selectors in `1a3d410`. Later gate: 125 passed, plus 4 generated specs.
+- STANDBY deploy finished 15:14 UTC, before version commit `25e9e61` (10:31 local). LIVE stayed green. `reference_files` and nullable `dueRule` are on the shared database.
+- iOS lane archived three times and each failed on `CompileAssetCatalogVariant`. Build 27 was discarded. Android did not start. No tag, no `switch_traffic`, no sync. 

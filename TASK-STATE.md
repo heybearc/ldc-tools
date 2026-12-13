@@ -2,22 +2,25 @@
 
 **Last updated:** 2026-12-13  
 **Current branch:** main  
-**Working on:** v1.61.1 is LIVE and synced. Later work on main is not on STANDBY. HAProxy status is an error, so do not deploy. Hub dates stay paused.
+**Working on:** `/ship /sync` v1.62.0 stopped before the tag. LIVE is still v1.61.1. Hub dates stay paused.
 
 ---
 
 ## Current Task
-v1.61.1 (`792d33b`) is on both colors. Last verified switch: LIVE green CT135 `10.92.3.25`, STANDBY blue CT133 `10.92.3.34`. iOS build 26 is on TestFlight. Android version code 29 is on the Play internal track. Do not click Release This Version until Pricing and Availability shows Unlisted App.
+`main` is `25e9e61` (v1.62.0 notes, no GitHub tag). LIVE green CT135 `10.92.3.25` is healthy and still v1.61.1 (`792d33b`). STANDBY blue CT133 `10.92.3.34` is healthy. Its last deploy finished 15:14 UTC, before `25e9e61` (10:31 local), so the node has the chat work through `1a3d410` and not the version commit. HAProxy backend is green. qa-01 later gate passed: 125 tests, plus 4 generated specs.
 
-`main` is `77e394e` and is ahead of that deploy. Not on either node: My Work edits stay on My Work (`2a44da0`), a finished item no longer looks open (`7f3398d`), and the action after Start says Finish. A Custom monthly process can name its due day (`77e394e`, nullable `dueRule`).
+iOS `npm run release:ios` archived three times and each died on `CompileAssetCatalogVariant`. Nothing was uploaded. `ios.buildNumber` stays 26. Android was not started. Do not switch traffic. `/sync` waits until the switch succeeds. Do not click Release This Version until Pricing and Availability shows Unlisted App.
 
 ### What I'm doing right now
-Waiting on a readable HAProxy status. The Dec 13 status marked both colors down, backend `error`, and swapped LIVE and STANDBY. Public `https://ldctools.com`, blue, and green still answer.
+The store build is the blocker. The asset-catalog wrapper tried five times and never wrote `Assets.car`.
 
 ### Exact Next Command
-`get_deployment_status` for ldc-tools. Deploy only when the backend is real and matches the last switch. Then `deploy_to_standby` with `pullGithub: true`, `createBackup: true`, and `runMigrations: true` (nullable `dueRule` only). Do not switch traffic. The installed phone app does not show Finish or the due day until the next store build. Hub dates stay paused.
+From `mobile/`, run `sh scripts/recycle-asset-catalog.sh --derived`, then `npm run release:ios` alone. If TestFlight accepts it, commit the new `ios.buildNumber`, then `npm run release:android`. Then tag `v1.62.0` with `frontend/release-notes/v1.62.0.md`, `deploy_to_standby` (`pullGithub: true`, `runMigrations: false`), `switch_traffic`, and sync the new STANDBY (`createBackup: false`). Hub dates stay paused.
 
 ### Recent completions
+- ⏸ `/ship /sync` v1.62.0 stopped. Notes are `25e9e61`. No tag, no traffic switch, no sync. iOS archives failed three times. Build 27 was not uploaded and was discarded.
+- ✅ Chat list beside the thread, GifJif search, delivered and seen with weekday and time, reference files behind login, and phone session refresh with optional Face ID (`9ea1bd3`). `reference_files` was applied on the first standby deploy. The shared database also took nullable `dueRule` with that pull of `main`.
+- ✅ qa-01 gate passed on STANDBY after the My Work heading and Project combobox selectors were made exact (`1a3d410`). 125 passed, plus 4 generated specs.
 - ✅ Finish button and custom due day (`77e394e`) are on `main`. Not deployed. Migration `20261212_process_due_rule` is nullable `dueRule` and has not been applied.
 - ✅ A finished item hides Overdue and keeps a saved note (`7f3398d`). Not deployed. The Chainsaw item was still open; the button said Finished.
 - ✅ Editing on My Work stays on My Work (`2a44da0`). Not deployed.
@@ -103,8 +106,8 @@ Waiting on a readable HAProxy status. The Dec 13 status marked both colors down,
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- undeployed work on branch main: `2a44da0`, `7f3398d`, `77e394e`. Next action is `get_deployment_status`, then `deploy_to_standby` with `runMigrations: true` for nullable `dueRule`. Do not deploy while the HAProxy backend is `error`.
-- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 26 is on TestFlight. Android version code 29 is on the Play internal track. The installed app does not have Finish or the custom due day until the next store build. Play has no unlisted production listing.
+- `/ship` v1.62.0 is stopped on the iOS archive. Three archives failed on `CompileAssetCatalogVariant`. No TestFlight upload. Android was not started. `25e9e61` is not on STANDBY. Do not switch traffic until a store build succeeds.
+- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 26 is on TestFlight. Android version code 29 is on the Play internal track. The installed app does not have the v1.62.0 phone changes until the next store build. Play has no unlisted production listing.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -118,4 +121,4 @@ Waiting on a readable HAProxy status. The Dec 13 status marked both colors down,
 ---
 
 ## Exact Next Command
-`get_deployment_status` for ldc-tools. If the backend is real, `deploy_to_standby` (`pullGithub: true`, `runMigrations: true`). Do not switch traffic. Do not release the App Store version until it shows Unlisted. Hub dates stay paused.
+From `mobile/`: `sh scripts/recycle-asset-catalog.sh --derived`, then `npm run release:ios`. Android only after TestFlight accepts the build. Tag and switch only after both stores. Do not release the App Store version until it shows Unlisted. Hub dates stay paused.

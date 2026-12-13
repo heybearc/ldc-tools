@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-13  
 **Current phase:** Region work queue  
-**Status:** v1.61.1 is LIVE and synced (`792d33b`). `main` is `77e394e` and is not on STANDBY. HAProxy status is an error. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
+**Status:** v1.61.1 is LIVE (`792d33b`). `main` is `25e9e61` (v1.62.0 notes, no tag). STANDBY blue has the chat work through `1a3d410` and not the version commit. `/ship` stopped on the iOS asset catalog. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
 
 ---
 
@@ -57,7 +57,8 @@
 - [x] Archive a chat, and add screenshots to a process task. `/ship` v1.60.0 (`5dd4dc8`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 25. Android version code 28.
 - [x] Phone work on v1.61.0 (`5e5b4a0`) shipped inside v1.61.1. Add work, see every assignment, see finished work. iOS build 26. Android version code 29.
 - [x] `/ship /sync` v1.61.1 (`792d33b`). Both colors at that commit. Site behavior unchanged.
-- [ ] My Work stays on My Work, finished items no longer look open, Finish replaces the Finished action, and a Custom month can name its due day (`2a44da0`, `7f3398d`, `77e394e`). On `main`. Not on STANDBY. Do not deploy while HAProxy reports `error`.
+- [x] My Work stays on My Work, finished items no longer look open, Finish replaces the Finished action, and a Custom month can name its due day (`2a44da0`, `7f3398d`, `77e394e`). On STANDBY with the later chat deploy.
+- [ ] `/ship /sync` v1.62.0 (`25e9e61`). qa-01 passed. iOS archive failed three times on `CompileAssetCatalogVariant`. No tag, no traffic switch. Known issue: retry the iOS lane before Android.
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -174,4 +175,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- Last verified: LIVE green (CT135) and STANDBY blue (CT133), both v1.61.1 (`792d33b`). Dec 13 status swapped the colors and reported both down. Do not deploy until HAProxy is readable. `main` `77e394e` is not deployed.
+- Last verified: LIVE green CT135 v1.61.1 (`792d33b`). STANDBY blue CT133 healthy, last deploy 15:14 UTC through `1a3d410`. HAProxy backend green. `main` is `25e9e61`.

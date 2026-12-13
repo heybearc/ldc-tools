@@ -133,6 +133,12 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Applies to:** ldc-tools work and processes
 - **Decision:** A work item or process run keeps one shared row and a `work_item_assignees` list. `assigneeId` stays the first person for older readers. Starting a published project process assigns everyone already on that project. An empty project stays claimable. Each newly added person is notified, except the person who made the change.
 
+## D-LDC-024: Chat shows a thread, a searched GIF, and a stored file
+- **Date:** 2026-12-13
+- **Applies to:** ldc-tools chat, references, and the phone app
+- **Decision:** The website chat list sits beside the thread. A GIF comes from GifJif through `/api/v1/chat/gifs`, and the server accepts only `gifjif.com`. Seen uses the existing channel `readAt`, with the weekday and time. An uploaded reference is a row in `reference_files` and opens only for a signed-in session. Face ID unlocks the saved phone session. Push is the notification path, not Background App Refresh.
+- **Why:** The GIF button was opening the photo library. A file link has to stay behind login. The installed store build does not get Face ID or the background mode until the next upload.
+
 ## D-LDC-023: Finish is the action; a custom month can name its due day
 - **Date:** 2026-12-13
 - **Applies to:** ldc-tools work and processes
