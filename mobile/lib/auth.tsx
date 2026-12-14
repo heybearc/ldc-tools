@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { ApiError, apiRequest } from './api';
 import { defaultApiBase, normalizeApiBase } from './config';
@@ -47,6 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [apiBase, setApiBaseState] = useState(defaultApiBase());
   const [faceLock, setFaceLockState] = useState(false);
   const [locked, setLocked] = useState(false);
+  const sessionEpoch = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,26 +101,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signOut() {
+    const epoch = ++sessionEpoch.current;
     setToken(null);
     setUser(null);
     setLocked(false);
     await SecureStore.deleteItemAsync(TOKEN_KEY);
     await SecureStore.deleteItemAsync(USER_KEY);
+    if (sessionEpoch.current !== epoch) return;
+    // A refresh that started before sign-out can write a new token during the delete.
+    if (await SecureStore.getItemAsync(TOKEN_KEY)) {
+      await SecureStore.deleteItemAsync(TOKEN_KEY);
+      setToken(null);
+      setUser(null);
+    }
   }
 
   const refreshSession = useCallback(async () => {
+    const epoch = sessionEpoch.current;
     const current = await SecureStore.getItemAsync(TOKEN_KEY);
-    if (!current) return;
+    if (!current || sessionEpoch.current !== epoch) return;
     try {
       const result = await apiRequest<{ token?: string }>(apiBase, '/api/v1/auth/mobile/refresh', {
         method: 'POST',
         token: current,
         action: 'Could not stay signed in',
       });
-      if (!result.token) return;
+      if (!result.token || sessionEpoch.current !== epoch) return;
       setToken(result.token);
       await SecureStore.setItemAsync(TOKEN_KEY, result.token);
+      if (sessionEpoch.current !== epoch) {
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
+        setToken(null);
+        setUser(null);
+      }
     } catch (err) {
+      if (sessionEpoch.current !== epoch) return;
       if (err instanceof ApiError && err.status === 401) {
         setToken(null);
         setUser(null);
