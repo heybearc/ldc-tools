@@ -58,7 +58,7 @@
 - [x] Phone work on v1.61.0 (`5e5b4a0`) shipped inside v1.61.1. Add work, see every assignment, see finished work. iOS build 26. Android version code 29.
 - [x] `/ship /sync` v1.61.1 (`792d33b`). Both colors at that commit. Site behavior unchanged.
 - [x] My Work stays on My Work, finished items no longer look open, Finish replaces the Finished action, and a Custom month can name its due day (`2a44da0`, `7f3398d`, `77e394e`). On STANDBY with the later chat deploy.
-- [ ] `/ship /sync` v1.62.0 (`25e9e61`). qa-01 passed. iOS archive failed three times on `CompileAssetCatalogVariant`. No tag, no traffic switch. Known issue: retry the iOS lane before Android.
+- [x] `/ship /sync` v1.62.0 (`7911ca8`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 27. Android version code 30. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.62.0
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
