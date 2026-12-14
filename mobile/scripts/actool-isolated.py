@@ -114,7 +114,9 @@ def release_stuck_agents(keep_pid):
     for pid, name in rows:
         if pid in keep:
             continue
-        if name in {"ibtoold", "AssetCatalogAgent", "AssetCatalogAgent-AssetRuntime", "AssetCatalogSimulatorAgent"} or "AssetCatalogAgent" in name:
+        # ibtoold also compiles the splash storyboard in parallel. Killing it
+        # fails CompileStoryboard. Stuck catalog FIFOs are opened below.
+        if "AssetCatalogAgent" in name:
             try:
                 os.kill(pid, signal.SIGKILL)
                 killed += 1
