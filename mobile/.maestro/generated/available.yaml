@@ -1,7 +1,7 @@
 appId: com.ldctools.mobile
 ---
 - runFlow: ../shared/sign-in.yaml
-- tapOn: "Available"
-- assertVisible: "Claimable work that no one has taken yet."
+- tapOn: "Work"
+- assertVisible: "Tasks for this construction group. Claim work that no one has taken. Personnel can add work here."
 - assertVisible:
-    id: "screen-available"
+    id: "screen-work"

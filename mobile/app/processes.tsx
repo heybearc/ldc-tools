@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Choice, Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 import { byTime, publishedOn } from '@/lib/published-date';
 
 type Step = { id: string; title: string; detail: string };
@@ -54,6 +55,7 @@ function duePhrase(rule?: string | null) {
 export default function ProcessesScreen() {
   const { apiBase, token, signOut } = useAuth();
   const router = useRouter();
+  useScreenMenu();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [canManage, setCanManage] = useState(false);

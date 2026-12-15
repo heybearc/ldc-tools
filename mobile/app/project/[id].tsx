@@ -5,6 +5,7 @@ import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { fetchProjects, type PersonnelChoice, type Project } from '@/lib/projects';
 import { Choice, Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 
 const STATUSES = [
   { value: 'PLANNING', label: 'Planning' },
@@ -19,6 +20,7 @@ export default function ProjectScreen() {
   const creating = id === 'new';
   const { apiBase, token, signOut } = useAuth();
   const router = useRouter();
+  useScreenMenu();
   const [canManage, setCanManage] = useState(false);
   const [canAssign, setCanAssign] = useState(false);
   const [personnel, setPersonnel] = useState<PersonnelChoice[]>([]);

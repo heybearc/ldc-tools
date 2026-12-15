@@ -1,5 +1,5 @@
-import { AvailablePane } from '@/components/AvailablePane';
+import { WorkPane } from '@/components/WorkPane';
 
-export default function AvailableScreen() {
-  return <AvailablePane />;
+export default function WorkScreen() {
+  return <WorkPane />;
 }

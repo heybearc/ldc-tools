@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Choice, Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 
 type Item = {
   id: string;
@@ -24,6 +25,7 @@ const TYPES = [
 
 export default function FeedbackScreen() {
   const { apiBase, token, signOut } = useAuth();
+  useScreenMenu();
   const [items, setItems] = useState<Item[]>([]);
   const [type, setType] = useState('BUG');
   const [title, setTitle] = useState('');

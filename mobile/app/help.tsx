@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useScreenMenu } from '@/components/ScreenMenu';
 
 type Section = { heading: string; paragraphs: string[] };
 type Article = { id: string; title: string; summary: string; sections: Section[] };
@@ -22,21 +23,21 @@ const ARTICLES: Article[] = [
         heading: 'Open a task',
         paragraphs: [
           'Tap a task to see its steps and notes. Check off a step as you finish it. Choose Start, then Finish, when the work is complete.',
-          'Return it to the pool when you cannot get to it. It becomes claimable again on Available.',
+          'Return it to the pool when you cannot get to it. It becomes claimable again on Work.',
         ],
       },
     ],
   },
   {
     id: 'available',
-    title: 'Available work',
-    summary: 'Tasks you can claim',
+    title: 'Work',
+    summary: 'Tasks for this group',
     sections: [
       {
         heading: 'Claim a task',
         paragraphs: [
-          'Available lists claimable work that no one has taken. Claim assigns that task to you and moves it to My Work.',
-          'A number on Available is how many tasks are waiting. Everyone signed in to this group gets an email, a phone alert, and a browser alert when claimable work is waiting. The message names the task. When work is assigned to you, you get the same alerts.',
+          'Work lists open tasks for this construction group, and claimable work that no one has taken. Claim assigns that task to you and moves it to My Work. Personnel can add work from the menu on Work.',
+          'A number on Work is how many tasks are waiting to be claimed. Everyone signed in to this group gets an email, a phone alert, and a browser alert when claimable work is waiting. The message names the task. When work is assigned to you, you get the same alerts.',
           'A published process can appear here as one claimable item. Its tasks stay inside that item.',
         ],
       },
@@ -50,7 +51,7 @@ const ARTICLES: Article[] = [
       {
         heading: 'Open a link',
         paragraphs: [
-          'References lists forms, documents, and sites for this construction group. Open it from More. Search by title, note, or address.',
+          'References lists forms, documents, and sites for this construction group. Open it from Menu on any screen. Search by title, note, or address.',
           'A link on a task, or a web address in chat, stays on that item.',
         ],
       },
@@ -187,6 +188,7 @@ const ARTICLES: Article[] = [
 
 export default function HelpScreen() {
   const [articleId, setArticleId] = useState<string | null>(null);
+  useScreenMenu();
   const article = ARTICLES.find((item) => item.id === articleId) || null;
 
   return (

@@ -1,22 +1,16 @@
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
+import { AccountFooter } from '@/components/AccountFooter';
+import { useScreenMenu } from '@/components/ScreenMenu';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { PRIVACY_URL, SUPPORT_URL } from '@/lib/support';
 
 type Notice = { id: string; title: string; message: string; type: string; linkUrl?: string | null };
 
-const LINKS = [
-  { title: 'References', detail: 'Shared forms, documents, and sites', href: '/references' },
-  { title: 'Processes', detail: 'Templates and starting work', href: '/processes' },
-  { title: 'Trade teams', detail: 'Teams and crews', href: '/trade-teams' },
-  { title: 'Feedback', detail: 'Send a note and see your items', href: '/feedback' },
-];
-
 export default function MoreScreen() {
   const { apiBase, token, user, signOut } = useAuth();
-  const router = useRouter();
+  useScreenMenu();
   const [admin, setAdmin] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [error, setError] = useState('');
@@ -45,10 +39,6 @@ export default function MoreScreen() {
     void load();
   }, [load]));
 
-  const items = admin
-    ? [...LINKS, { title: 'Admin', detail: 'People, announcements, and feedback', href: '/admin' }]
-    : LINKS;
-
   return (
     <ScrollView
       testID="screen-more"
@@ -74,25 +64,9 @@ export default function MoreScreen() {
           ) : null}
         </View>
       ))}
-      {items.map((item) => (
-        <Pressable key={item.href} testID={`link-${item.href.slice(1)}`} onPress={() => router.push(item.href as '/references')} style={styles.card}>
-          <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.detail}>{item.detail}</Text>
-        </Pressable>
-      ))}
-      <Pressable testID="link-help" onPress={() => router.push('/help')} style={styles.card}>
-        <Text style={styles.title}>Help</Text>
-        <Text style={styles.detail}>Guides in the app</Text>
-      </Pressable>
-      <Pressable onPress={() => void Linking.openURL(SUPPORT_URL)} style={styles.card}>
-        <Text style={styles.title}>Support</Text>
-      </Pressable>
-      <Pressable onPress={() => void Linking.openURL(PRIVACY_URL)} style={styles.card}>
-        <Text style={styles.title}>Privacy policy</Text>
-      </Pressable>
-      <Pressable onPress={() => void signOut()} style={styles.card}>
-        <Text style={styles.title}>Sign out</Text>
-      </Pressable>
+      <Text style={styles.detail}>Projects, references, processes, trade teams, feedback, and help are in Menu on each screen.</Text>
+      {admin ? <Text style={styles.detail}>Admin is in that menu too.</Text> : null}
+      <AccountFooter />
     </ScrollView>
   );
 }

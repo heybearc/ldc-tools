@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { AccountFooter } from '@/components/AccountFooter';
 import { Choice, Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { fetchHome, type Home, type Teammate, type WorkItem } from '@/lib/home';
@@ -48,6 +48,10 @@ export function MyWorkPane() {
   const [assigneeQuery, setAssigneeQuery] = useState('');
   const [assigneeId, setAssigneeId] = useState('');
   const [busy, setBusy] = useState(false);
+  useScreenMenu(home?.canAssign ? [
+    { label: adding ? 'Close add work' : 'Add work', onPress: () => setAdding((open) => !open) },
+    { label: 'Add process', onPress: () => router.push('/processes') },
+  ] : []);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -183,7 +187,6 @@ export function MyWorkPane() {
       {closedItems.map((item) => (
         <WorkCard key={item.id} item={item} finished onPress={() => router.push(`/work/${item.id}`)} />
       ))}
-      <AccountFooter />
     </ScrollView>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useScreenMenu } from '@/components/ScreenMenu';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { fetchProjects, projectFacts, type Project } from '@/lib/projects';
@@ -8,6 +9,7 @@ import { fetchProjects, projectFacts, type Project } from '@/lib/projects';
 export function ProjectsPane() {
   const { apiBase, token, signOut } = useAuth();
   const router = useRouter();
+  useScreenMenu();
   const [projects, setProjects] = useState<Project[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [error, setError] = useState('');

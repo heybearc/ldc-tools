@@ -14,10 +14,12 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { GifSearch } from '@/components/GifSearch';
+import { useScreenMenu } from '@/components/ScreenMenu';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { publishChatUnread, unreadTotal } from '@/lib/chat-badge';
@@ -84,6 +86,9 @@ function ChatPicture({ apiBase, token, imageId }: { apiBase: string; token: stri
 
 export function ChatPane() {
   const { apiBase, token, signOut } = useAuth();
+  const { width } = useWindowDimensions();
+  const compact = width < 700;
+  const listWidth = compact ? Math.max(136, Math.round(width * 0.38)) : 300;
   const [channels, setChannels] = useState<Channel[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [showArchive, setShowArchive] = useState(false);
@@ -110,6 +115,11 @@ export function ChatPane() {
   const stickToEnd = useRef(true);
   const screenRef = useRef<View>(null);
   const keyboardInsetRef = useRef(0);
+  const openedOnce = useRef(false);
+  useScreenMenu([
+    { label: 'New chat', onPress: () => setPickerOpen(true) },
+    { label: showArchive ? 'Active chats' : 'Archive', onPress: () => setShowArchive((open) => !open) },
+  ]);
 
   const fail = useCallback(async (err: unknown, fallback: string) => {
     if (err instanceof ApiError && err.status === 401) {
@@ -493,7 +503,13 @@ export function ChatPane() {
   }
 
   const selected = channels.find((channel) => channel.id === selectedId) || null;
-  const showThread = Boolean(selectedId);
+  useEffect(() => {
+    if (openedOnce.current || selectedId) return;
+    const first = channels.find((channel) => !channel.archived);
+    if (!first) return;
+    openedOnce.current = true;
+    setSelectedId(first.id);
+  }, [channels, selectedId]);
   const manageArchive = showArchive && canManage;
   const listed = channels.filter((channel) => (showArchive ? Boolean(channel.archived) : !channel.archived));
   const archivedUnread = channels.reduce((sum, channel) => sum + (channel.archived ? channel.unread : 0), 0);
@@ -505,7 +521,8 @@ export function ChatPane() {
   return (
     <View ref={screenRef} testID="screen-chat" style={[styles.screen, { paddingBottom: keyboardInset }]}>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      {!showThread ? (
+      <View style={styles.split}>
+      <View style={[styles.listColumn, { width: listWidth }]}>
         <FlatList
           data={manageArchive ? [] : listed}
           keyExtractor={(item) => item.id}
@@ -513,11 +530,13 @@ export function ChatPane() {
             <View>
               <View style={styles.archiveBar}>
                 <Text style={styles.listTitle}>{showArchive ? 'Archive' : 'Chats'}</Text>
+                {compact ? null : (
                 <Pressable onPress={() => setShowArchive((open) => !open)} style={styles.readToggle}>
                   <Text style={styles.readToggleText}>
                     {showArchive ? 'Active chats' : `Archive${archivedUnread > 0 ? ` (${archivedUnread})` : ''}`}
                   </Text>
                 </Pressable>
+                )}
               </View>
               {manageArchive && managed.map((item) => (
                 <View key={item.channelId} style={styles.channel}>
@@ -547,15 +566,15 @@ export function ChatPane() {
             </View>
           )}
           renderItem={({ item }) => (
-            <View style={styles.channel}>
+            <View style={[styles.channel, compact && styles.channelCompact, item.id === selectedId && styles.channelSelected]}>
               <Pressable onPress={() => openChannel(item.id)} style={styles.channelMain}>
                 <View style={styles.channelRow}>
-                  <Text style={styles.channelTitle}>{item.title}</Text>
+                  <Text style={styles.channelTitle} numberOfLines={1}>{item.title}</Text>
                   {item.unread > 0 ? <Text style={styles.unread}>{item.unread}</Text> : null}
                 </View>
-                {item.latest ? <Text style={styles.preview} numberOfLines={1}>{item.latest.body}</Text> : null}
+                {!compact && item.latest ? <Text style={styles.preview} numberOfLines={1}>{item.latest.body}</Text> : null}
               </Pressable>
-              <View>
+              {compact ? null : <View>
                 <Pressable onPress={() => void setReadState(item.id, item.unread === 0)} style={styles.readToggle}>
                   <Text style={styles.readToggleText}>{item.unread > 0 ? 'Mark read' : 'Mark unread'}</Text>
                 </Pressable>
@@ -567,17 +586,19 @@ export function ChatPane() {
                     <Text style={styles.deleteText}>Delete</Text>
                   </Pressable>
                 ) : null}
-              </View>
+              </View>}
             </View>
           )}
-          ListEmptyComponent={manageArchive && managed.length > 0 ? null : (
+          ListEmptyComponent={manageArchive && managed.length > 0 ? undefined : (
             <Text style={styles.empty}>{showArchive ? 'No archived chats.' : 'No chats yet.'}</Text>
           )}
-          ListFooterComponent={(
+          ListFooterComponent={!compact || pickerOpen ? (
             <View style={styles.people}>
+              {compact ? null : (
               <Pressable onPress={() => setPickerOpen((open) => !open)} style={styles.newChat}>
                 <Text style={styles.newChatText}>{pickerOpen ? 'Close' : 'New chat'}</Text>
               </Pressable>
+              )}
               {pickerOpen ? (
                 <View style={styles.picker}>
                   <TextInput
@@ -605,12 +626,12 @@ export function ChatPane() {
                 </Pressable>
               ))}
             </View>
-          )}
+          ) : undefined}
         />
-      ) : (
+      </View>
         <View style={styles.thread}>
-          <Pressable onPress={() => setSelectedId(null)} style={styles.backBar}>
-            <Text style={styles.backText}>‹ {showArchive ? 'Archive' : 'All chats'}</Text>
+          {selected ? (
+          <View style={styles.backBar}>
             <View style={styles.threadTitleRow}>
               <Text style={styles.channelTitle} numberOfLines={1}>{selected?.title || 'Chat'}</Text>
               {selected ? (
@@ -624,7 +645,9 @@ export function ChatPane() {
                 </Pressable>
               ) : null}
             </View>
-          </Pressable>
+          </View>
+          ) : <Text style={styles.empty}>Choose a chat.</Text>}
+          {selected ? <>
           <FlatList
             ref={listRef}
             style={styles.messageList}
@@ -719,14 +742,19 @@ export function ChatPane() {
             </Pressable>
             </View>
           </View>
+          </> : null}
         </View>
-      )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f9fafb' },
+  split: { flex: 1, flexDirection: 'row' },
+  listColumn: { borderRightWidth: 1, borderRightColor: '#e5e7eb', backgroundColor: '#fff' },
+  channelCompact: { paddingHorizontal: 8 },
+  channelSelected: { backgroundColor: '#dbeafe' },
   error: { color: '#b91c1c', padding: 12 },
   empty: { color: '#6b7280', padding: 16 },
   listTitle: { fontSize: 13, fontWeight: '700', color: '#6b7280' },

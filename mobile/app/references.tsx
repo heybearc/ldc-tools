@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 
 type ReferenceLink = {
   id: string;
@@ -15,6 +16,7 @@ type ReferenceLink = {
 
 export default function ReferencesScreen() {
   const { apiBase, token, signOut } = useAuth();
+  useScreenMenu();
   const [links, setLinks] = useState<ReferenceLink[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [query, setQuery] = useState('');

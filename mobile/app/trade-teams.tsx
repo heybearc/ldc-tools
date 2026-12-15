@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 
 type Team = {
   id: string;
@@ -15,6 +16,7 @@ type Team = {
 
 export default function TradeTeamsScreen() {
   const { apiBase, token, signOut } = useAuth();
+  useScreenMenu();
   const [teams, setTeams] = useState<Team[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [name, setName] = useState('');

@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { directoryFromHome, emptyDirectoryMessage, peopleForView, SECTIONS, type Section } from '@/lib/directory-view';
 import { fetchHome, type Directory, type Team } from '@/lib/home';
 import { selectPerson } from '@/lib/selected-person';
+import { useScreenMenu } from '@/components/ScreenMenu';
 import { PersonPhoto } from './PersonPhoto';
 
 const EMPTY_DIRECTORY: Directory = { constructionGroup: [], personnel: [], ancillary: [], teams: [] };
@@ -21,6 +22,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 export function DirectoryPane() {
   const { apiBase, token, signOut } = useAuth();
   const router = useRouter();
+  useScreenMenu();
   const [directory, setDirectory] = useState<Directory>(EMPTY_DIRECTORY);
   const [section, setSection] = useState<Section>('construction');
   const [teamId, setTeamId] = useState('');

@@ -18,14 +18,14 @@ export const phoneFeatures: PhoneFeature[] = [
   {
     id: 'available',
     steps: [
-      { tap: 'Available' },
-      { see: 'Claimable work that no one has taken yet.' },
-      { seeId: 'screen-available' },
+      { tap: 'Work' },
+      { see: 'Tasks for this construction group. Claim work that no one has taken. Personnel can add work here.' },
+      { seeId: 'screen-work' },
     ],
   },
   {
     id: 'projects',
-    steps: [{ tap: 'Projects' }, { seeId: 'screen-projects' }],
+    steps: [{ tap: 'Menu' }, { tapId: 'link-projects' }, { seeId: 'screen-projects' }],
   },
   {
     id: 'directory',
@@ -33,32 +33,32 @@ export const phoneFeatures: PhoneFeature[] = [
   },
   {
     id: 'chat',
-    steps: [{ tap: 'Chat' }, { see: 'Chats' }, { see: 'New chat' }, { seeId: 'screen-chat' }],
+    steps: [{ tap: 'Chat' }, { see: 'Chats' }, { seeId: 'screen-chat' }, { tap: 'Menu' }, { see: 'New chat' }],
   },
   {
     id: 'more',
-    steps: [{ tap: 'More' }, { see: 'Templates and starting work' }, { seeId: 'screen-more' }],
+    steps: [{ tap: 'Account' }, { see: 'Projects, references, processes, trade teams, feedback, and help are in Menu on each screen.' }, { seeId: 'screen-more' }],
   },
   {
     id: 'references',
-    steps: [{ tap: 'More' }, { tapId: 'link-references' }, { seeId: 'screen-references' }],
+    steps: [{ tap: 'Menu' }, { tapId: 'link-references' }, { seeId: 'screen-references' }],
   },
   {
     id: 'processes',
-    steps: [{ tap: 'More' }, { tapId: 'link-processes' }, { seeId: 'screen-processes' }],
+    steps: [{ tap: 'Menu' }, { tapId: 'link-processes' }, { seeId: 'screen-processes' }],
   },
   {
     id: 'trade-teams',
-    steps: [{ tap: 'More' }, { tapId: 'link-trade-teams' }, { seeId: 'screen-trade-teams' }],
+    steps: [{ tap: 'Menu' }, { tapId: 'link-trade-teams' }, { seeId: 'screen-trade-teams' }],
   },
   {
     id: 'feedback',
-    steps: [{ tap: 'More' }, { tapId: 'link-feedback' }, { see: 'Send feedback' }, { seeId: 'screen-feedback' }],
+    steps: [{ tap: 'Menu' }, { tapId: 'link-feedback' }, { see: 'Send feedback' }, { seeId: 'screen-feedback' }],
   },
   {
     id: 'help',
     steps: [
-      { tap: 'More' },
+      { tap: 'Menu' },
       { tapId: 'link-help' },
       { see: 'Choose a topic.' },
       { seeId: 'screen-help' },

@@ -1,6 +1,8 @@
 appId: com.ldctools.mobile
 ---
 - runFlow: ../shared/sign-in.yaml
-- tapOn: "Projects"
+- tapOn: "Menu"
+- tapOn:
+    id: "link-projects"
 - assertVisible:
     id: "screen-projects"

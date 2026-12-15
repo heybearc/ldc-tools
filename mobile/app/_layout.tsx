@@ -63,12 +63,12 @@ function RootNavigator() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="person" options={{ title: 'Profile', headerBackTitle: 'Directory' }} />
       <Stack.Screen name="work/[id]" options={{ title: 'Work', headerBackTitle: 'Back' }} />
-      <Stack.Screen name="references" options={{ title: 'References', headerBackTitle: 'More' }} />
-      <Stack.Screen name="processes" options={{ title: 'Processes', headerBackTitle: 'More' }} />
-      <Stack.Screen name="trade-teams" options={{ title: 'Trade teams', headerBackTitle: 'More' }} />
-      <Stack.Screen name="feedback" options={{ title: 'Feedback', headerBackTitle: 'More' }} />
-      <Stack.Screen name="help" options={{ title: 'Help', headerBackTitle: 'More' }} />
-      <Stack.Screen name="admin" options={{ title: 'Admin', headerBackTitle: 'More' }} />
+      <Stack.Screen name="references" options={{ title: 'References', headerBackTitle: 'Back' }} />
+      <Stack.Screen name="processes" options={{ title: 'Processes', headerBackTitle: 'Back' }} />
+      <Stack.Screen name="trade-teams" options={{ title: 'Trade teams', headerBackTitle: 'Back' }} />
+      <Stack.Screen name="feedback" options={{ title: 'Feedback', headerBackTitle: 'Back' }} />
+      <Stack.Screen name="help" options={{ title: 'Help', headerBackTitle: 'Back' }} />
+      <Stack.Screen name="admin" options={{ title: 'Admin', headerBackTitle: 'Back' }} />
       <Stack.Screen name="accounts" options={{ title: 'Accounts', headerBackTitle: 'Admin' }} />
       <Stack.Screen name="project/[id]" options={{ title: 'Project', headerBackTitle: 'Projects' }} />
     </Stack>

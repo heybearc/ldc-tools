@@ -5,6 +5,7 @@ import { AccountList } from '@/components/AccountList';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Choice, Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 
 type Notice = { id: string; title: string; message: string; type: string; isActive: boolean };
 type FeedbackRow = {
@@ -20,6 +21,7 @@ type AuditRow = { id: string; action: string; resource: string; at: string; who:
 
 export default function AdminScreen() {
   const { apiBase, token, signOut } = useAuth();
+  useScreenMenu();
   const [notices, setNotices] = useState<Notice[]>([]);
   const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
   const [audit, setAudit] = useState<AuditRow[]>([]);

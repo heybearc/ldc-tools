@@ -2,10 +2,8 @@ import { useCallback, useState } from 'react';
 import { SymbolView } from 'expo-symbols';
 import { Tabs } from 'expo-router';
 import { PhoneAlerts } from '@/components/PhoneAlerts';
-import { useWideLayout } from '@/lib/useWideLayout';
 
 export default function TabLayout() {
-  const wide = useWideLayout();
   const [unread, setUnread] = useState(0);
   const [available, setAvailable] = useState(0);
   const onUnread = useCallback((count: number) => setUnread(count), []);
@@ -17,7 +15,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: '#1e40af',
-        headerShown: !wide,
+        headerShown: true,
         headerStyle: { backgroundColor: '#fff' },
         headerTitleStyle: { fontWeight: '700' },
       }}
@@ -34,38 +32,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="available"
         options={{
-          title: 'Available',
+          title: 'Work',
           tabBarBadge: available > 0 ? available : undefined,
           tabBarIcon: ({ color }) => (
             <SymbolView name={{ ios: 'tray', android: 'inbox', web: 'inbox' }} tintColor={color} size={24} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="projects"
-        options={{
-          title: 'Projects',
-          tabBarIcon: ({ color }) => (
-            <SymbolView name={{ ios: 'building.2', android: 'domain', web: 'domain' }} tintColor={color} size={24} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="directory"
-        options={{
-          title: 'Directory',
-          href: wide ? null : undefined,
-          tabBarIcon: ({ color }) => (
-            <SymbolView name={{ ios: 'person.2', android: 'group', web: 'group' }} tintColor={color} size={24} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="more"
-        options={{
-          title: 'More',
-          tabBarIcon: ({ color }) => (
-            <SymbolView name={{ ios: 'ellipsis.circle', android: 'more_horiz', web: 'more_horiz' }} tintColor={color} size={24} />
           ),
         }}
       />
@@ -77,6 +47,31 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => (
             <SymbolView name={{ ios: 'bubble.left.and.bubble.right', android: 'chat', web: 'chat' }} tintColor={color} size={24} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="directory"
+        options={{
+          title: 'Directory',
+          tabBarIcon: ({ color }) => (
+            <SymbolView name={{ ios: 'person.2', android: 'group', web: 'group' }} tintColor={color} size={24} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'Account',
+          tabBarIcon: ({ color }) => (
+            <SymbolView name={{ ios: 'ellipsis.circle', android: 'more_horiz', web: 'more_horiz' }} tintColor={color} size={24} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="projects"
+        options={{
+          title: 'Projects',
+          href: null,
         }}
       />
     </Tabs>

@@ -1,7 +1,7 @@
 appId: com.ldctools.mobile
 ---
 - runFlow: ../shared/sign-in.yaml
-- tapOn: "More"
+- tapOn: "Menu"
 - tapOn:
     id: "link-help"
 - assertVisible: "Choose a topic."

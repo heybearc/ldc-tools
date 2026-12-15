@@ -7,6 +7,7 @@ import type { Person } from '@/lib/home';
 import { loadSelectedPerson, selectedPerson } from '@/lib/selected-person';
 import { PersonPhoto } from '@/components/PersonPhoto';
 import { Choice, Field, PrimaryButton } from '@/components/fields';
+import { useScreenMenu } from '@/components/ScreenMenu';
 
 const CREW_ROLES = [
   { value: 'TCO', label: 'Overseer' },
@@ -35,6 +36,7 @@ function Action({ label, onPress }: { label: string; onPress: () => void }) {
 
 export default function PersonScreen() {
   const { apiBase, token, signOut } = useAuth();
+  useScreenMenu();
   const [person, setPerson] = useState<Person | null>(selectedPerson());
   const [ready, setReady] = useState(selectedPerson() !== null);
   const [editing, setEditing] = useState(false);
