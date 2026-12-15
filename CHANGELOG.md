@@ -5,6 +5,16 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.63.0] - 2026-12-15
+
+### Added
+- Work lists every open task in the construction group, including help requests
+- Chat status shows Available, Working, Away, Busy, Do not disturb, Be right back, or Offline
+
+### Changed
+- The phone keeps the chat list beside the conversation, and a conversation stays unread until it is opened
+- Projects opens with a Back button
+
 ## [1.62.0] - 2026-12-13
 
 ### Added

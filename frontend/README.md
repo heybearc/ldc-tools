@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.62.0**
+Current: **1.63.0**
 
 ## Version History
+- **v1.63.0** (2026-12-15) - Work lists the whole group, and chat shows whether someone is signed in and working
 - **v1.62.0** (2026-12-13) - Chat shows a conversation list and a thread, GIF search, delivery times, and stored reference files
 - **v1.61.1** (2026-12-09) - The phone update can be installed
 - **v1.61.0** (2026-12-09) - The phone lists every assigned task and finished work, and Personnel can add work and a process

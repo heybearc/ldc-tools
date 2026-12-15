@@ -1,5 +1,23 @@
 # LDC Tools Release Notes
 
+## v1.63.0 - Group work and chat status
+
+**Release Date:** December 15, 2026
+
+### ✨ New Features
+
+- Work lists every open task in the construction group. Help requests are at the top
+- Personnel can add work with more than one person, a project, a repeat, and a requestor
+- A task on the phone can take a note or a request for help
+- Chat shows whether someone is available, working, away, busy, or offline
+- Do not disturb holds chat alerts while that person is signed in
+
+### 🐛 Bug Fixes
+
+- Opening Chat no longer marks the team room read
+- Mark read and Mark unread stay on the conversation
+- The message box stays wide enough to type on a phone
+
 ## v1.62.0 - Chat threads, GIFs, and stored files
 
 **Release Date:** December 13, 2026
