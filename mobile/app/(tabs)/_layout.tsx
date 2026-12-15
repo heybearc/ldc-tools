@@ -67,13 +67,6 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="projects"
-        options={{
-          title: 'Projects',
-          href: null,
-        }}
-      />
     </Tabs>
     </>
   );

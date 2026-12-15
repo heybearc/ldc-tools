@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireMobileActor } from '@/lib/mobile-actor';
 import { archivedChannelIds, blockedUserIds, chatPeople, ensureTeamChannel, userCanManageChats } from '@/lib/chat';
+import { presenceForUsers, touchPresence } from '@/lib/chat-presence';
 
 export async function GET(request: NextRequest) {
   try {
@@ -33,6 +34,7 @@ export async function GET(request: NextRequest) {
       userCanManageChats(actor.id),
     ]);
 
+    await touchPresence(actor.id);
     const readAt = new Map(reads.map((read) => [read.channelId, read.readAt]));
     const visible = channels.filter((channel) => (
       channel.kind === 'TEAM' || channel.directKey.split(':').includes(actor.id)
@@ -48,9 +50,21 @@ export async function GET(request: NextRequest) {
       });
     }));
 
+    const people = teammates.filter((person) => person.id !== actor.id && !blocked.has(person.id));
+    const presence = await presenceForUsers(actor.constructionGroupId, [
+      actor.id,
+      ...people.map((person) => person.id),
+      ...visible.map((channel) => (
+        channel.kind === 'DIRECT' ? channel.directKey.split(':').find((id) => id !== actor.id) || '' : ''
+      )),
+    ]);
     return NextResponse.json({
       canManage,
-      teammates: teammates.filter((person) => person.id !== actor.id && !blocked.has(person.id)),
+      self: presence.get(actor.id) || null,
+      teammates: people.map((person) => ({
+        ...person,
+        presence: presence.get(person.id) || null,
+      })),
       channels: visible.map((channel, index) => {
         const otherId = channel.kind === 'DIRECT'
           ? channel.directKey.split(':').find((id) => id !== actor.id) || null
@@ -64,6 +78,7 @@ export async function GET(request: NextRequest) {
           archived: archivedIds.has(channel.id),
           title: channel.kind === 'TEAM' ? 'Team chat' : (other?.name || other?.email || 'Direct message'),
           otherUserId: otherId,
+          presence: otherId ? presence.get(otherId) || null : null,
           unread: unreadCounts[index] || 0,
           latest: latestVisible ? {
             body: latestVisible.body,

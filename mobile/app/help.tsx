@@ -36,7 +36,7 @@ const ARTICLES: Article[] = [
       {
         heading: 'Claim a task',
         paragraphs: [
-          'Work lists open tasks for this construction group, and claimable work that no one has taken. Claim assigns that task to you and moves it to My Work. Personnel can add work from the menu on Work.',
+          'Work lists every open task in this construction group. Help requested is at the top. Open includes tasks assigned to someone else and tasks with no assignee. Waiting to claim is work anyone can take. Claim assigns that task to you. Personnel can add work from the menu on Work, including more than one assignee, a project, a repeat, and a requestor.',
           'A number on Work is how many tasks are waiting to be claimed. Everyone signed in to this group gets an email, a phone alert, and a browser alert when claimable work is waiting. The message names the task. When work is assigned to you, you get the same alerts.',
           'A published process can appear here as one claimable item. Its tasks stay inside that item.',
         ],
@@ -128,8 +128,9 @@ const ARTICLES: Article[] = [
       {
         heading: 'Conversations',
         paragraphs: [
-          'Chat opens on the list. A number on a conversation is how many messages you have not opened. All chats returns to that list.',
-          'New chat searches or lists the Personnel team so you can start a direct conversation.',
+          'The channel list stays beside the conversation. Opening Chat does not mark a conversation read. Choose one, then use Mark read or Mark unread on that conversation.',
+          'Your status is on the chat list. Automatic and Available show Available while you are signed in, and Working while a task you started is still open. Away starts after you leave, then Offline. You can also choose Busy, Do not disturb, Be right back, or Appear offline. Do not disturb holds chat alerts.',
+          'New chat searches or lists the Personnel team so you can start a direct conversation. A dot on a person is their status.',
           'Archive takes a conversation off your list. Open Archive and choose Restore to bring it back. Admins can restore someone else’s archive or delete a chat for everyone.',
         ],
       },

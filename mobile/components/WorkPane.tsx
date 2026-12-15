@@ -1,19 +1,19 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Choice, Field, PrimaryButton } from '@/components/fields';
+import { AddWorkForm } from '@/components/AddWorkForm';
+import { Choice } from '@/components/fields';
 import { useScreenMenu } from '@/components/ScreenMenu';
 import { WorkDetail } from '@/components/WorkDetail';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { fetchHome, type Home, type Teammate, type WorkItem } from '@/lib/home';
+import { fetchHome, type Home, type WorkItem } from '@/lib/home';
 import { useWideLayout } from '@/lib/useWideLayout';
 import { byTime, publishedOn } from '@/lib/published-date';
 
-function assigneeMatches(people: Teammate[], query: string, selectedId: string) {
-  const needle = query.trim().toLowerCase();
-  if (!needle || selectedId) return [];
-  return people.filter((person) => `${person.name} ${person.email}`.toLowerCase().includes(needle)).slice(0, 8);
+function stepLine(done?: number, total?: number) {
+  if (!total) return '';
+  return `${done || 0} of ${total} steps`;
 }
 
 export function WorkPane() {
@@ -26,13 +26,6 @@ export function WorkPane() {
   const [newestFirst, setNewestFirst] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [adding, setAdding] = useState(false);
-  const [title, setTitle] = useState('');
-  const [detail, setDetail] = useState('');
-  const [dueOn, setDueOn] = useState('');
-  const [claimable, setClaimable] = useState(false);
-  const [assigneeQuery, setAssigneeQuery] = useState('');
-  const [assigneeId, setAssigneeId] = useState('');
-  const [busy, setBusy] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -92,51 +85,16 @@ export function WorkPane() {
     }
   }
 
-  async function addWork() {
-    if (!token || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      const date = dueOn.trim();
-      const created = await apiRequest<{ id?: string }>(apiBase, '/api/v1/mobile/work', {
-        method: 'POST',
-        token,
-        action: 'Could not add the work',
-        body: {
-          title,
-          detail,
-          timingKind: date ? 'DEADLINE' : 'NONE',
-          dueOn: date || null,
-          claimable,
-          assigneeIds: assigneeId ? [assigneeId] : [],
-        },
-      });
-      setTitle('');
-      setDetail('');
-      setDueOn('');
-      setClaimable(false);
-      setAssigneeQuery('');
-      setAssigneeId('');
-      setAdding(false);
-      await load();
-      if (created.id) openItem(created.id);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        await signOut();
-        return;
-      }
-      setError(err instanceof Error ? err.message : 'Could not add the work. Try again in a moment.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const openItems = byTime(home?.assigned || home?.work || [], (item) => item.publishedAt, newestFirst);
-  const waiting = byTime(home?.available || [], (item) => item.publishedAt, newestFirst);
+  const loaded = Boolean(home);
+  const group = byTime(home?.groupOpen || [], (item) => item.publishedAt, newestFirst);
+  const helpItems = group.filter((item) => item.helpRequested);
+  const waiting = group.filter((item) => item.claimable && item.unassigned && !item.helpRequested);
+  const openItems = group.filter((item) => !item.helpRequested && !(item.claimable && item.unassigned));
 
   const list = (
     <ScrollView
       testID="screen-work"
+      keyboardShouldPersistTaps="handled"
       style={styles.screen}
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => {
@@ -154,45 +112,37 @@ export function WorkPane() {
           <Choice label="Add work" selected={adding} onPress={() => setAdding((current) => !current)} />
         ) : null}
       </View>
+      {!loaded && !error ? <ActivityIndicator color="#1e40af" /> : null}
       {adding && home?.canAssign ? (
-        <View style={styles.card}>
-          <Text style={styles.title}>New work</Text>
-          <Field label="Title" value={title} onChangeText={setTitle} />
-          <Field label="Detail" value={detail} onChangeText={setDetail} multiline />
-          <Field label="Date" value={dueOn} onChangeText={setDueOn} />
-          <Text style={styles.hint}>Leave the date blank when there is no deadline. Use 2026-12-15 for a deadline.</Text>
-          <Choice label="Claimable" selected={claimable} onPress={() => setClaimable((current) => !current)} />
-          <Field label="Assign to" value={assigneeQuery} onChangeText={(value) => {
-            setAssigneeQuery(value);
-            setAssigneeId('');
-          }} />
-          {assigneeMatches(home.teammates || [], assigneeQuery, assigneeId).map((person) => (
-            <Choice
-              key={person.id}
-              label={person.name}
-              selected={assigneeId === person.id}
-              onPress={() => {
-                setAssigneeId(person.id);
-                setAssigneeQuery(person.name);
-              }}
-            />
-          ))}
-          <PrimaryButton label={busy ? 'Saving…' : 'Save work'} onPress={() => void addWork()} disabled={busy || !title.trim()} />
-        </View>
+        <AddWorkForm
+          teammates={home.teammates || []}
+          onCancel={() => setAdding(false)}
+          onSaved={async (id) => {
+            setAdding(false);
+            await load();
+            if (id) openItem(id);
+          }}
+        />
       ) : null}
+      <Text style={styles.section}>Help requested</Text>
+      {loaded && helpItems.length === 0 && !error ? <Text style={styles.empty}>No open help requests.</Text> : null}
+      {helpItems.map((item) => (
+        <WorkRow key={item.id} item={item} selected={selectedId === item.id} onPress={() => openItem(item.id)} />
+      ))}
       <Text style={styles.section}>Open</Text>
-      {openItems.length === 0 && !error ? <Text style={styles.empty}>No open work is assigned.</Text> : null}
+      {loaded && openItems.length === 0 && !error ? <Text style={styles.empty}>No other open work in this group.</Text> : null}
       {openItems.map((item) => (
         <WorkRow key={item.id} item={item} selected={selectedId === item.id} onPress={() => openItem(item.id)} />
       ))}
       <Text style={styles.section}>Waiting to claim</Text>
-      {waiting.length === 0 && !error ? <Text style={styles.empty}>No work is waiting to be claimed.</Text> : null}
+      {loaded && waiting.length === 0 && !error ? <Text style={styles.empty}>No work is waiting to be claimed.</Text> : null}
       {waiting.map((item) => (
         <View key={item.id} style={[styles.card, selectedId === item.id && styles.selected]}>
           <Pressable onPress={() => openItem(item.id)}>
             <Text style={styles.title}>{item.title}</Text>
             {publishedOn(item.publishedAt) ? <Text style={styles.timing}>Published {publishedOn(item.publishedAt)}</Text> : null}
             {item.timing ? <Text style={styles.timing}>{item.timing}</Text> : null}
+            {stepLine(item.stepsDone, item.stepsTotal) ? <Text style={styles.timing}>{stepLine(item.stepsDone, item.stepsTotal)}</Text> : null}
             {item.detail ? <Text style={styles.detail}>{item.detail}</Text> : null}
           </Pressable>
           <Pressable onPress={() => void claim(item.id)} disabled={Boolean(busyId)} style={styles.claim}>
@@ -222,6 +172,7 @@ function WorkRow({ item, selected, onPress }: { item: WorkItem; selected: boolea
       {item.assignee ? <Text style={styles.timing}>{item.assignee}</Text> : null}
       {publishedOn(item.publishedAt) ? <Text style={styles.timing}>Published {publishedOn(item.publishedAt)}</Text> : null}
       {item.timing ? <Text style={styles.timing}>{item.timing}</Text> : null}
+      {stepLine(item.stepsDone, item.stepsTotal) ? <Text style={styles.timing}>{stepLine(item.stepsDone, item.stepsTotal)}</Text> : null}
       {item.detail ? <Text style={styles.detail}>{item.detail}</Text> : null}
     </Pressable>
   );

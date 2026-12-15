@@ -8,7 +8,7 @@ import { timingLabel } from '@/lib/work-items';
 import { assignableUserWhere, canPostWork } from '@/lib/work-item-access';
 import { formatPhoneForDisplay } from '@/lib/phone-utils';
 import { hiddenReleaseCheckWork } from '@/lib/release-check-cleanup';
-import { assignedToUser } from '@/lib/work-assignees';
+import { assignedToUser, hasAssignee } from '@/lib/work-assignees';
 
 const ROLE_LABEL: Record<string, string> = {
   TTO: 'Overseer',
@@ -78,7 +78,16 @@ export async function GET(request: NextRequest) {
         { assigneeRows: { some: {} } },
       ],
     };
-    const [work, available, assigned, closed, teammates, teams, groups] = await Promise.all([
+    const groupWhere = {
+      constructionGroupId: groupId,
+      status: 'OPEN' as const,
+      ...hiddenReleaseCheckWork,
+      OR: [
+        { timingKind: { not: 'PROCESS' as const } },
+        { processTemplateId: { not: null } },
+      ],
+    };
+    const [work, available, assigned, groupOpen, closed, teammates, teams, groups] = await Promise.all([
       prisma.workItem.findMany({
         where: { constructionGroupId: groupId, status: 'OPEN', ...hiddenReleaseCheckWork, ...assignedToUser(user.id) },
         orderBy: [{ dueOn: 'asc' }, { createdAt: 'desc' }],
@@ -99,6 +108,25 @@ export async function GET(request: NextRequest) {
             select: workSelect,
           })
         : Promise.resolve([]),
+      prisma.workItem.findMany({
+        where: groupWhere,
+        orderBy: [{ dueOn: 'asc' }, { createdAt: 'desc' }],
+        take: 300,
+        select: {
+          ...workSelect,
+          claimable: true,
+          assigneeId: true,
+          assigneeRows: {
+            orderBy: { assignedAt: 'asc' as const },
+            select: { userId: true, user: { select: { name: true, email: true } } },
+          },
+          notes: {
+            where: { kind: 'HELP' as const, parentId: null, resolvedAt: null },
+            select: { id: true },
+            take: 1,
+          },
+        },
+      }),
       prisma.workItem.findMany({
         where: {
           constructionGroupId: groupId,
@@ -223,6 +251,12 @@ export async function GET(request: NextRequest) {
         email: person.email,
       })),
       available: available.map(mapWork),
+      groupOpen: groupOpen.map((item) => ({
+        ...mapWork(item),
+        claimable: item.claimable,
+        unassigned: !hasAssignee(item),
+        helpRequested: item.notes.length > 0,
+      })),
       people,
       directory: {
         constructionGroup: sections.constructionGroup,

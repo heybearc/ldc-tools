@@ -18,6 +18,7 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import { ChatStatusButton } from '@/components/ChatStatusButton';
 import { GifSearch } from '@/components/GifSearch';
 import { useScreenMenu } from '@/components/ScreenMenu';
 import { ApiError, apiRequest } from '@/lib/api';
@@ -25,15 +26,17 @@ import { useAuth } from '@/lib/auth';
 import { publishChatUnread, unreadTotal } from '@/lib/chat-badge';
 import { splitChatLinks } from '@/lib/chat-links';
 import { formatChatWhen, receiptLine } from '@/lib/chat-time';
+import { presenceColor, type ChatPresence } from '@/lib/presence';
 import { setAppBadge } from '@/lib/push';
 
-type Person = { id: string; name: string | null; email: string };
+type Person = { id: string; name: string | null; email: string; presence?: ChatPresence | null };
 type Channel = {
   id: string;
   kind?: 'TEAM' | 'DIRECT';
   title: string;
   unread: number;
   archived?: boolean;
+  presence?: ChatPresence | null;
   latest: { body: string } | null;
 };
 type ManagedArchive = {
@@ -88,8 +91,9 @@ export function ChatPane() {
   const { apiBase, token, signOut } = useAuth();
   const { width } = useWindowDimensions();
   const compact = width < 700;
-  const listWidth = compact ? Math.max(136, Math.round(width * 0.38)) : 300;
+  const listWidth = compact ? Math.max(104, Math.round(width * 0.38)) : 300;
   const [channels, setChannels] = useState<Channel[]>([]);
+  const [self, setSelf] = useState<ChatPresence | null>(null);
   const [canManage, setCanManage] = useState(false);
   const [showArchive, setShowArchive] = useState(false);
   const [managed, setManaged] = useState<ManagedArchive[]>([]);
@@ -115,7 +119,6 @@ export function ChatPane() {
   const stickToEnd = useRef(true);
   const screenRef = useRef<View>(null);
   const keyboardInsetRef = useRef(0);
-  const openedOnce = useRef(false);
   useScreenMenu([
     { label: 'New chat', onPress: () => setPickerOpen(true) },
     { label: showArchive ? 'Active chats' : 'Archive', onPress: () => setShowArchive((open) => !open) },
@@ -132,12 +135,13 @@ export function ChatPane() {
   const loadChannels = useCallback(async () => {
     if (!token) return;
     try {
-      const body = await apiRequest<{ channels: Channel[]; teammates: Person[]; canManage?: boolean }>(apiBase, '/api/v1/mobile/chat', {
+      const body = await apiRequest<{ channels: Channel[]; teammates: Person[]; canManage?: boolean; self?: ChatPresence | null }>(apiBase, '/api/v1/mobile/chat', {
         token,
         action: 'Could not load chat',
       });
       const nextChannels = body.channels || [];
       setChannels(nextChannels);
+      setSelf(body.self || null);
       setCanManage(Boolean(body.canManage));
       const total = unreadTotal(nextChannels.filter((channel) => !channel.archived));
       publishChatUnread(total);
@@ -192,7 +196,7 @@ export function ChatPane() {
         return changed ? merged : next;
       });
       if (requestId !== messageRequest.current) return;
-      if (incoming.length > 0) newest.current = incoming[incoming.length - 1].createdAt;
+      if (incoming.length > 0) newest.current = incoming[incoming.length - 1].createdAt || null;
       if (holdUnread.current === channelId) return;
       const generation = readGeneration.current;
       await apiRequest(apiBase, `/api/v1/mobile/chat/channels/${channelId}/read`, {
@@ -228,6 +232,14 @@ export function ChatPane() {
   useFocusEffect(useCallback(() => {
     void loadChannels();
   }, [loadChannels]));
+
+  useEffect(() => {
+    if (!appActive) return;
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') void loadChannels();
+    }, 20000);
+    return () => clearInterval(timer);
+  }, [appActive, loadChannels]);
 
   useEffect(() => {
     if (!showArchive || !canManage || !token) return;
@@ -503,13 +515,6 @@ export function ChatPane() {
   }
 
   const selected = channels.find((channel) => channel.id === selectedId) || null;
-  useEffect(() => {
-    if (openedOnce.current || selectedId) return;
-    const first = channels.find((channel) => !channel.archived);
-    if (!first) return;
-    openedOnce.current = true;
-    setSelectedId(first.id);
-  }, [channels, selectedId]);
   const manageArchive = showArchive && canManage;
   const listed = channels.filter((channel) => (showArchive ? Boolean(channel.archived) : !channel.archived));
   const archivedUnread = channels.reduce((sum, channel) => sum + (channel.archived ? channel.unread : 0), 0);
@@ -529,7 +534,16 @@ export function ChatPane() {
           ListHeaderComponent={(
             <View>
               <View style={styles.archiveBar}>
-                <Text style={styles.listTitle}>{showArchive ? 'Archive' : 'Chats'}</Text>
+                <View style={styles.statusRow}>
+                  <Text style={styles.listTitle}>{showArchive ? 'Archive' : 'Chats'}</Text>
+                  <ChatStatusButton
+                    apiBase={apiBase}
+                    token={token}
+                    self={self}
+                    onChange={setSelf}
+                    onUnauthorized={() => { void signOut(); }}
+                  />
+                </View>
                 {compact ? null : (
                 <Pressable onPress={() => setShowArchive((open) => !open)} style={styles.readToggle}>
                   <Text style={styles.readToggleText}>
@@ -569,6 +583,7 @@ export function ChatPane() {
             <View style={[styles.channel, compact && styles.channelCompact, item.id === selectedId && styles.channelSelected]}>
               <Pressable onPress={() => openChannel(item.id)} style={styles.channelMain}>
                 <View style={styles.channelRow}>
+                  {item.presence ? <View style={[styles.presenceDot, { backgroundColor: presenceColor(item.presence.state) }]} /> : null}
                   <Text style={styles.channelTitle} numberOfLines={1}>{item.title}</Text>
                   {item.unread > 0 ? <Text style={styles.unread}>{item.unread}</Text> : null}
                 </View>
@@ -611,7 +626,10 @@ export function ChatPane() {
                   <ScrollView style={styles.pickerList} nestedScrollEnabled keyboardShouldPersistTaps="handled">
                     {shownTeammates.map((person) => (
                       <Pressable key={person.id} onPress={() => void openDirect(person.id)} style={styles.person}>
-                        <Text style={styles.personText}>{personName(person)}</Text>
+                        <View style={styles.personLine}>
+                          {person.presence ? <View style={[styles.presenceDot, { backgroundColor: presenceColor(person.presence.state) }]} /> : null}
+                          <Text style={styles.personText}>{personName(person)}</Text>
+                        </View>
                       </Pressable>
                     ))}
                     {needle && shownTeammates.length === 0 ? <Text style={styles.empty}>No one matches.</Text> : null}
@@ -633,7 +651,17 @@ export function ChatPane() {
           {selected ? (
           <View style={styles.backBar}>
             <View style={styles.threadTitleRow}>
-              <Text style={styles.channelTitle} numberOfLines={1}>{selected?.title || 'Chat'}</Text>
+              <View style={styles.threadName}>
+                <Text style={styles.channelTitle} numberOfLines={1}>{selected?.title || 'Chat'}</Text>
+                {selected.presence ? (
+                  <Text style={styles.statusLine} numberOfLines={1}>
+                    {selected.presence.label}{selected.presence.message ? ` · ${selected.presence.message}` : ''}
+                  </Text>
+                ) : null}
+              </View>
+              <Pressable onPress={() => void setReadState(selected.id, selected.unread === 0)}>
+                <Text style={styles.readToggleText}>{selected.unread > 0 ? 'Mark read' : 'Mark unread'}</Text>
+              </Pressable>
               {selected ? (
                 <Pressable onPress={() => void (selected.archived ? restoreChannel(selected.id) : archiveChannel(selected.id))}>
                   <Text style={styles.readToggleText}>{selected.archived ? 'Restore' : 'Archive'}</Text>
@@ -720,6 +748,12 @@ export function ChatPane() {
                 ))}
               </View>
             ) : null}
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={selected ? `Message ${selected.title}` : 'Message'}
+              style={styles.input}
+            />
             <View style={styles.composerRow}>
             <Pressable onPress={() => setEmojiOpen((open) => !open)} style={styles.tool}><Text style={styles.emojiText}>😀</Text></Pressable>
             <Pressable
@@ -731,12 +765,7 @@ export function ChatPane() {
             >
               <Text style={styles.toolText}>GIF</Text>
             </Pressable>
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              placeholder={selected ? `Message ${selected.title}` : 'Message'}
-              style={styles.input}
-            />
+            <View style={styles.composerSpacer} />
             <Pressable onPress={() => void send()} disabled={sending || (!draft.trim() && !picture)} style={styles.send}>
               {sending ? <ActivityIndicator color="#fff" /> : <Text style={styles.sendText}>Send</Text>}
             </Pressable>
@@ -758,10 +787,15 @@ const styles = StyleSheet.create({
   error: { color: '#b91c1c', padding: 12 },
   empty: { color: '#6b7280', padding: 16 },
   listTitle: { fontSize: 13, fontWeight: '700', color: '#6b7280' },
-  archiveBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 16 },
+  archiveBar: { paddingHorizontal: 12, paddingTop: 12, gap: 8 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  presenceDot: { width: 8, height: 8, borderRadius: 4 },
+  statusLine: { color: '#4b5563', fontSize: 12, fontWeight: '600' },
+  threadName: { flex: 1 },
+  personLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   archivePerson: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   deleteText: { color: '#b91c1c', fontSize: 12, fontWeight: '700' },
-  threadTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  threadTitleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   heading: { fontSize: 13, fontWeight: '700', color: '#6b7280', marginBottom: 8 },
   people: { padding: 16, gap: 8 },
   newChat: { backgroundColor: '#0f172a', borderRadius: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
@@ -798,6 +832,7 @@ const styles = StyleSheet.create({
   mineLink: { color: '#fff' },
   composer: { gap: 8, padding: 12, backgroundColor: '#fff' },
   composerRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  composerSpacer: { flex: 1 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   previewImage: { width: 72, height: 72, borderRadius: 8 },
   emojiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
@@ -805,7 +840,7 @@ const styles = StyleSheet.create({
   emojiText: { fontSize: 20 },
   tool: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   toolText: { color: '#1e40af', fontWeight: '700' },
-  chatImage: { width: 180, height: 120, borderRadius: 8, marginBottom: 6 },
+  chatImage: { width: '100%', maxWidth: 180, aspectRatio: 1.5, borderRadius: 8, marginBottom: 6 },
   input: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 12, backgroundColor: '#fff' },
   send: { minHeight: 44, minWidth: 72, borderRadius: 8, backgroundColor: '#1e40af', alignItems: 'center', justifyContent: 'center' },
   sendText: { color: '#fff', fontWeight: '700' },

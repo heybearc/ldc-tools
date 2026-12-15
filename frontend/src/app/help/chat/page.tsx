@@ -34,12 +34,17 @@ export default async function ChatHelpPage() {
 
           <h2>Team chat</h2>
           <p>
-            Open Chat. Your conversations stay in the list on the left, and the messages open on the right. The message box stays at the bottom. A sent message shows the day and time, then Delivered, and Seen after the other person opens it. Choose GIF to search for a picture instead of picking a file from this computer. A web address in a message is a link. Pasting a linked title keeps the address with the title. A message there goes to the Personnel team in this construction group. On a phone, the list stays up until you choose a conversation. The phone app has the same team room and direct messages. Type a message and choose Send. Choose Mark unread to keep a conversation marked until you are ready, or Mark read to clear it. The Chat link shows how many conversations are still unread. The phone app can also show an alert, a badge, and a sound for a new chat message, an announcement, or work that is available to claim. Allow alerts when the phone asks.
+            Open Chat. Your conversations stay in the list on the left, and the messages open on the right. Choosing a conversation marks it read. The message box stays at the bottom. A sent message shows the day and time, then Delivered, and Seen after the other person opens it. Choose GIF to search for a picture instead of picking a file from this computer. A web address in a message is a link. Pasting a linked title keeps the address with the title. A message there goes to the Personnel team in this construction group. On a phone, the list stays beside the conversation, and it is not marked read until you choose it. The phone app has the same team room and direct messages. Type a message and choose Send. Choose Mark unread to keep a conversation marked until you are ready, or Mark read to clear it. The Chat link shows how many conversations are still unread. The phone app can also show an alert, a badge, and a sound for a new chat message, an announcement, or work that is available to claim. Allow alerts when the phone asks.
           </p>
 
           <h2>Archive and delete</h2>
           <p>
             Choose Archive to take a conversation off your list. It stays available under Archive, and Restore puts it back. A new chat with that person also brings it back. Admins can open Archive to see who filed a conversation away, restore it for them, or delete the chat for everyone. Delete removes the messages. Team chat comes back as an empty room.
+          </p>
+
+          <h2>Status</h2>
+          <p>
+            Each person has a status on their direct message. Automatic and Available show Available while they are signed in on the site or the phone app, and Working while a task they started is still open. Away starts after they leave, then Offline. They can also choose Available, Away, Busy, Do not disturb, Be right back, or Appear offline, and add a short note. Do not disturb holds the chat alert. The status clears back to Offline when they are signed out.
           </p>
 
           <h2>A direct message</h2>

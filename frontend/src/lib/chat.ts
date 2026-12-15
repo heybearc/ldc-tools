@@ -1,3 +1,4 @@
+import { omitDoNotDisturb } from '@/lib/chat-presence';
 import { prisma } from '@/lib/prisma';
 import { personnelInGroup } from '@/lib/project-personnel';
 import { sendChatPush } from '@/lib/web-push';
@@ -201,6 +202,7 @@ export async function notifyChannel(input: {
     const blocked = new Set(blocks.map((row) => row.userId));
     userIds = userIds.filter((id) => !blocked.has(id));
   }
+  userIds = await omitDoNotDisturb(input.constructionGroupId, userIds);
   await sendChatPush({
     userIds,
     excludeUserId: input.authorId,

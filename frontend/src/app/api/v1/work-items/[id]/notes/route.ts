@@ -3,8 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { canAccessCG, getCGScope } from '@/lib/cg-scope';
-import { sendWorkHelpEmail } from '@/lib/work-completion-email';
-import { canEmailAddress } from '@/lib/reachable-email';
+import { addWorkNote } from '@/lib/work-notes';
 
 export async function POST(
   request: NextRequest,
@@ -43,88 +42,24 @@ export async function POST(
     }
 
     const parentId = typeof body.parentId === 'string' && body.parentId ? body.parentId : null;
-    if (parentId) {
-      const parent = await prisma.workNote.findFirst({
-        where: { id: parentId, workItemId: item.id, kind: 'HELP', parentId: null },
-        select: { id: true },
-      });
-      if (!parent) {
-        return NextResponse.json({ error: 'That help request was not found' }, { status: 400 });
-      }
-    }
-
-    const note = await prisma.workNote.create({
-      data: {
-        workItemId: item.id,
-        authorId: session.user.id,
-        parentId,
-        kind: parentId ? 'NOTE' : kind,
-        body: text,
-      },
-      include: { author: { select: { id: true, name: true, email: true } } },
+    const saved = await addWorkNote({
+      item,
+      authorId: session.user.id,
+      authorName: session.user.name || null,
+      authorEmail: session.user.email || null,
+      text,
+      kind,
+      parentId,
+      sendEmail: body.email !== false,
     });
-
-    let notified = 0;
-    if (!parentId && kind === 'HELP' && body.email !== false) {
-      try {
-        const [contacts, volunteers] = await Promise.all([
-          prisma.personnelContact.findMany({
-            where: {
-              constructionGroupId: item.constructionGroupId,
-              isActive: true,
-              endDate: null,
-              role: { in: ['PC', 'PCA'] },
-            },
-            select: { user: { select: { email: true } } },
-          }),
-          prisma.volunteerRole.findMany({
-            where: {
-              isActive: true,
-              endDate: null,
-              roleCode: { in: ['PC', 'PCA'] },
-              volunteer: { isActive: true, constructionGroupId: item.constructionGroupId },
-            },
-            select: {
-              volunteer: {
-                select: {
-                  emailJw: true,
-                  emailPersonal: true,
-                  user: { select: { email: true } },
-                },
-              },
-            },
-          }),
-        ]);
-        const emails = new Set<string>();
-        const addEmail = (email: string | null | undefined) => {
-          if (canEmailAddress(email)) emails.add(email as string);
-        };
-        for (const contact of contacts) addEmail(contact.user.email);
-        for (const role of volunteers) {
-          addEmail(role.volunteer.user?.email);
-          addEmail(role.volunteer.emailJw);
-          addEmail(role.volunteer.emailPersonal);
-        }
-        if (session.user.email) emails.delete(session.user.email);
-        notified = await sendWorkHelpEmail({
-          to: Array.from(emails),
-          title: item.title,
-          detail: item.detail,
-          message: text,
-          askedByName: session.user.name || note.author.name || 'Someone',
-        });
-      } catch (emailError) {
-        console.error('Work help email failed:', emailError);
-      }
-    }
-
+    if ('error' in saved) return NextResponse.json({ error: saved.error }, { status: saved.status });
     return NextResponse.json({
-      id: note.id,
-      kind: note.kind,
-      body: note.body,
-      createdAt: note.createdAt.toISOString(),
-      author: note.author,
-      notified,
+      id: saved.note.id,
+      kind: saved.note.kind,
+      body: saved.note.body,
+      createdAt: saved.note.createdAt,
+      author: saved.note.author,
+      notified: saved.note.notified,
     }, { status: 201 });
   } catch (error) {
     console.error('Add work note error:', error);

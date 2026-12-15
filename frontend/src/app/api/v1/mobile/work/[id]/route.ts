@@ -45,6 +45,18 @@ export async function GET(
         startedAt: true,
         project: { select: { name: true } },
         steps: { orderBy: { position: 'asc' }, select: stepSelect },
+        notes: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            parentId: true,
+            kind: true,
+            body: true,
+            resolvedAt: true,
+            createdAt: true,
+            author: { select: { id: true, name: true, email: true } },
+          },
+        },
       },
     });
     if (!item) return NextResponse.json({ error: 'Work item not found' }, { status: 404 });
@@ -72,6 +84,15 @@ export async function GET(
         referenceUrl: step.referenceUrl,
         done: step.done,
         images: step.images.map((image) => ({ id: image.id })),
+      })),
+      notes: item.notes.map((note) => ({
+        id: note.id,
+        parentId: note.parentId,
+        kind: note.kind,
+        body: note.body,
+        resolvedAt: note.resolvedAt?.toISOString() || null,
+        createdAt: note.createdAt.toISOString(),
+        author: note.author,
       })),
     });
   } catch (error) {

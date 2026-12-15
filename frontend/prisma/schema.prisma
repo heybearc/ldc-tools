@@ -93,6 +93,7 @@ model User {
   expoPushTokens        ExpoPushToken[]
   chatBlocksMade      ChatBlock[] @relation("ChatBlocksMade")
   chatBlocksReceived  ChatBlock[] @relation("ChatBlocksReceived")
+  chatPresence        ChatPresence?
   referenceLinks      ReferenceLink[]
   referenceFiles      ReferenceFile[]
 }
@@ -1385,6 +1386,28 @@ model ChatBlock {
   @@unique([userId, blockedUserId])
   @@index([blockedUserId])
   @@map("chat_blocks")
+}
+
+enum ChatPresenceChoice {
+  AUTO
+  AVAILABLE
+  AWAY
+  BUSY
+  DO_NOT_DISTURB
+  BE_RIGHT_BACK
+  OFFLINE
+}
+
+model ChatPresence {
+  userId       String              @id
+  choice       ChatPresenceChoice  @default(AUTO)
+  message      String?
+  lastActiveAt DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("chat_presence")
 }
 
 model ChatPushSubscription {

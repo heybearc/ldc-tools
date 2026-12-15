@@ -44,6 +44,9 @@ export type WorkItem = {
   assignee?: string;
   stepsDone?: number;
   stepsTotal?: number;
+  claimable?: boolean;
+  unassigned?: boolean;
+  helpRequested?: boolean;
 };
 
 export type Teammate = { id: string; name: string; email: string };
@@ -56,6 +59,7 @@ export type Home = {
   closed?: WorkItem[];
   teammates?: Teammate[];
   available?: WorkItem[];
+  groupOpen?: WorkItem[];
   people?: Person[];
   directory?: Directory;
 };

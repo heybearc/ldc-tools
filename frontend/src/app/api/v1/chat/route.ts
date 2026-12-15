@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { getCGScope } from '@/lib/cg-scope';
 import { archivedChannelIds, chatPeople, ensureTeamChannel, userCanManageChats } from '@/lib/chat';
+import { presenceForUsers, touchPresence } from '@/lib/chat-presence';
 import { getPushConfig } from '@/lib/web-push';
 
 export async function GET() {
@@ -37,10 +38,19 @@ export async function GET() {
       userCanManageChats(session.user.id),
     ]);
 
+    await touchPresence(session.user.id);
     const readAt = new Map(reads.map((read) => [read.channelId, read.readAt]));
     const visible = channels.filter((channel) => (
       channel.kind === 'TEAM' || channel.directKey.split(':').includes(session.user.id)
     ));
+    const otherIds = visible.map((channel) => (
+      channel.kind === 'DIRECT' ? channel.directKey.split(':').find((id) => id !== session.user.id) || '' : ''
+    ));
+    const presence = await presenceForUsers(groupId, [
+      session.user.id,
+      ...teammates.map((person) => person.id),
+      ...otherIds,
+    ]);
     const unreadCounts = await Promise.all(visible.map(async (channel) => {
       const since = readAt.get(channel.id);
       return prisma.chatMessage.count({
@@ -55,8 +65,12 @@ export async function GET() {
     return NextResponse.json({
       currentUserId: session.user.id,
       canManage,
+      self: presence.get(session.user.id) || null,
       vapidPublicKey: push.publicKey,
-      teammates: teammates.filter((person) => person.id !== session.user.id),
+      teammates: teammates.filter((person) => person.id !== session.user.id).map((person) => ({
+        ...person,
+        presence: presence.get(person.id) || null,
+      })),
       channels: visible.map((channel, index) => {
         const otherId = channel.kind === 'DIRECT'
           ? channel.directKey.split(':').find((id) => id !== session.user.id) || null
@@ -69,6 +83,7 @@ export async function GET() {
           archived: archivedIds.has(channel.id),
           title: channel.kind === 'TEAM' ? 'Team chat' : (other?.name || other?.email || 'Direct message'),
           otherUserId: otherId,
+          presence: otherId ? presence.get(otherId) || null : null,
           unread: unreadCounts[index] || 0,
           latest: latest ? {
             body: latest.body,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { Field, PrimaryButton, Choice } from '@/components/fields';
 import { ApiError, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
@@ -12,6 +13,16 @@ type Step = {
   referenceUrl: string | null;
   done: boolean;
   images?: Array<{ id: string }>;
+};
+
+type Note = {
+  id: string;
+  parentId: string | null;
+  kind: 'NOTE' | 'HELP';
+  body: string;
+  resolvedAt: string | null;
+  createdAt: string;
+  author: { id: string; name: string | null; email: string };
 };
 
 type WorkDetail = {
@@ -28,6 +39,7 @@ type WorkDetail = {
   available: boolean;
   mine: boolean;
   steps: Step[];
+  notes?: Note[];
 };
 
 function StepPicture({ apiBase, token, imageId }: { apiBase: string; token: string | null; imageId: string }) {
@@ -54,6 +66,9 @@ export function WorkDetail({ id }: { id: string }) {
   const [item, setItem] = useState<WorkDetail | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [note, setNote] = useState('');
+  const [noteKind, setNoteKind] = useState<'NOTE' | 'HELP'>('NOTE');
+  const [replyTo, setReplyTo] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -113,7 +128,7 @@ export function WorkDetail({ id }: { id: string }) {
     : (item?.steps.filter((step) => step.done).length || 0);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {item ? (
         <View style={styles.card}>
@@ -199,6 +214,64 @@ export function WorkDetail({ id }: { id: string }) {
           ) : (
             <Text style={styles.detail}>{item.status === 'DONE' ? 'This work is finished.' : 'This work is not assigned to you.'}</Text>
           )}
+          <View style={styles.steps}>
+            <Text style={styles.stepHeading}>Notes and help</Text>
+            {(item.notes || []).filter((entry) => !entry.parentId).map((entry) => {
+              const replies = (item.notes || []).filter((reply) => reply.parentId === entry.id);
+              return (
+                <View key={entry.id} style={styles.note}>
+                  <Text style={styles.timing}>{entry.kind === 'HELP' ? 'Help requested' : 'Note'} · {entry.author.name || entry.author.email}</Text>
+                  <Text style={styles.detail}>{entry.body}</Text>
+                  {entry.resolvedAt ? <Text style={styles.timing}>Resolved</Text> : null}
+                  {entry.kind === 'HELP' && !entry.resolvedAt ? (
+                    <View style={styles.noteActions}>
+                      <Pressable onPress={() => { setReplyTo(entry.id); setNoteKind('NOTE'); }}>
+                        <Text style={styles.link}>Reply</Text>
+                      </Pressable>
+                      {item.canRun ? (
+                        <Pressable onPress={() => void run('Could not resolve the help request', `/api/v1/mobile/work/${id}/notes/${entry.id}`, {
+                          method: 'PATCH',
+                          body: { resolved: true },
+                        })}
+                        >
+                          <Text style={styles.link}>Resolve</Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  ) : null}
+                  {replies.map((reply) => (
+                    <Text key={reply.id} style={styles.reply}>{reply.author.name || reply.author.email}: {reply.body}</Text>
+                  ))}
+                </View>
+              );
+            })}
+            {(item.notes || []).length === 0 ? <Text style={styles.detail}>No notes yet.</Text> : null}
+            {replyTo ? <Text style={styles.timing}>Reply to the help request.</Text> : null}
+            <Field label={replyTo ? 'Reply' : 'Note'} value={note} onChangeText={setNote} multiline />
+            {!replyTo ? (
+              <View style={styles.noteActions}>
+                <Choice label="Note" selected={noteKind === 'NOTE'} onPress={() => setNoteKind('NOTE')} />
+                <Choice label="Ask for help" selected={noteKind === 'HELP'} onPress={() => setNoteKind('HELP')} />
+              </View>
+            ) : (
+              <Pressable onPress={() => setReplyTo(null)}><Text style={styles.link}>Cancel reply</Text></Pressable>
+            )}
+            <PrimaryButton
+              label={busy === 'Could not save the note' ? 'Saving…' : 'Save note'}
+              disabled={!note.trim() || Boolean(busy)}
+              onPress={() => {
+                const text = note.trim();
+                if (!text) return;
+                setNote('');
+                const parentId = replyTo;
+                setReplyTo(null);
+                void run('Could not save the note', `/api/v1/mobile/work/${id}/notes`, {
+                  method: 'POST',
+                  body: { body: text, kind: parentId ? 'NOTE' : noteKind, parentId },
+                });
+              }}
+            />
+          </View>
         </View>
       ) : null}
     </ScrollView>
@@ -217,6 +290,9 @@ const styles = StyleSheet.create({
   link: { color: '#1e40af', fontWeight: '600' },
   steps: { gap: 10, marginTop: 8 },
   stepHeading: { fontSize: 15, fontWeight: '700', color: '#111827' },
+  note: { gap: 4, paddingTop: 6 },
+  noteActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center' },
+  reply: { color: '#374151', fontSize: 15, marginLeft: 12 },
   step: { gap: 2, minHeight: 44 },
   stepToggle: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   stepBody: { flex: 1, gap: 2 },

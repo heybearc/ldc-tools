@@ -8,11 +8,13 @@ import { userError } from '@/lib/user-error';
 import { currentScrollY, keepScroll } from '@/lib/keep-scroll';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
 import { ChatComposerTools, readPicture } from '@/components/ChatComposerTools';
+import { ChatStatusControl, presenceDotClass, type ChatPresence } from '@/components/ChatStatusControl';
 
 interface Person {
   id: string;
   name: string | null;
   email: string;
+  presence?: ChatPresence | null;
 }
 
 interface Channel {
@@ -20,6 +22,7 @@ interface Channel {
   kind: 'TEAM' | 'DIRECT';
   title: string;
   otherUserId: string | null;
+  presence?: ChatPresence | null;
   unread: number;
   archived?: boolean;
   latest: { body: string; createdAt: string; authorName: string } | null;
@@ -136,6 +139,7 @@ function ChatScreen() {
   const [showArchive, setShowArchive] = useState(false);
   const [managed, setManaged] = useState<ManagedArchive[]>([]);
   const [teammates, setTeammates] = useState<Person[]>([]);
+  const [self, setSelf] = useState<ChatPresence | null>(null);
   const [vapid, setVapid] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(requested);
   const [rowMenu, setRowMenu] = useState<string | null>(null);
@@ -171,6 +175,7 @@ function ChatScreen() {
       setCanManage(Boolean(body.canManage));
       publishUnread(nextChannels);
       setTeammates(body.teammates || []);
+      setSelf(body.self || null);
       setVapid(body.vapidPublicKey || null);
       const wide = window.matchMedia('(min-width: 768px)').matches;
       setSelectedId((current) => current || (wide ? body.channels?.[0]?.id || null : null));
@@ -606,6 +611,7 @@ function ChatScreen() {
           <h1 className="text-lg font-semibold tracking-tight text-slate-900">Chat</h1>
           <p className="truncate text-xs text-slate-500">Personnel team</p>
         </div>
+        <ChatStatusControl self={self} onChange={setSelf} />
         <button
           type="button"
           onClick={notificationsOn ? disableNotifications : enableNotifications}
@@ -675,8 +681,9 @@ function ChatScreen() {
                           onClick={() => void openDirect(person.id)}
                           className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-900 hover:bg-slate-50 min-h-[44px]"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
                             {initials(personName(person))}
+                            <span className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${presenceDotClass(person.presence?.state)}`} />
                           </span>
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{personName(person)}</span>
@@ -759,8 +766,9 @@ function ChatScreen() {
                     onClick={() => openChannel(channel.id)}
                     className={`flex min-h-[64px] flex-1 items-center gap-3 px-3 py-2 text-left ${selectedId === channel.id ? 'bg-white' : 'hover:bg-white/70'}`}
                   >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${channel.kind === 'TEAM' ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                    <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${channel.kind === 'TEAM' ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
                       {channel.kind === 'TEAM' ? 'All' : initials(channel.title)}
+                      {channel.presence ? <span className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${presenceDotClass(channel.presence.state)}`} /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
@@ -826,14 +834,15 @@ function ChatScreen() {
               Chats
             </button>
             {selected && (
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${selected.kind === 'TEAM' ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
+              <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${selected.kind === 'TEAM' ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
                 {selected.kind === 'TEAM' ? 'All' : initials(selected.title)}
+                {selected.presence ? <span className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${presenceDotClass(selected.presence.state)}`} /> : null}
               </span>
             )}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-slate-900">{selected?.title || 'Chat'}</span>
               <span className="block text-xs font-normal text-slate-500">
-                {selected?.kind === 'TEAM' ? 'Personnel team' : selected ? 'Direct message' : 'Choose a conversation'}
+                {selected?.kind === 'TEAM' ? 'Personnel team' : selected?.presence ? `${selected.presence.label}${selected.presence.message ? ` · ${selected.presence.message}` : ''}` : selected ? 'Direct message' : 'Choose a conversation'}
               </span>
             </span>
             {selected && (
