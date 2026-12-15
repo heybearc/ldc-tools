@@ -41,7 +41,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "versionCode": 31
+      "versionCode": 32
     },
     "plugins": [
       "expo-router",
