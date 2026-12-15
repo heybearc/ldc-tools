@@ -1,8 +1,8 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-12-13  
+**Last updated:** 2026-12-15  
 **Current phase:** Region work queue  
-**Status:** v1.61.1 is LIVE (`792d33b`). `main` is `25e9e61` (v1.62.0 notes, no tag). STANDBY blue has the chat work through `1a3d410` and not the version commit. `/ship` stopped on the iOS asset catalog. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
+**Status:** v1.62.0 is LIVE (`7911ca8`, blue CT133). STANDBY green has the phone Work tab and side-by-side chat (`59b9c2d`). TestFlight 29 and Play internal 32 are uploaded. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
 
 ---
 
@@ -59,6 +59,7 @@
 - [x] `/ship /sync` v1.61.1 (`792d33b`). Both colors at that commit. Site behavior unchanged.
 - [x] My Work stays on My Work, finished items no longer look open, Finish replaces the Finished action, and a Custom month can name its due day (`2a44da0`, `7f3398d`, `77e394e`). On STANDBY with the later chat deploy.
 - [x] `/ship /sync` v1.62.0 (`7911ca8`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 27. Android version code 30. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.62.0
+- [x] Phone Work tab, Menu, and chat beside the thread (`59b9c2d`). STANDBY green only. iOS build 29. Android version code 32. No traffic switch.
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -147,7 +148,7 @@ Done when a new trade or crew person shows on the directory and does not appear 
 
 Volunteer roster, congregation assignment, budget, crew-to-project assignment, the hierarchy editor, a separate calendar, and logins for directory contacts who are not Personnel.
 
-The store app is a separate Expo project in `mobile/`. It signs in with the same email and password. My Work lists assigned tasks. Available lists claimable work with no assignee, and Claim assigns it. The directory opens on Construction group, Personnel, Ancillary, or a trade team and then a crew. A person opens a profile with photo, email, and phone. Email opens mail. Phone can call or text. On a tablet, My Work and the directory sit side by side. Team chat notifications on the website stay browser push. The app icon is the LDC Tools logo. iOS needs the Apple Developer Program.
+The store app is a separate Expo project in `mobile/`. It signs in with the same email and password. Tabs are My Work, Work, Chat, Directory, and Account. Work lists this group's tasks and claimable work. Menu opens Projects, References, Processes, Trade teams, Feedback, and Help. Chat keeps the channel list beside the thread. On a tablet, Work keeps the list beside the open task. The directory opens on Construction group, Personnel, Ancillary, or a trade team and then a crew. A person opens a profile with photo, email, and phone. Email opens mail. Phone can call or text. Team chat notifications on the website stay browser push. The app icon is the LDC Tools logo. iOS needs the Apple Developer Program.
 
 ## Prioritized Backlog
 

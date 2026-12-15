@@ -1,21 +1,23 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-14  
+**Last updated:** 2026-12-15  
 **Current branch:** main  
-**Working on:** v1.62.0 is live and both colors are synced. Hub dates stay paused.
+**Working on:** Phone Work tab and side-by-side chat are on STANDBY. Hub dates stay paused. App Store stays unreleased.
 
 ---
 
 ## Current Task
-`main` is `7911ca8`. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.62.0. LIVE blue CT133 `10.92.3.34` is healthy. STANDBY green CT135 `10.92.3.25` is healthy and on the same commit. HAProxy backend is blue. iOS build 27 is uploaded to TestFlight. Android version code 30 is on the Play internal track. The iOS archive covers iPhone and iPad. Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
+`main` is `bb040d0`. LIVE is still v1.62.0 blue CT133 `10.92.3.34` at `7911ca8`. STANDBY green CT135 `10.92.3.25` has the phone redesign (`59b9c2d`). Health passed. Traffic was not switched. TestFlight build 29 and Play internal version code 32 are uploaded. Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in progress. The catalog compile no longer kills `ibtoold` while the splash storyboard is compiling.
+Nothing in progress. Install TestFlight 29 or Play 32 to use the new layout.
 
 ### Exact Next Command
 Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
 
 ### Recent completions
+- ✅ Phone and tablet: chat list beside the thread at every width, Work replaces Available, Menu on each screen, Account holds sign-out (`59b9c2d`). STANDBY green CT135. iOS build 29 (`044a68b`). Android version code 32 (`bb040d0`). No traffic switch.
+- ✅ Sign-out no longer restores the session (`eedc96e`). iOS build 28. Android version code 31. Not switched to LIVE.
 - ✅ Shipped v1.62.0 (`7911ca8`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 27 is on TestFlight. Android version code 30 is on the Play internal track. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.62.0. The first standby health check raced the restart; the node was healthy on `7911ca8` before the switch.
 - ✅ Chat list beside the thread, GifJif search, delivered and seen with weekday and time, reference files behind login, and phone session refresh with optional Face ID (`9ea1bd3`). `reference_files` was applied on the first standby deploy. The shared database also took nullable `dueRule` with that pull of `main`.
 - ✅ qa-01 gate passed on STANDBY after the My Work heading and Project combobox selectors were made exact (`1a3d410`). 125 passed, plus 4 generated specs.

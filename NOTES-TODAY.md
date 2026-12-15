@@ -1,34 +1,27 @@
 ---
-date: 2026-12-13
+date: 2026-12-15
 purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 ---
 
 ## Today
 
 ### Focus
-- v1.61.1 is LIVE and synced. Later `main` commits are not on STANDBY.
+- Phone Work tab and side-by-side chat are on STANDBY. Store builds are uploaded. Live traffic was not switched.
 
 ### Discoveries / Notes
-- The Chainsaw item was still open. After Start the button said Finished, so it looked done.
-- The action button now says Finish (`77e394e`). The Finished section and the Finished date badge stay.
-- A Custom month can set a due day: day of the month, last day, or first through last weekday. Monthly itself stays a plain repeat. Existing runs keep the old schedule line.
-- My Work edits stay on My Work (`2a44da0`). A finished item hides Overdue and keeps a saved note (`7f3398d`).
-- Assignee alerts for notes, and screenshots on notes, were asked and then set aside. Not started.
-- iOS build 26 is on TestFlight. Android version code 29 is on the Play internal track. The installed app does not have Finish or the due day yet.
+- Tabs are My Work, Work, Chat, Directory, and Account. Menu on each screen opens Projects, References, Processes, Trade teams, Feedback, Help, and Admin.
+- Chat keeps the channel list beside the thread on a phone. The phone column is about 38% of the width. Archive and mark-read stay on the thread.
+- Work lists assigned tasks and claimable work. Personnel can add work. The route file stays `available.tsx`.
+- Sign-out no longer writes a new token after the store is cleared (`eedc96e`).
+- STANDBY green CT135 `10.92.3.25` is on `59b9c2d`. LIVE blue CT133 stays `7911ca8` (v1.62.0). TestFlight build 29. Play internal version code 32 (`bb040d0`).
 
 ### Decisions to Promote
-- Recorded D-LDC-023.
+- Recorded D-LDC-025.
 
 ### Blockers / Risks
-- Dec 13 `get_deployment_status` reports both colors down, HAProxy backend `error`, and LIVE/STANDBY swapped versus the last verified switch (LIVE green CT135, STANDBY blue CT133). Public site still answers. Do not deploy until the backend is real.
-- `20261212_process_due_rule` is a nullable column and has not been applied. The next standby deploy needs `runMigrations: true`.
+- Do not click Release This Version until Pricing and Availability shows Unlisted App. Distribution is still Public. The Dec 8 unlisted request was not applied as of Dec 14.
+- Hub dates stay paused.
 
 ### Links / Commands
-- https://github.com/heybearc/ldc-tools/releases/tag/v1.61.1
-
-### Later the same day
-- Chat is a list beside the thread. GIFs come from GifJif. Seen uses channel `readAt` with weekday and time. Reference files stay behind login. Recorded D-LDC-024.
-- Phone session refresh extends stay-signed-in. Face ID unlocks that session. Push is not Background App Refresh. The installed build does not have the native flags yet.
-- qa-01 first gate failed on the My Work heading and the Project combobox. Exact selectors in `1a3d410`. Later gate: 125 passed, plus 4 generated specs.
-- STANDBY deploy finished 15:14 UTC, before version commit `25e9e61` (10:31 local). LIVE stayed green. `reference_files` and nullable `dueRule` are on the shared database.
-- iOS lane archived three times and each failed on `CompileAssetCatalogVariant`. Build 27 was discarded. Android did not start. No tag, no `switch_traffic`, no sync. 
+- https://github.com/heybearc/ldc-tools/releases/tag/v1.62.0
+- STANDBY http://10.92.3.25:3001

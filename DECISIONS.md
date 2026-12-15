@@ -145,6 +145,12 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Decision:** After Start, the button says Finish. The Finished section and the "Finished {date}" badge stay. Monthly stays a plain repeat. Under Custom, a month unit can set `dueRule`: a day of the month, the last day, or the first through fourth or last weekday. Work already started keeps its old schedule line until it is started again.
 - **Why:** Finished on an open task read as already done. A monthly process had no place to say the first of the month or the first Monday.
 
+## D-LDC-025: Phone chat stays beside the thread, and Available is Work
+- **Date:** 2026-12-15
+- **Applies to:** ldc-tools phone and tablet
+- **Decision:** The channel list stays beside the thread at every width. Tabs are My Work, Work, Chat, Directory, and Account. Work lists this group's open tasks and claimable work, and Personnel can add work there. Menu on each screen opens Projects, References, Processes, Trade teams, Feedback, Help, and Admin. The route file stays `available.tsx` so existing alerts still open Work.
+- **Why:** More hid those places. A phone that replaces the list with the thread is not the Slack layout that was asked for.
+
 ## D-LDC-013: Team chat is separate from help
 - **Date:** 2026-10-30
 - **Decision:** Each construction group has one team room and direct messages, with browser notifications after the person turns them on. Help stays a note on the work item and emails only the Personnel Contact and Assistant.
