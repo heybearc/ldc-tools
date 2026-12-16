@@ -39,12 +39,16 @@ export async function GET(request: NextRequest) {
     const visible = channels.filter((channel) => (
       channel.kind === 'TEAM' || channel.directKey.split(':').includes(actor.id)
     ));
+    const hiddenAuthors = Array.from(blocked);
     const unreadCounts = await Promise.all(visible.map(async (channel) => {
       const since = readAt.get(channel.id);
       return prisma.chatMessage.count({
         where: {
           channelId: channel.id,
-          authorId: { not: actor.id },
+          AND: [
+            { authorId: { not: actor.id } },
+            ...(hiddenAuthors.length ? [{ authorId: { notIn: hiddenAuthors } }] : []),
+          ],
           ...(since ? { createdAt: { gt: since } } : {}),
         },
       });

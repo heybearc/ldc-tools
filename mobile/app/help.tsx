@@ -128,9 +128,9 @@ const ARTICLES: Article[] = [
       {
         heading: 'Conversations',
         paragraphs: [
-          'The channel list stays beside the conversation. Opening Chat does not mark a conversation read. Choose one, then use Mark read or Mark unread on that conversation.',
+          'The conversation list fills the screen. Choose a conversation to open it, then choose Chats to return to the list. Opening the list does not mark a conversation read. Choose one, then use Mark read or Mark unread.',
           'Your status is on the chat list. Automatic and Available show Available while you are signed in, and Working while a task you started is still open. Away starts after you leave, then Offline. You can also choose Busy, Do not disturb, Be right back, or Appear offline. Do not disturb holds chat alerts.',
-          'New chat searches or lists the Personnel team so you can start a direct conversation. A dot on a person is their status.',
+          'New chat is on the conversation list and under Menu. Search or choose someone on the Personnel team. A dot on a person is their status. Archive on the list shows conversations you filed away.',
           'Archive takes a conversation off your list. Open Archive and choose Restore to bring it back. Admins can restore someone else’s archive or delete a chat for everyone.',
         ],
       },

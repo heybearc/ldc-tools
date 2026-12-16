@@ -25,13 +25,13 @@ export async function listChannelThread(input: {
     channelId: input.channel.id,
     ...(hidden.length ? { authorId: { notIn: hidden } } : {}),
   };
-  const [messages, reads, people] = await Promise.all([
+  const [fetched, reads, people] = await Promise.all([
     prisma.chatMessage.findMany({
       where: {
         ...where,
         ...(afterFilter ? { createdAt: { gt: afterFilter } } : {}),
       },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: afterFilter ? 'asc' : 'desc' },
       take: 200,
       include: { author: { select: authorSelect }, image: { select: { id: true } } },
     }),
@@ -41,6 +41,7 @@ export async function listChannelThread(input: {
     }),
     input.channel.kind === 'TEAM' ? groupUserIds(input.channel.constructionGroupId) : Promise.resolve([] as string[]),
   ]);
+  const messages = afterFilter ? fetched : fetched.slice().reverse();
   const audience = input.channel.kind === 'DIRECT'
     ? input.channel.directKey.split(':').filter(Boolean)
     : people;

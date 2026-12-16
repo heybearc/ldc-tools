@@ -8,13 +8,13 @@ import {
   Keyboard,
   type KeyboardEvent,
   Linking,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -28,6 +28,7 @@ import { splitChatLinks } from '@/lib/chat-links';
 import { formatChatWhen, receiptLine } from '@/lib/chat-time';
 import { presenceColor, type ChatPresence } from '@/lib/presence';
 import { setAppBadge } from '@/lib/push';
+import { useWideLayout } from '@/lib/useWideLayout';
 
 type Person = { id: string; name: string | null; email: string; presence?: ChatPresence | null };
 type Channel = {
@@ -37,7 +38,7 @@ type Channel = {
   unread: number;
   archived?: boolean;
   presence?: ChatPresence | null;
-  latest: { body: string } | null;
+  latest: { body: string; createdAt?: string } | null;
 };
 type ManagedArchive = {
   channelId: string;
@@ -89,9 +90,7 @@ function ChatPicture({ apiBase, token, imageId }: { apiBase: string; token: stri
 
 export function ChatPane() {
   const { apiBase, token, signOut } = useAuth();
-  const { width } = useWindowDimensions();
-  const compact = width < 700;
-  const listWidth = compact ? Math.max(104, Math.round(width * 0.38)) : 300;
+  const wide = useWideLayout();
   const [channels, setChannels] = useState<Channel[]>([]);
   const [self, setSelf] = useState<ChatPresence | null>(null);
   const [canManage, setCanManage] = useState(false);
@@ -516,7 +515,16 @@ export function ChatPane() {
 
   const selected = channels.find((channel) => channel.id === selectedId) || null;
   const manageArchive = showArchive && canManage;
-  const listed = channels.filter((channel) => (showArchive ? Boolean(channel.archived) : !channel.archived));
+  const listed = channels
+    .filter((channel) => (showArchive ? Boolean(channel.archived) : !channel.archived))
+    .sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === 'TEAM' ? -1 : 1;
+      const at = a.latest?.createdAt || '';
+      const bt = b.latest?.createdAt || '';
+      return bt.localeCompare(at) || a.title.localeCompare(b.title);
+    });
+  const showList = wide || !selectedId;
+  const showThread = wide || Boolean(selectedId);
   const archivedUnread = channels.reduce((sum, channel) => sum + (channel.archived ? channel.unread : 0), 0);
   const needle = personQuery.trim().toLowerCase();
   const shownTeammates = needle
@@ -527,8 +535,10 @@ export function ChatPane() {
     <View ref={screenRef} testID="screen-chat" style={[styles.screen, { paddingBottom: keyboardInset }]}>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.split}>
-      <View style={[styles.listColumn, { width: listWidth }]}>
+      {showList ? (
+      <View style={[styles.listColumn, wide ? styles.listColumnWide : styles.listColumnPhone]}>
         <FlatList
+          style={styles.channelList}
           data={manageArchive ? [] : listed}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={(
@@ -544,13 +554,23 @@ export function ChatPane() {
                     onUnauthorized={() => { void signOut(); }}
                   />
                 </View>
-                {compact ? null : (
+                {!wide ? (
+                  <Pressable
+                    testID="new-chat"
+                    onPress={() => {
+                      setPersonQuery('');
+                      setPickerOpen(true);
+                    }}
+                    style={styles.newChat}
+                  >
+                    <Text style={styles.newChatText}>New chat</Text>
+                  </Pressable>
+                ) : null}
                 <Pressable onPress={() => setShowArchive((open) => !open)} style={styles.readToggle}>
                   <Text style={styles.readToggleText}>
                     {showArchive ? 'Active chats' : `Archive${archivedUnread > 0 ? ` (${archivedUnread})` : ''}`}
                   </Text>
                 </Pressable>
-                )}
               </View>
               {manageArchive && managed.map((item) => (
                 <View key={item.channelId} style={styles.channel}>
@@ -580,16 +600,16 @@ export function ChatPane() {
             </View>
           )}
           renderItem={({ item }) => (
-            <View style={[styles.channel, compact && styles.channelCompact, item.id === selectedId && styles.channelSelected]}>
+            <View style={[styles.channel, item.id === selectedId && styles.channelSelected]}>
               <Pressable onPress={() => openChannel(item.id)} style={styles.channelMain}>
                 <View style={styles.channelRow}>
                   {item.presence ? <View style={[styles.presenceDot, { backgroundColor: presenceColor(item.presence.state) }]} /> : null}
                   <Text style={styles.channelTitle} numberOfLines={1}>{item.title}</Text>
                   {item.unread > 0 ? <Text style={styles.unread}>{item.unread}</Text> : null}
                 </View>
-                {!compact && item.latest ? <Text style={styles.preview} numberOfLines={1}>{item.latest.body}</Text> : null}
+                {item.latest?.body ? <Text style={styles.preview} numberOfLines={1}>{item.latest.body}</Text> : null}
               </Pressable>
-              {compact ? null : <View>
+              {wide ? <View>
                 <Pressable onPress={() => void setReadState(item.id, item.unread === 0)} style={styles.readToggle}>
                   <Text style={styles.readToggleText}>{item.unread > 0 ? 'Mark read' : 'Mark unread'}</Text>
                 </Pressable>
@@ -601,20 +621,20 @@ export function ChatPane() {
                     <Text style={styles.deleteText}>Delete</Text>
                   </Pressable>
                 ) : null}
-              </View>}
+              </View> : null}
             </View>
           )}
           ListEmptyComponent={manageArchive && managed.length > 0 ? undefined : (
             <Text style={styles.empty}>{showArchive ? 'No archived chats.' : 'No chats yet.'}</Text>
           )}
-          ListFooterComponent={!compact || pickerOpen ? (
+          ListFooterComponent={(
             <View style={styles.people}>
-              {compact ? null : (
+              {wide ? (
               <Pressable onPress={() => setPickerOpen((open) => !open)} style={styles.newChat}>
                 <Text style={styles.newChatText}>{pickerOpen ? 'Close' : 'New chat'}</Text>
               </Pressable>
-              )}
-              {pickerOpen ? (
+              ) : null}
+              {wide && pickerOpen ? (
                 <View style={styles.picker}>
                   <TextInput
                     value={personQuery}
@@ -632,7 +652,7 @@ export function ChatPane() {
                         </View>
                       </Pressable>
                     ))}
-                    {needle && shownTeammates.length === 0 ? <Text style={styles.empty}>No one matches.</Text> : null}
+                    {shownTeammates.length === 0 ? <Text style={styles.empty}>{needle ? 'No one matches.' : 'No one on the Personnel team.'}</Text> : null}
                   </ScrollView>
                 </View>
               ) : null}
@@ -644,13 +664,20 @@ export function ChatPane() {
                 </Pressable>
               ))}
             </View>
-          ) : undefined}
+          )}
         />
       </View>
+      ) : null}
+      {showThread ? (
         <View style={styles.thread}>
           {selected ? (
           <View style={styles.backBar}>
             <View style={styles.threadTitleRow}>
+              {!wide ? (
+                <Pressable onPress={() => setSelectedId(null)} style={styles.readToggle}>
+                  <Text style={styles.backText}>Chats</Text>
+                </Pressable>
+              ) : null}
               <View style={styles.threadName}>
                 <Text style={styles.channelTitle} numberOfLines={1}>{selected?.title || 'Chat'}</Text>
                 {selected.presence ? (
@@ -675,13 +702,15 @@ export function ChatPane() {
             </View>
           </View>
           ) : <Text style={styles.empty}>Choose a chat.</Text>}
-          {selected ? <>
+          {selected ? (
+          <View style={styles.threadBody}>
           <FlatList
             ref={listRef}
             style={styles.messageList}
             data={messages}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.messages}
+            contentContainerStyle={messages.length === 0 ? styles.messagesEmpty : styles.messages}
+            ListEmptyComponent={<Text style={styles.empty}>No messages yet.</Text>}
             onScroll={(event) => {
               const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
               stickToEnd.current = contentSize.height - contentOffset.y - layoutMeasurement.height < 80;
@@ -771,9 +800,39 @@ export function ChatPane() {
             </Pressable>
             </View>
           </View>
-          </> : null}
+          </View>
+          ) : null}
         </View>
+      ) : null}
       </View>
+      <Modal visible={!wide && pickerOpen} transparent animationType="slide" onRequestClose={() => setPickerOpen(false)}>
+        <Pressable style={styles.backdrop} onPress={() => setPickerOpen(false)}>
+          <Pressable style={styles.pickerSheet} onPress={() => undefined}>
+            <Text style={styles.channelTitle}>New chat</Text>
+            <TextInput
+              value={personQuery}
+              onChangeText={setPersonQuery}
+              placeholder="Search the Personnel team"
+              style={styles.search}
+              autoCapitalize="none"
+            />
+            <ScrollView style={styles.pickerList} keyboardShouldPersistTaps="handled">
+              {shownTeammates.map((person) => (
+                <Pressable key={person.id} onPress={() => void openDirect(person.id)} style={styles.person}>
+                  <View style={styles.personLine}>
+                    {person.presence ? <View style={[styles.presenceDot, { backgroundColor: presenceColor(person.presence.state) }]} /> : null}
+                    <Text style={styles.personText}>{personName(person)}</Text>
+                  </View>
+                </Pressable>
+              ))}
+              {shownTeammates.length === 0 ? <Text style={styles.empty}>{needle ? 'No one matches.' : 'No one on the Personnel team.'}</Text> : null}
+            </ScrollView>
+            <Pressable onPress={() => setPickerOpen(false)} style={styles.readToggle}>
+              <Text style={styles.readToggleText}>Close</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -782,7 +841,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f9fafb' },
   split: { flex: 1, flexDirection: 'row' },
   listColumn: { borderRightWidth: 1, borderRightColor: '#e5e7eb', backgroundColor: '#fff' },
-  channelCompact: { paddingHorizontal: 8 },
+  listColumnWide: { width: 300 },
+  listColumnPhone: { flex: 1, borderRightWidth: 0 },
+  channelList: { flex: 1 },
+  threadBody: { flex: 1 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(17,24,39,0.35)', justifyContent: 'flex-end' },
+  pickerSheet: { maxHeight: '80%', backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 16, gap: 8 },
   channelSelected: { backgroundColor: '#dbeafe' },
   error: { color: '#b91c1c', padding: 12 },
   empty: { color: '#6b7280', padding: 16 },
@@ -820,8 +884,9 @@ const styles = StyleSheet.create({
   messageList: { flex: 1 },
   backBar: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e5e7eb', gap: 2 },
   backText: { color: '#1e40af', fontWeight: '700', fontSize: 17 },
-  messages: { padding: 12, gap: 8 },
-  bubble: { maxWidth: '80%', borderRadius: 12, padding: 10 },
+  messages: { padding: 12 },
+  messagesEmpty: { flexGrow: 1 },
+  bubble: { maxWidth: '80%', borderRadius: 12, padding: 10, marginBottom: 8 },
   stamp: { color: '#6b7280', fontSize: 11, marginTop: 2 },
   mine: { alignSelf: 'flex-end', backgroundColor: '#1e40af' },
   theirs: { alignSelf: 'flex-start', backgroundColor: '#e5e7eb' },
