@@ -145,6 +145,12 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Decision:** After Start, the button says Finish. The Finished section and the "Finished {date}" badge stay. Monthly stays a plain repeat. Under Custom, a month unit can set `dueRule`: a day of the month, the last day, or the first through fourth or last weekday. Work already started keeps its old schedule line until it is started again.
 - **Why:** Finished on an open task read as already done. A monthly process had no place to say the first of the month or the first Monday.
 
+## D-LDC-026: Chat status follows sign-in and a started task
+- **Date:** 2026-12-15
+- **Applies to:** ldc-tools site and phone chat
+- **Decision:** Status updates from the session. Available means signed in. Working means an open task they started. Away follows a short idle period, then Offline. They can choose Busy, Do not disturb, Be right back, or Appear offline, with a short note. Do not disturb holds chat alerts while they are signed in. Work on the phone lists every open task in the group, including unassigned work that is not claimable.
+- **Why:** The list only showed assigned and claimable work, and chat had no way to see who was signed in and working.
+
 ## D-LDC-025: Phone chat stays beside the thread, and Available is Work
 - **Date:** 2026-12-15
 - **Applies to:** ldc-tools phone and tablet

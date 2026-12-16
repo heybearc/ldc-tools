@@ -1,8 +1,8 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-12-15  
+**Last updated:** 2026-12-16  
 **Current phase:** Region work queue  
-**Status:** v1.62.0 is LIVE (`7911ca8`, blue CT133). STANDBY green has the phone Work tab and side-by-side chat (`59b9c2d`). TestFlight 29 and Play internal 32 are uploaded. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
+**Status:** v1.63.0 is LIVE (`8ea3f60`, green CT135). STANDBY blue CT133 is synced. TestFlight 30 and Play internal 33 are uploaded. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
 
 ---
 
@@ -59,7 +59,8 @@
 - [x] `/ship /sync` v1.61.1 (`792d33b`). Both colors at that commit. Site behavior unchanged.
 - [x] My Work stays on My Work, finished items no longer look open, Finish replaces the Finished action, and a Custom month can name its due day (`2a44da0`, `7f3398d`, `77e394e`). On STANDBY with the later chat deploy.
 - [x] `/ship /sync` v1.62.0 (`7911ca8`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 27. Android version code 30. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.62.0
-- [x] Phone Work tab, Menu, and chat beside the thread (`59b9c2d`). STANDBY green only. iOS build 29. Android version code 32. No traffic switch.
+- [x] Phone Work tab, Menu, and chat beside the thread (`59b9c2d`). Shipped in v1.63.0. iOS build 29, then 30. Android version code 32, then 33.
+- [x] `/ship /sync` v1.63.0 (`8ea3f60`). Group work list and chat status. LIVE green CT135. STANDBY blue CT133 synced. iOS build 30. Android version code 33. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.63.0
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -176,4 +177,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- Last verified: LIVE green CT135 v1.61.1 (`792d33b`). STANDBY blue CT133 healthy, last deploy 15:14 UTC through `1a3d410`. HAProxy backend green. `main` is `25e9e61`.
+- Last verified: LIVE green CT135 v1.63.0 (`8ea3f60`). STANDBY blue CT133 synced and healthy. HAProxy backend green. `main` is `8ea3f60`.

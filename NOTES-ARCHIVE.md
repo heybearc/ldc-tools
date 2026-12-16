@@ -694,3 +694,35 @@ purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 - qa-01 first gate failed on the My Work heading and the Project combobox. Exact selectors in `1a3d410`. Later gate: 125 passed, plus 4 generated specs.
 - STANDBY deploy finished 15:14 UTC, before version commit `25e9e61` (10:31 local). LIVE stayed green. `reference_files` and nullable `dueRule` are on the shared database.
 - iOS lane archived three times and each failed on `CompileAssetCatalogVariant`. Build 27 was discarded. Android did not start. No tag, no `switch_traffic`, no sync. 
+
+## 2026-12-16
+
+_Rolled from NOTES-TODAY.md_
+
+---
+date: 2026-12-15
+purpose: Scratchpad for today's discoveries (promote on /checkpoint)
+---
+
+## Today
+
+### Focus
+- Phone Work tab and side-by-side chat are on STANDBY. Store builds are uploaded. Live traffic was not switched.
+
+### Discoveries / Notes
+- Tabs are My Work, Work, Chat, Directory, and Account. Menu on each screen opens Projects, References, Processes, Trade teams, Feedback, Help, and Admin.
+- Chat keeps the channel list beside the thread on a phone. The phone column is about 38% of the width. Archive and mark-read stay on the thread.
+- Work lists assigned tasks and claimable work. Personnel can add work. The route file stays `available.tsx`.
+- Sign-out no longer writes a new token after the store is cleared (`eedc96e`).
+- STANDBY green CT135 `10.92.3.25` is on `59b9c2d`. LIVE blue CT133 stays `7911ca8` (v1.62.0). TestFlight build 29. Play internal version code 32 (`bb040d0`).
+
+### Decisions to Promote
+- Recorded D-LDC-025.
+
+### Blockers / Risks
+- Do not click Release This Version until Pricing and Availability shows Unlisted App. Distribution is still Public. The Dec 8 unlisted request was not applied as of Dec 14.
+- Hub dates stay paused.
+
+### Links / Commands
+- https://github.com/heybearc/ldc-tools/releases/tag/v1.62.0
+- STANDBY http://10.92.3.25:3001
