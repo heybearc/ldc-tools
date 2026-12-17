@@ -1,5 +1,16 @@
 # LDC Tools Release Notes
 
+## v1.63.1 - Phone chat list
+
+**Release Date:** December 17, 2026
+
+### 🐛 Bug Fixes
+
+- On a phone, Chat opens to the full conversation list, with the latest line and the unread count
+- New chat and Archive are on that list. Choose a conversation to open it, then Chats to go back
+- A long conversation shows the newest messages, including the one that was unread
+- The unread count no longer includes a message from someone you blocked
+
 ## v1.63.0 - Group work and chat status
 
 **Release Date:** December 15, 2026
