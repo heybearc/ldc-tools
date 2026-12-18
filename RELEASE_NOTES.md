@@ -1,5 +1,15 @@
 # LDC Tools Release Notes
 
+## v1.64.0 - Shared mailbox for remaining mail
+
+**Release Date:** December 18, 2026
+
+### ✨ New Features
+
+- Invitations, password resets, and crew notices now come from LDC Tools <ldctools@cloudigan.com>
+- Admin Email Configuration shows the shared mailbox. A Gmail app password is no longer entered there
+- Replies go to the LDC Tools shared mailbox
+
 ## v1.63.1 - Phone chat list
 
 **Release Date:** December 17, 2026

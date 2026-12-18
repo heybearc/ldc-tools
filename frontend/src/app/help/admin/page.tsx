@@ -20,7 +20,7 @@ export default function AdminHelpPage() {
     },
     {
       title: 'Email Configuration',
-      description: 'Set up email for invitations and notifications',
+      description: 'See the shared mailbox used for invitations and notifications',
       icon: '📧',
       topics: [
         { title: 'Cloudigan Mail', href: '/help/admin/email-config' },
