@@ -151,6 +151,12 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Decision:** Status updates from the session. Available means signed in. Working means an open task they started. Away follows a short idle period, then Offline. They can choose Busy, Do not disturb, Be right back, or Appear offline, with a short note. Do not disturb holds chat alerts while they are signed in. Work on the phone lists every open task in the group, including unassigned work that is not claimable.
 - **Why:** The list only showed assigned and claimable work, and chat had no way to see who was signed in and working.
 
+## D-LDC-027: Phone chat opens the list, then the conversation
+- **Date:** 2026-12-17
+- **Applies to:** ldc-tools phone chat
+- **Decision:** On a phone, Chat opens the full conversation list, with the latest line, the unread count, New chat, and Archive. Choosing a conversation opens that thread. Chats returns to the list. A wide screen still keeps the list beside the thread. A long thread loads the newest messages.
+- **Why:** The narrow list hid New chat and the unread message, so the phone did not match the website.
+
 ## D-LDC-025: Phone chat stays beside the thread, and Available is Work
 - **Date:** 2026-12-15
 - **Applies to:** ldc-tools phone and tablet

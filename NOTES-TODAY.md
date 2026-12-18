@@ -1,27 +1,29 @@
 ---
-date: 2026-12-16
+date: 2026-12-18
 purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 ---
 
 ## Today
 
 ### Focus
-- v1.63.0 is LIVE on green. Both colors are on `8ea3f60`.
+- v1.63.1 is LIVE on blue. The mail change is on STANDBY only.
 
 ### Discoveries / Notes
-- Work lists every open task in the group. Help requests come first. Unassigned work that is not claimable is included.
-- Chat status follows the session. Working means an open task they started. Do not disturb holds chat alerts while they are signed in.
-- Recorded D-LDC-026. qa-01 full suite passed because the presence table changed the schema.
-- iOS build 30 is on TestFlight. Android version code 33 is on the Play internal track.
+- On a phone, Chat opens the full list, then the conversation. New chat and Archive are on that list.
+- A long thread loads the newest messages. The unread count skips a blocked sender.
+- iOS build 31 is on TestFlight. Android version code 34 is on the Play internal track.
+- `98961c7` sends the remaining mail through Cloudigan Mail. It is on STANDBY green only.
 
 ### Decisions to Promote
-- Recorded D-LDC-026.
+- Recorded D-LDC-027.
 
 ### Blockers / Risks
 - Do not click Release This Version until Pricing and Availability shows Unlisted App.
 - Hub dates stay paused.
+- Do not ship `98961c7` until its release gate passes.
 
 ### Links / Commands
-- https://github.com/heybearc/ldc-tools/releases/tag/v1.63.0
-- LIVE http://10.92.3.25:3001
-- STANDBY http://10.92.3.34:3001 
+- https://github.com/heybearc/ldc-tools/releases/tag/v1.63.1
+- LIVE http://10.92.3.34:3001
+- STANDBY http://10.92.3.25:3001
+- 

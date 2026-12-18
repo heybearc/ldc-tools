@@ -1,21 +1,22 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-16  
+**Last updated:** 2026-12-18  
 **Current branch:** main  
-**Working on:** v1.63.0 is LIVE. Hub dates stay paused. App Store stays unreleased.
+**Working on:** v1.63.1 is LIVE. Mail change `98961c7` is on STANDBY only. Hub dates stay paused. App Store stays unreleased.
 
 ---
 
 ## Current Task
-`main` is `8ea3f60` (v1.63.0). LIVE is green CT135 `10.92.3.25`. STANDBY is blue CT133 `10.92.3.34`, synced to the same commit. HAProxy backend is green. TestFlight build 30 and Play internal version code 33 are uploaded. Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
+LIVE is blue CT133 `10.92.3.34` at `e79451b` (v1.63.1). STANDBY is green CT135 `10.92.3.25` at `98961c7`, which sends the remaining mail through Cloudigan Mail and is not released. HAProxy backend is blue. TestFlight build 31 and Play internal version code 34 are uploaded. Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in progress. Install TestFlight 30 or Play 33 for the group work list and chat status.
+Nothing in progress. Install TestFlight 31 or Play 34 for the phone chat list. The mail change is on STANDBY and has not been shipped.
 
 ### Exact Next Command
-Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
+Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused. Ship the mail change only after its release gate.
 
 ### Recent completions
+- ✅ Shipped v1.63.1 (`e79451b`). Phone chat list, New chat, and the newest message. qa-01 directory gate plus `generated-release-phone-chat-list.spec.ts` passed. LIVE blue CT133. STANDBY green CT135 was synced, then took `98961c7`. iOS build 31. Android version code 34. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.63.1
 - ✅ Shipped v1.63.0 (`8ea3f60`). Group work list and chat status. qa-01 full suite plus `generated-release-chat-status.spec.ts` passed. LIVE green CT135. STANDBY blue CT133 synced. iOS build 30. Android version code 33. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.63.0. Presence migration was already applied on the earlier standby deploy.
 - ✅ Phone and tablet: chat list beside the thread at every width, Work replaces Available, Menu on each screen, Account holds sign-out (`59b9c2d`). STANDBY green CT135. iOS build 29 (`044a68b`). Android version code 32 (`bb040d0`). No traffic switch.
 - ✅ Sign-out no longer restores the session (`eedc96e`). iOS build 28. Android version code 31. Not switched to LIVE.
@@ -107,7 +108,8 @@ Do not click Release This Version until Pricing and Availability shows Unlisted 
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 30 is on TestFlight and includes iPhone and iPad. Android version code 33 is on the Play internal track. Play has no unlisted production listing.
+- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 31 is on TestFlight and includes iPhone and iPad. Android version code 34 is on the Play internal track. Play has no unlisted production listing.
+- `98961c7` sends the remaining mail through Cloudigan Mail. It is on STANDBY green CT135 only. LIVE blue CT133 is still v1.63.1.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -121,4 +123,4 @@ Do not click Release This Version until Pricing and Availability shows Unlisted 
 ---
 
 ## Exact Next Command
-Do not release the App Store version until it shows Unlisted. Hub dates stay paused. Install TestFlight 30 or Play 33 for the group work list and chat status.
+Do not release the App Store version until it shows Unlisted. Hub dates stay paused. Install TestFlight 31 or Play 34 for the phone chat list. Ship `98961c7` only after its release gate.
