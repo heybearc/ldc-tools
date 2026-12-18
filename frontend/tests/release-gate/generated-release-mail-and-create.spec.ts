@@ -33,18 +33,7 @@ test('a test message to an example address is not handed to the mail server', as
   await page.waitForURL((url) => !url.pathname.startsWith('/auth/signin'), { timeout: 15000 });
 
   const response = await page.request.post('/api/v1/admin/email/test', {
-    data: {
-      testEmail: 'qa-crew@example.com',
-      config: {
-        provider: 'GMAIL',
-        smtpHost: 'smtp.gmail.com',
-        smtpPort: 587,
-        encryption: 'tls',
-        fromEmail: 'no-reply.ldctools@gmail.com',
-        fromName: 'LDC Tools',
-        username: 'corya1992@gmail.com',
-      },
-    },
+    data: { testEmail: 'qa-crew@example.com' },
   });
   const body = await response.json();
   const message = String(body.message || '');

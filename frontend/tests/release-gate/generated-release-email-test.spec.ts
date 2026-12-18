@@ -13,28 +13,18 @@ async function signIn(page: Page) {
   await page.waitForURL((url) => !url.pathname.startsWith('/auth/signin'), { timeout: 15000 });
 }
 
-test('email test uses the saved app password when the form password is blank', async ({ page }) => {
+test('email test sends through Cloudigan Mail without a Gmail app password', async ({ page }) => {
   await signIn(page);
 
   const response = await page.request.post('/api/v1/admin/email/test', {
-    data: {
-      testEmail: TEST_USER.email,
-      config: {
-        provider: 'GMAIL',
-        smtpHost: 'smtp.gmail.com',
-        smtpPort: 587,
-        encryption: 'tls',
-        fromEmail: 'no-reply.ldctools@gmail.com',
-        fromName: 'LDC Tools',
-        username: 'corya1992@gmail.com',
-      },
-    },
+    data: { testEmail: TEST_USER.email },
   });
   const body = await response.json();
   const message = String(body.message || '');
 
   expect(message).not.toContain('app password is missing');
   expect(message).not.toContain('Missing credentials');
+  expect(message).not.toContain('Gmail');
   expect(response.ok(), message).toBeTruthy();
   expect(body.success).toBe(true);
 });
