@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ListChecks } from 'lucide-react';
+import { ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
 import { CADENCE_OPTIONS, cadenceLabel, decodeDueRule, encodeDueRule, scheduleLabel, taskInstructions, type ProcessAppliesTo, type ProcessCadence, type ProcessCustomUnit, type ProcessTemplateStatus } from '@/lib/processes';
 import { byTime, publishedOn } from '@/lib/published-date';
 import { userError } from '@/lib/user-error';
@@ -16,6 +16,7 @@ interface TaskImage {
 }
 
 interface Task {
+  key: string;
   title: string;
   instructions: string;
   referenceUrl: string;
@@ -45,7 +46,7 @@ interface Template {
 }
 
 function emptyTask(): Task {
-  return { title: '', instructions: '', referenceUrl: '', images: [] };
+  return { key: `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: '', instructions: '', referenceUrl: '', images: [] };
 }
 
 export default function ProcessesPage() {
@@ -106,6 +107,17 @@ export default function ProcessesPage() {
     setTasks((current) => current.map((task, i) => (i === index ? { ...task, ...patch } : task)));
   }
 
+  function moveTask(index: number, direction: -1 | 1) {
+    setTasks((current) => {
+      const next = index + direction;
+      if (next < 0 || next >= current.length) return current;
+      const copy = [...current];
+      const [task] = copy.splice(index, 1);
+      copy.splice(next, 0, task);
+      return copy;
+    });
+  }
+
   async function addPictures(index: number, files: File[]) {
     const next: Task['images'] = [];
     for (const file of files) {
@@ -158,6 +170,7 @@ export default function ProcessesPage() {
     setDueNth(due.nth);
     setDueWeekday(due.weekday);
     setTasks(template.steps.map((step) => ({
+      key: step.id,
       title: step.title,
       instructions: taskInstructions(step.detail, step.explanation),
       referenceUrl: step.referenceUrl || '',
@@ -487,7 +500,7 @@ export default function ProcessesPage() {
             </div>
           )}
           {tasks.map((task, index) => (
-            <div key={index}
+            <div key={task.key}
               className="space-y-3 rounded-md border border-gray-200 p-4"
               onPaste={(event) => {
                 const files = Array.from(event.clipboardData.files).filter((file) => file.type.startsWith('image/'));
@@ -496,16 +509,38 @@ export default function ProcessesPage() {
                 void addPictures(index, files);
               }}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-medium text-gray-700">Task {index + 1}</span>
                 {tasks.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setTasks((current) => current.filter((_, i) => i !== index))}
-                    className="text-sm text-gray-600 underline"
-                  >
-                    Remove
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => moveTask(index, -1)}
+                      disabled={index === 0}
+                      aria-label={`Move task ${index + 1} up`}
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-gray-300 px-3 py-2 text-sm disabled:opacity-40"
+                    >
+                      <ChevronUp className="h-4 w-4" />
+                      Move up
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveTask(index, 1)}
+                      disabled={index === tasks.length - 1}
+                      aria-label={`Move task ${index + 1} down`}
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-gray-300 px-3 py-2 text-sm disabled:opacity-40"
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                      Move down
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTasks((current) => current.filter((_, i) => i !== index))}
+                      className="text-sm text-gray-600 underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
                 )}
               </div>
               <label className="block">

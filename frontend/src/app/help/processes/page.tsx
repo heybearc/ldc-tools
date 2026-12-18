@@ -35,6 +35,7 @@ export default async function ProcessesHelpPage() {
           <h2>Save a draft</h2>
           <p>
             Personnel can add a process. It stays a draft until you choose Publish. Give it a name and a purpose. Each task has a title. Instructions and a reference link are optional. A task can also include up to four screenshots. Choose a picture, or paste one into the task.
+            When a process has more than one task, use Move up or Move down to change the order. The same buttons are there when you edit the process. Saving keeps the new order. Work already started keeps the tasks it copied.
             Standalone work is not tied to a project. Project work asks for the project when you start it.
             How often can be one time, daily, weekly, every two weeks, monthly, quarterly, yearly, or a custom number of days, weeks, or months. Under Custom, a monthly repeat can name the day it is due, such as the first of the month or the first Monday.
             A draft shows the date it was saved. A published process shows the date it was published. Choose Newest or Oldest to sort each list by that date.
