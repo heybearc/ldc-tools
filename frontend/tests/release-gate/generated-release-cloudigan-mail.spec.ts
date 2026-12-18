@@ -21,7 +21,8 @@ test('admin email uses Cloudigan Mail and no longer asks for a Gmail password', 
   await expect(page.getByText('LDC Tools sends mail through Cloudigan Mail.')).toBeVisible();
   await expect(page.getByText('Cloudigan Mail is ready')).toBeVisible();
   await expect(page.getByText('Gmail app passwords are no longer used.')).toBeVisible();
-  await expect(page.getByText('ldctools@cloudigan.com')).toBeVisible();
+  await expect(page.getByText('From: LDC Tools <ldctools@cloudigan.com>')).toBeVisible();
+  await expect(page.getByText('Reply-To: ldctools@cloudigan.com')).toBeVisible();
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Send Test Email' })).toBeVisible();
 
@@ -61,7 +62,8 @@ test('help and password reset both depend on the shared mailbox', async ({ page 
   await page.goto('/help/admin/email-config');
   await expect(page.getByText('Cloudigan Mail')).toBeVisible();
   await expect(page.getByText('Gmail app passwords are not used.')).toBeVisible();
-  await expect(page.getByText('ldctools@cloudigan.com')).toBeVisible();
+  await expect(page.getByText('LDC Tools <ldctools@cloudigan.com>')).toBeVisible();
+  await expect(page.getByText('ldctools@cloudigan.com', { exact: true })).toBeVisible();
 
   const reset = await page.request.post('/api/v1/auth/forgot-password', {
     data: { email: `release-mail-${Date.now()}@example.com` },
