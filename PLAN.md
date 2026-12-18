@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-18  
 **Current phase:** Region work queue  
-**Status:** v1.63.1 is LIVE (`e79451b`, blue CT133). STANDBY green CT135 is at `98961c7`, the unreleased mail change. TestFlight 31 and Play internal 34 are uploaded. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
+**Status:** v1.64.0 is LIVE (`0966ff0`, green CT135). STANDBY blue CT133 is synced. TestFlight 31 and Play internal 34 are uploaded. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
 
 ---
 
@@ -62,7 +62,7 @@
 - [x] Phone Work tab, Menu, and chat beside the thread (`59b9c2d`). Shipped in v1.63.0. iOS build 29, then 30. Android version code 32, then 33.
 - [x] `/ship /sync` v1.63.0 (`8ea3f60`). Group work list and chat status. LIVE green CT135. STANDBY blue CT133 synced. iOS build 30. Android version code 33. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.63.0
 - [x] `/ship /sync` v1.63.1 (`e79451b`). Phone chat list, New chat, and the newest message. LIVE blue CT133. iOS build 31. Android version code 34. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.63.1
-- [ ] Remaining mail through Cloudigan Mail (`98961c7`) is on STANDBY green CT135. Not released.
+- [x] Remaining mail through Cloudigan Mail. `/ship /sync` v1.64.0 (`0966ff0`). LIVE green CT135. STANDBY blue CT133 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.64.0
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -179,4 +179,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- Last verified: LIVE blue CT133 v1.63.1 (`e79451b`). STANDBY green CT135 is `98961c7` and healthy. HAProxy backend blue. `main` is `98961c7`.
+- Last verified: LIVE green CT135 v1.64.0 (`0966ff0`). STANDBY blue CT133 is the same commit and healthy. HAProxy backend green. `main` is `0966ff0`.
