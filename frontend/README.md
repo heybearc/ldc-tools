@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.64.0**
+Current: **1.65.0**
 
 ## Version History
+- **v1.65.0** (2026-12-18) - Process tasks can be reordered, and each task is numbered in the preview and beside the done checkbox
 - **v1.64.0** (2026-12-18) - Invitations, password resets, and work notices go through the LDC Tools shared mailbox
 - **v1.63.1** (2026-12-17) - On a phone, chat lists every conversation and the newest message, and New chat is on that list
 - **v1.63.0** (2026-12-15) - Work lists the whole group, and chat shows whether someone is signed in and working

@@ -1,5 +1,16 @@
 # LDC Tools Release Notes
 
+## v1.65.0 - Process task order and numbers
+
+**Release Date:** December 18, 2026
+
+### ✨ New Features
+
+- When you add or edit a process, Move up and Move down change the order of the tasks
+- The process preview numbers each task
+- On Work, each process task is numbered beside the checkbox that marks it done
+- The phone app shows the same numbers on the process list and on the work item
+
 ## v1.64.0 - Shared mailbox for remaining mail
 
 **Release Date:** December 18, 2026

@@ -5,6 +5,12 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.65.0] - 2026-12-18
+
+### Added
+- Process tasks can be moved up or down while creating or editing a process
+- Process previews and work-item checkboxes number each task
+
 ## [1.64.0] - 2026-12-18
 
 ### Changed
