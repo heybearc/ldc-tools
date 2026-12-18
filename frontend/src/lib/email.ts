@@ -1,6 +1,4 @@
-import nodemailer from 'nodemailer';
-import { prisma } from './prisma';
-import { decryptPassword } from './email-crypto';
+import { mailGatewayConfigured, sendMailGateway } from './mail-gateway';
 import { isDeliverableEmail } from './reachable-email';
 
 export interface EmailOptions {
@@ -12,40 +10,21 @@ export interface EmailOptions {
 
 export async function sendEmail(options: EmailOptions): Promise<boolean> {
   try {
-    const emailConfig = await prisma.emailConfiguration.findFirst({
-      where: { isActive: true }
-    });
-
-    if (!emailConfig) {
-      console.log('No email configuration found, skipping notification');
+    if (!mailGatewayConfigured()) {
+      console.log('Mail gateway is not configured, skipping notification');
       return false;
     }
-
-    const transportConfig: any = {
-      host: emailConfig.smtpHost,
-      port: emailConfig.smtpPort,
-      secure: emailConfig.encryption === 'ssl',
-      auth: {
-        user: emailConfig.username,
-        pass: decryptPassword(emailConfig.appPasswordEncrypted || '')
-      }
-    };
-
-    const transporter = nodemailer.createTransport(transportConfig);
 
     const recipients = (Array.isArray(options.to) ? options.to : [options.to]).filter((email) => isDeliverableEmail(email));
     if (recipients.length === 0) {
       return false;
     }
 
-    const mailOptions = {
-      from: options.from || `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
-      to: recipients.join(', '),
+    await sendMailGateway({
+      to: recipients,
       subject: options.subject,
-      html: options.html
-    };
-
-    await transporter.sendMail(mailOptions);
+      html: options.html,
+    });
     return true;
   } catch (error) {
     console.error('Failed to send email:', error);

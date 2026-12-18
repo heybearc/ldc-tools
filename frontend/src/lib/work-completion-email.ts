@@ -1,6 +1,3 @@
-import nodemailer from 'nodemailer';
-import { prisma } from '@/lib/prisma';
-import { decryptPassword } from '@/lib/email-crypto';
 import { mailGatewayConfigured, sendViaMailGateway } from '@/lib/mail-gateway';
 import { isDeliverableEmail } from '@/lib/reachable-email';
 
@@ -45,39 +42,13 @@ export async function sendWorkCompletionEmail(input: {
       <p style="white-space: pre-wrap;">${escapeHtml(input.detail)}</p>
       <p>Completed by ${escapeHtml(input.completedByName)}.</p>
     `;
-  if (mailGatewayConfigured()) {
-    await sendViaMailGateway({
-      to: [input.requestorEmail],
-      subject,
-      text,
-      html,
-      tags: { app: 'ldc-tools', event: 'work-completed' },
-    });
-    return true;
-  }
-  const emailConfig = await prisma.emailConfiguration.findFirst({
-    where: { isActive: true },
-  });
-  if (!emailConfig?.fromEmail || !emailConfig.smtpHost) {
-    return false;
-  }
-  const password = decryptPassword(emailConfig.appPasswordEncrypted || '');
-  const transporter = nodemailer.createTransport({
-    host: emailConfig.smtpHost,
-    port: emailConfig.smtpPort || 587,
-    secure: emailConfig.encryption === 'ssl',
-    auth: {
-      user: emailConfig.username || '',
-      pass: password,
-    },
-    ...(emailConfig.encryption === 'ssl' ? {} : { requireTLS: true }),
-  });
-  await transporter.sendMail({
-    from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
-    to: input.requestorEmail,
+  if (!mailGatewayConfigured()) return false;
+  await sendViaMailGateway({
+    to: [input.requestorEmail],
     subject,
     text,
     html,
+    tags: { app: 'ldc-tools', event: 'work-completed' },
   });
   return true;
 }
@@ -107,42 +78,14 @@ export async function sendWorkHelpEmail(input: {
       <p style="white-space: pre-wrap;">${escapeHtml(input.detail)}</p>
       <p style="white-space: pre-wrap;">${escapeHtml(input.message)}</p>
     `;
-  if (mailGatewayConfigured()) {
-    return sendViaMailGateway({
-      to: recipients,
-      subject,
-      text,
-      html,
-      tags: { app: 'ldc-tools', event: 'work-help' },
-    });
-  }
-  const emailConfig = await prisma.emailConfiguration.findFirst({
-    where: { isActive: true },
-  });
-  if (!emailConfig?.fromEmail || !emailConfig.smtpHost) {
-    return 0;
-  }
-
-  const password = decryptPassword(emailConfig.appPasswordEncrypted || '');
-  const transporter = nodemailer.createTransport({
-    host: emailConfig.smtpHost,
-    port: emailConfig.smtpPort || 587,
-    secure: emailConfig.encryption === 'ssl',
-    auth: {
-      user: emailConfig.username || '',
-      pass: password,
-    },
-    ...(emailConfig.encryption === 'ssl' ? {} : { requireTLS: true }),
-  });
-
-  await transporter.sendMail({
-    from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
-    to: recipients.join(', '),
+  if (!mailGatewayConfigured()) return 0;
+  return sendViaMailGateway({
+    to: recipients,
     subject,
     text,
     html,
+    tags: { app: 'ldc-tools', event: 'work-help' },
   });
-  return recipients.length;
 }
 
 export async function sendWorkNoticeEmail(input: {
@@ -170,40 +113,12 @@ export async function sendWorkNoticeEmail(input: {
     ${detail}
     <p><a href="${escapeHtml(message.link)}">Open this work in LDC Tools</a></p>
   `;
-  if (mailGatewayConfigured()) {
-    return sendViaMailGateway({
-      to: recipients,
-      subject: message.subject,
-      text: message.text,
-      html,
-      tags: { app: 'ldc-tools', event: 'work-notice' },
-    });
-  }
-  const emailConfig = await prisma.emailConfiguration.findFirst({
-    where: { isActive: true },
+  if (!mailGatewayConfigured()) return 0;
+  return sendViaMailGateway({
+    to: recipients,
+    subject: message.subject,
+    text: message.text,
+    html,
+    tags: { app: 'ldc-tools', event: 'work-notice' },
   });
-  if (!emailConfig?.fromEmail || !emailConfig.smtpHost) return 0;
-
-  const password = decryptPassword(emailConfig.appPasswordEncrypted || '');
-  const transporter = nodemailer.createTransport({
-    host: emailConfig.smtpHost,
-    port: emailConfig.smtpPort || 587,
-    secure: emailConfig.encryption === 'ssl',
-    auth: {
-      user: emailConfig.username || '',
-      pass: password,
-    },
-    ...(emailConfig.encryption === 'ssl' ? {} : { requireTLS: true }),
-  });
-
-  for (const recipient of recipients) {
-    await transporter.sendMail({
-      from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
-      to: recipient,
-      subject: message.subject,
-      text: message.text,
-      html,
-    });
-  }
-  return recipients.length;
 }

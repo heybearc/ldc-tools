@@ -4,9 +4,8 @@ import { authOptions } from '@/lib/auth-config';
 import { isAdmin, resolvePlatformRole } from '@/lib/auth-helpers';
 import { prisma } from '@/lib/prisma';
 import { getCGScope } from '@/lib/cg-scope';
-import { decryptPassword } from '@/lib/email-crypto';
-import nodemailer from 'nodemailer';
 import crypto from 'crypto';
+import { mailGatewayConfigured, sendMailGateway } from '@/lib/mail-gateway';
 
 export async function POST(request: NextRequest) {
   try {
@@ -39,28 +38,7 @@ export async function POST(request: NextRequest) {
     let invited = 0;
     const errors: string[] = [];
 
-    // Get email configuration for sending invitations
-    const emailConfig = await prisma.emailConfiguration.findFirst({
-      where: { isActive: true }
-    });
-
-    let transporter = null;
-    if (emailConfig) {
-      const decryptedPassword = decryptPassword(emailConfig.smtpPassword);
-      const transportConfig: any = {
-        host: emailConfig.smtpHost,
-        port: emailConfig.smtpPort,
-        secure: emailConfig.encryption === 'ssl',
-        auth: {
-          user: emailConfig.smtpUser,
-          pass: decryptedPassword
-        }
-      };
-      if (emailConfig.encryption === 'tls') {
-        transportConfig.tls = { ciphers: 'SSLv3' };
-      }
-      transporter = nodemailer.createTransport(transportConfig);
-    }
+    const mailReady = mailGatewayConfigured();
 
     for (let i = 1; i < lines.length; i++) {
       const values = lines[i].split(',').map(v => v.trim());
@@ -156,13 +134,12 @@ export async function POST(request: NextRequest) {
           });
 
           // Auto-send invitation email
-          if (transporter && emailConfig) {
+          if (mailReady) {
             try {
               const baseUrl = process.env.NEXTAUTH_URL || 'https://ldctools.com';
               const inviteLink = `${baseUrl}/auth/accept-invite?token=${inviteToken}`;
 
-              await transporter.sendMail({
-                from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
+              await sendMailGateway({
                 to: email,
                 subject: 'Invitation to LDC Tools',
                 html: `

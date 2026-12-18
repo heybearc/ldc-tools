@@ -23,9 +23,9 @@ export default function AdminHelpPage() {
       description: 'Set up email for invitations and notifications',
       icon: '📧',
       topics: [
-        { title: 'Gmail Setup Guide', href: '/help/admin/email-config' },
-        { title: 'Testing Email', href: '/help/admin/email-config#testing' },
-        { title: 'Troubleshooting Email', href: '/help/admin/email-config#troubleshooting' }
+        { title: 'Cloudigan Mail', href: '/help/admin/email-config' },
+        { title: 'Testing Email', href: '/help/admin/email-config' },
+        { title: 'Shared mailbox', href: '/help/admin/email-config' }
       ]
     },
     {

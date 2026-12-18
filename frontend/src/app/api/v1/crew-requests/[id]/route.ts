@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
-import { decryptPassword } from '@/lib/email-crypto';
-import nodemailer from 'nodemailer';
 import { canEmailAddress, isDeliverableEmail } from '@/lib/reachable-email';
+import { mailGatewayConfigured, sendMailGateway } from '@/lib/mail-gateway';
 
 // GET - Get single request
 export async function GET(
@@ -221,13 +220,8 @@ async function sendCompletionEmail(
   if (!canEmailAddress(request.requestorEmail) || !isDeliverableEmail(request.requestorEmail)) {
     return false;
   }
-  // Get email configuration
-  const emailConfig = await prisma.emailConfiguration.findFirst({
-    where: { isActive: true }
-  });
-
-  if (!emailConfig) {
-    console.log('No email configuration found, skipping notification');
+  if (!mailGatewayConfigured()) {
+    console.log('Mail gateway is not configured, skipping notification');
     return false;
   }
 
@@ -237,24 +231,7 @@ async function sendCompletionEmail(
     ADD_TO_PROJECT_ROSTER: 'Add Volunteer to Project Roster',
   };
 
-  const transportConfig: any = {
-    host: emailConfig.smtpHost,
-    port: emailConfig.smtpPort,
-    secure: emailConfig.encryption === 'ssl',
-    auth: {
-      user: emailConfig.username,
-      pass: decryptPassword(emailConfig.appPasswordEncrypted || '')
-    }
-  };
-
-  if (emailConfig.encryption !== 'ssl') {
-    transportConfig.requireTLS = true;
-  }
-
-  const transporter = nodemailer.createTransport(transportConfig);
-
   const mailOptions = {
-    from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
     to: request.requestorEmail,
     subject: `✅ Crew Request Completed - ${request.volunteerName}`,
     html: `
@@ -330,6 +307,6 @@ async function sendCompletionEmail(
     `
   };
 
-  await transporter.sendMail(mailOptions);
+  await sendMailGateway(mailOptions);
   return true;
 }

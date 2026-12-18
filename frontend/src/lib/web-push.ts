@@ -9,11 +9,7 @@ export async function getPushConfig() {
   if (existing) return existing;
 
   const keys = webpush.generateVAPIDKeys();
-  const emailConfig = await prisma.emailConfiguration.findFirst({
-    where: { isActive: true },
-    select: { fromEmail: true },
-  });
-  const subject = emailConfig?.fromEmail ? `mailto:${emailConfig.fromEmail}` : 'mailto:noreply@ldctools.local';
+  const subject = 'mailto:ldctools@cloudigan.com';
   return prisma.chatPushConfig.create({
     data: { id: 1, publicKey: keys.publicKey, privateKey: keys.privateKey, subject },
   });

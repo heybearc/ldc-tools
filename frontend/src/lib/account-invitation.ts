@@ -1,7 +1,6 @@
 import crypto from 'crypto';
-import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
-import { decryptPassword } from '@/lib/email-crypto';
+import { mailGatewayConfigured, sendMailGateway } from '@/lib/mail-gateway';
 
 type InviteResult =
   | { ok: true; email: string }
@@ -29,12 +28,8 @@ export async function sendAccountInvitation(userId: string, invitedBy: string): 
     return { ok: false, status: 400, error: 'This person already set up their account.' };
   }
 
-  const emailConfig = await prisma.emailConfiguration.findFirst({
-    where: { isActive: true },
-  });
-
-  if (!emailConfig) {
-    return { ok: false, status: 500, error: 'Email is not set up yet. Open Admin → Email Configuration, then try again.' };
+  if (!mailGatewayConfigured()) {
+    return { ok: false, status: 500, error: 'Cloudigan Mail is not configured on this server.' };
   }
 
   const inviteToken = crypto.randomBytes(32).toString('hex');
@@ -83,30 +78,13 @@ export async function sendAccountInvitation(userId: string, invitedBy: string): 
     },
   });
 
-  const password = decryptPassword(emailConfig.appPasswordEncrypted || '');
-  const transportConfig: Record<string, unknown> = {
-    host: emailConfig.smtpHost || '',
-    port: emailConfig.smtpPort || 587,
-    secure: emailConfig.encryption === 'ssl',
-    auth: {
-      user: emailConfig.username || '',
-      pass: password,
-    },
-  };
-
-  if (emailConfig.encryption === 'tls') {
-    transportConfig.tls = { ciphers: 'SSLv3' };
-  }
-
-  const transporter = nodemailer.createTransport(transportConfig);
   const baseUrl = process.env.NEXTAUTH_URL || 'https://ldctools.com';
   const inviteLink = `${baseUrl}/auth/accept-invite?token=${inviteToken}`;
   const greeting = user.name ? `Dear ${user.name},` : 'Hello,';
   const access = user.role.replace(/_/g, ' ');
 
   try {
-    await transporter.sendMail({
-      from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
+    await sendMailGateway({
       to: user.email,
       subject: reminder ? 'Reminder: You\'ve been invited to LDC Tools' : 'You\'ve been invited to LDC Tools',
       html: `

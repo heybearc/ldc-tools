@@ -4,8 +4,7 @@ import { authOptions } from '@/lib/auth-config';
 import { isAdmin, resolvePlatformRole } from '@/lib/auth-helpers';
 import { prisma } from '@/lib/prisma';
 import { getCGScope } from '@/lib/cg-scope';
-import { decryptPassword } from '@/lib/email-crypto';
-import nodemailer from 'nodemailer';
+import { mailGatewayConfigured, sendMailGateway } from '@/lib/mail-gateway';
 
 export async function POST(request: NextRequest) {
   try {
@@ -59,13 +58,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const emailConfig = await prisma.emailConfiguration.findFirst({
-      where: { isActive: true }
-    });
-
-    if (!emailConfig) {
+    if (!mailGatewayConfigured()) {
       return NextResponse.json(
-        { error: 'Email is not set up yet. Open Admin → Email Configuration, then try again.' },
+        { error: 'Cloudigan Mail is not configured on this server.' },
         { status: 500 }
       );
     }
@@ -115,29 +110,6 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Decrypt the password using proper decryption
-    const password = decryptPassword(emailConfig.appPasswordEncrypted || '');
-
-    // Create transporter based on configuration
-    const transportConfig: any = {
-      host: emailConfig.smtpHost || '',
-      port: emailConfig.smtpPort || 587,
-      secure: emailConfig.encryption === 'ssl',
-      auth: {
-        user: emailConfig.username || '',
-        pass: password
-      }
-    };
-
-    // Add TLS configuration for STARTTLS
-    if (emailConfig.encryption === 'tls') {
-      transportConfig.tls = {
-        ciphers: 'SSLv3'
-      };
-    }
-
-    const transporter = nodemailer.createTransport(transportConfig);
-
     // Generate invitation link - always use production URL
     const baseUrl = process.env.NEXTAUTH_URL || 'https://ldctools.com';
     const inviteLink = `${baseUrl}/auth/accept-invite?token=${inviteToken}`;
@@ -147,8 +119,7 @@ export async function POST(request: NextRequest) {
 
     try {
     // Send invitation email
-    await transporter.sendMail({
-      from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
+    await sendMailGateway({
       to: normalizedEmail,
       subject: 'You\'ve been invited to LDC Tools',
       html: `

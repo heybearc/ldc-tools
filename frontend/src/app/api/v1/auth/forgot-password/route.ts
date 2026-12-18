@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
 import { requestSelfServicePasswordReset, resetRequestLimited } from '@/lib/password-reset';
+import { mailGatewayConfigured } from '@/lib/mail-gateway';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,11 +28,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const emailConfig = await prisma.emailConfiguration.findFirst({
-      where: { isActive: true },
-      select: { id: true },
-    });
-    if (!emailConfig) {
+    if (!mailGatewayConfigured()) {
       return NextResponse.json(
         { error: 'Password reset email is not available right now. Ask an administrator for help.' },
         { status: 503 },
