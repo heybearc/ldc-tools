@@ -12,6 +12,7 @@ purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 - Process tasks can be moved up or down while creating or editing a process.
 - The process preview numbers each task. On Work, the number sits beside the checkbox that marks the task done.
 - iOS build 32 is on TestFlight. Android version code 35 is on the Play internal track.
+- The phone chat list uses the construction group on the user account. The website uses the volunteer group, or the group a super admin selected. A different email is a different account. Archived chats stay under Archive.
 
 ### Decisions to Promote
 - Recorded D-LDC-027.

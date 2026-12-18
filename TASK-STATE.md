@@ -7,13 +7,13 @@
 ---
 
 ## Current Task
-LIVE is blue CT133 `10.92.3.34` at `de053fe` (v1.65.0). STANDBY is green CT135 `10.92.3.25` at the same commit. HAProxy backend is blue. Process tasks can be reordered and are numbered. TestFlight build 32 and Play internal version code 35 are uploaded. Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
+LIVE is blue CT133 `10.92.3.34` at `de053fe` (v1.65.0). STANDBY is green CT135 `10.92.3.25` at the same release. HAProxy backend is blue. Process tasks can be reordered and are numbered. TestFlight build 32 and Play internal version code 35 are uploaded. The phone chat list can miss conversations the website shows, because the phone uses the account construction group and the website uses the volunteer group or the administrator's group choice. Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in progress. Install TestFlight 32 or Play 35 for numbered process tasks.
+Nothing in progress. Confirm the phone and the website are signed in with the same email, then make phone chat use the same construction group as the website.
 
 ### Exact Next Command
-Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused.
+Do not click Release This Version until Pricing and Availability shows Unlisted App. Hub dates stay paused. Align phone chat with the website construction group.
 
 ### Recent completions
 - ✅ Shipped v1.65.0 (`de053fe`). Process tasks can be reordered, and each task is numbered in the preview and beside the done checkbox. qa-01 gate plus `generated-release-process-task-order.spec.ts` passed. LIVE blue CT133. STANDBY green CT135 synced. iOS build 32. Android version code 35. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.65.0
@@ -110,8 +110,9 @@ Do not click Release This Version until Pricing and Availability shows Unlisted 
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 31 is on TestFlight and includes iPhone and iPad. Android version code 34 is on the Play internal track. Play has no unlisted production listing.
+- App Store version is Pending Developer Release. Do not click Release This Version until Pricing and Availability shows Unlisted App. Unlisted is a separate Account Holder request for Apple ID `6830767824`. iOS build 32 is on TestFlight and includes iPhone and iPad. Android version code 35 is on the Play internal track. Play has no unlisted production listing.
 - v1.65.0 is LIVE on blue CT133. STANDBY green CT135 is the same release. iOS build 32 and Android version code 35 are uploaded.
+- Phone chat uses `user.constructionGroupId`. Website chat uses the volunteer construction group, or the group a super admin selected. The same email can then show fewer chats on the phone.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
 - 37 open crew requests have completion email turned off.
@@ -125,4 +126,4 @@ Do not click Release This Version until Pricing and Availability shows Unlisted 
 ---
 
 ## Exact Next Command
-Do not release the App Store version until it shows Unlisted. Hub dates stay paused. Install TestFlight 32 or Play 35 for numbered process tasks.
+Do not release the App Store version until it shows Unlisted. Hub dates stay paused. Align phone chat with the website construction group.

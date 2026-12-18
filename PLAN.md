@@ -170,6 +170,7 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 ### Low Priority
 - [ ] Performance optimizations for large datasets (effort: L)
 - [ ] Code quality improvements — lint warnings, logging (effort: M)
+- [ ] Phone chat should use the same construction group as the website, so the same account sees the same conversations.
 
 ### After the current App Store review
 - [x] Phone chat thread header clears the status bar (effort: S). On iPad, opening a chat draws All chats and the conversation title into the status bar, so All chats is clipped. Check the iPhone thread the same way. Leave build 24 in review. Do not ship a new store build for this.
