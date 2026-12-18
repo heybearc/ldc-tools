@@ -1025,8 +1025,9 @@ function StepList({
   const doneCount = finished ? steps.length : steps.filter((step) => step.done).length;
   const list = (
     <ul className="mt-2 space-y-3">
-      {steps.map((step) => {
+      {steps.map((step, index) => {
         const done = finished || Boolean(step.done);
+        const numbered = `${index + 1}. ${step.title}`;
         return (
         <li key={step.id} className="text-sm text-gray-800">
           <label className="flex items-start gap-2">
@@ -1036,12 +1037,12 @@ function StepList({
                 className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300"
                 checked={done}
                 disabled={finished || !onToggle}
-                aria-label={step.title}
+                aria-label={numbered}
                 onChange={(event) => onToggle?.(step.id, event.target.checked)}
               />
             )}
             <span className="min-w-0">
-              <span className={`font-medium ${done ? 'line-through text-gray-500' : ''}`}>{step.title}</span>
+              <span className={`font-medium ${done ? 'line-through text-gray-500' : ''}`}>{numbered}</span>
               {step.detail ? <p className="text-gray-600 whitespace-pre-wrap">{step.detail}</p> : null}
               {step.explanation && step.explanation !== step.detail ? <p className="text-gray-600 whitespace-pre-wrap">{step.explanation}</p> : null}
               {(step.images || []).length > 0 && (

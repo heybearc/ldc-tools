@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { removeReleaseChecks } from './cleanup-release-checks';
+import { removeReleaseChecks, revealWork } from './cleanup-release-checks';
 
 const TEST_USER = {
   email: process.env.TEST_USER_EMAIL || 'admin@test.com',
@@ -64,9 +64,9 @@ test('creating or editing a process can move a task up or down', async ({ page }
   expect((created.steps || []).map((step: { title: string }) => step.title)).toEqual([third, first, second]);
 
   const card = page.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
-  await expect(card.locator('li').nth(0)).toContainText(third);
-  await expect(card.locator('li').nth(1)).toContainText(first);
-  await expect(card.locator('li').nth(2)).toContainText(second);
+  await expect(card.locator('li').nth(0)).toContainText(`1. ${third}`);
+  await expect(card.locator('li').nth(1)).toContainText(`2. ${first}`);
+  await expect(card.locator('li').nth(2)).toContainText(`3. ${second}`);
 
   await card.getByRole('button', { name: 'Edit' }).click();
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible();
@@ -86,6 +86,22 @@ test('creating or editing a process can move a task up or down', async ({ page }
   expect(run.status()).toBe(201);
   const item = await run.json();
   expect((item.item.steps || []).map((step: { title: string }) => step.title)).toEqual([third, second, first]);
+
+  await revealWork(page, name);
+  const processRow = page.locator(`article[data-work-id="${item.item.id}"]`);
+  const details = processRow.locator('details');
+  if (await details.count()) {
+    await details.evaluateAll((nodes) => {
+      nodes.forEach((node) => {
+        (node as HTMLDetailsElement).open = true;
+      });
+    });
+  }
+  const stepsSummary = processRow.locator('summary', { hasText: 'Tasks' });
+  if (await stepsSummary.count()) await stepsSummary.click();
+  await expect(processRow.getByRole('checkbox', { name: `1. ${third}` })).toBeVisible();
+  await expect(processRow.getByRole('checkbox', { name: `2. ${second}` })).toBeVisible();
+  await expect(processRow.getByRole('checkbox', { name: `3. ${first}` })).toBeVisible();
 
   await removeReleaseChecks(page);
 });

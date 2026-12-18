@@ -144,7 +144,7 @@ export function WorkDetail({ id }: { id: string }) {
           {item.steps.length > 0 ? (
             <View style={styles.steps}>
               <Text style={styles.stepHeading}>Steps ({doneCount} of {item.steps.length})</Text>
-              {item.steps.map((step) => (
+              {item.steps.map((step, index) => (
                 <View key={step.id} style={styles.step}>
                   <Pressable
                     disabled={item.status === 'DONE' || !open || Boolean(busy)}
@@ -158,7 +158,7 @@ export function WorkDetail({ id }: { id: string }) {
                       {item.status === 'DONE' || step.done ? <Text style={styles.check}>✓</Text> : null}
                     </View>
                     <View style={styles.stepBody}>
-                      <Text style={[styles.stepTitle, (item.status === 'DONE' || step.done) && styles.doneText]}>{step.title}</Text>
+                      <Text style={[styles.stepTitle, (item.status === 'DONE' || step.done) && styles.doneText]}>{index + 1}. {step.title}</Text>
                       {step.detail ? <Text style={styles.detail}>{step.detail}</Text> : null}
                       {step.explanation ? <Text style={styles.detail}>{step.explanation}</Text> : null}
                       {(step.images || []).map((image) => (

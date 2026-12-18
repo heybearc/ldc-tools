@@ -297,8 +297,8 @@ export default function ProcessesScreen() {
               ? `Every ${template.customEvery} ${template.customUnit.toLowerCase()}${template.customEvery === 1 ? '' : 's'}${duePhrase(template.dueRule)}`
               : (template.cadence || 'One time').toLowerCase()}
           </Text>
-          {template.steps.map((step) => (
-            <Text key={step.id} style={styles.detail}>{step.title}{step.detail ? ` — ${step.detail}` : ''}</Text>
+          {template.steps.map((step, index) => (
+            <Text key={step.id} style={styles.detail}>{index + 1}. {step.title}{step.detail ? ` — ${step.detail}` : ''}</Text>
           ))}
           {canManage ? (
             <PrimaryButton

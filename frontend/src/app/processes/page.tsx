@@ -678,11 +678,11 @@ export default function ProcessesPage() {
               </div>
               {template.purpose && <p className="mt-2 text-sm text-gray-700">{template.purpose}</p>}
               <ul className="mt-3 space-y-3">
-                {template.steps.map((step) => {
+                {template.steps.map((step, index) => {
                   const instructions = taskInstructions(step.detail, step.explanation);
                   return (
                     <li key={step.id} className="text-sm text-gray-800">
-                      <span className="font-medium">{step.title}</span>
+                      <span className="font-medium">{index + 1}. {step.title}</span>
                       {instructions && <p className="text-gray-600 whitespace-pre-wrap">{instructions}</p>}
                       {(step.images || []).length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-2">
