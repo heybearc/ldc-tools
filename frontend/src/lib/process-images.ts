@@ -17,6 +17,7 @@ export interface PreparedStep {
   detail: string;
   explanation: string | null;
   referenceUrl: string | null;
+  referenceLabel: string | null;
   images: StoredImage[];
 }
 
@@ -31,6 +32,7 @@ export function processStepCreates(steps: PreparedStep[]) {
     detail: step.detail,
     explanation: step.explanation,
     referenceUrl: step.referenceUrl,
+    referenceLabel: step.referenceLabel,
     ...(step.images.length > 0
       ? {
           images: {
@@ -80,6 +82,7 @@ export async function prepareProcessTemplate(
       detail: step.detail,
       explanation: step.explanation,
       referenceUrl: step.referenceUrl,
+      referenceLabel: step.referenceLabel,
       images,
     });
   }

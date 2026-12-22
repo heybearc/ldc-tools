@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { ClipboardList, Plus, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { isAirgappedEmail } from '@/lib/reachable-email';
-import { scheduleLabel, type ProcessCadence, type ProcessCustomUnit } from '@/lib/processes';
+import { referenceLinkText, scheduleLabel, type ProcessCadence, type ProcessCustomUnit } from '@/lib/processes';
 import { byTime, publishedOn } from '@/lib/published-date';
 import { userError } from '@/lib/user-error';
 import { calendarToday, completionEmailOff, formatCalendarDate, isOverdue } from '@/lib/work-items';
@@ -24,6 +24,7 @@ interface Step {
   detail: string;
   explanation: string | null;
   referenceUrl: string | null;
+  referenceLabel?: string | null;
   done?: boolean;
   images?: Array<{ id: string }>;
 }
@@ -1053,8 +1054,8 @@ function StepList({
                 </div>
               )}
               {step.referenceUrl && (
-                <a href={step.referenceUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
-                  Reference
+                <a href={step.referenceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-blue-600 hover:underline">
+                  {referenceLinkText(step.referenceLabel)}
                 </a>
               )}
             </span>

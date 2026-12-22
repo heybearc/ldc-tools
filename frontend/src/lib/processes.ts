@@ -42,6 +42,7 @@ export interface ProcessStepInput {
   detail: string;
   explanation: string | null;
   referenceUrl: string | null;
+  referenceLabel: string | null;
   images: StepImageInput[];
 }
 
@@ -77,6 +78,18 @@ function referenceUrl(value: unknown): { ok: true; value: string | null } | { ok
     return { ok: false, error: 'The reference link must be a web address' };
   }
   return { ok: true, value: text };
+}
+
+function referenceLabel(value: unknown): { ok: true; value: string | null } | { ok: false; error: string } {
+  const text = optionalText(value);
+  if (!text) return { ok: true, value: null };
+  if (text.length > 80) return { ok: false, error: 'The link text is too long' };
+  return { ok: true, value: text };
+}
+
+export function referenceLinkText(label: string | null | undefined): string {
+  const text = typeof label === 'string' ? label.trim() : '';
+  return text || 'Reference';
 }
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
@@ -258,6 +271,8 @@ export function validateProcessTemplate(body: Record<string, unknown>): { ok: tr
     if (detail.length > 4000) return { ok: false, error: 'Task instructions are too long' };
     const link = referenceUrl(step.referenceUrl);
     if (!link.ok) return link;
+    const label = referenceLabel(step.referenceLabel);
+    if (!label.ok) return label;
     const images = step.images == null ? [] : step.images;
     if (!Array.isArray(images)) return { ok: false, error: 'A screenshot on a task could not be read' };
     if (images.length > 4) return { ok: false, error: 'A task can have up to 4 screenshots' };
@@ -279,6 +294,7 @@ export function validateProcessTemplate(body: Record<string, unknown>): { ok: tr
       detail,
       explanation: optionalText(step.explanation),
       referenceUrl: link.value,
+      referenceLabel: link.value ? label.value : null,
       images: pictureRefs,
     });
   }
@@ -304,6 +320,7 @@ export function processTemplateJson(template: {
     detail: string;
     explanation: string | null;
     referenceUrl: string | null;
+    referenceLabel?: string | null;
     images?: Array<{ id: string }>;
   }>;
 }) {
@@ -325,6 +342,7 @@ export function processTemplateJson(template: {
       detail: step.detail,
       explanation: step.explanation,
       referenceUrl: step.referenceUrl,
+      referenceLabel: step.referenceLabel || null,
       images: (step.images || []).map((image) => ({ id: image.id })),
     })),
   };

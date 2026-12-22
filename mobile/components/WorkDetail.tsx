@@ -11,6 +11,7 @@ type Step = {
   detail: string;
   explanation: string | null;
   referenceUrl: string | null;
+  referenceLabel?: string | null;
   done: boolean;
   images?: Array<{ id: string }>;
 };
@@ -168,7 +169,7 @@ export function WorkDetail({ id }: { id: string }) {
                   </Pressable>
                   {step.referenceUrl ? (
                     <Pressable onPress={() => Linking.openURL(step.referenceUrl || '')} style={styles.reference}>
-                      <Text style={styles.link}>Reference</Text>
+                      <Text style={styles.link}>{step.referenceLabel?.trim() || 'Reference'}</Text>
                     </Pressable>
                   ) : null}
                 </View>

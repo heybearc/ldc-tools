@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cadenceLabel, placementForTemplate, taskInstructions, validateProcessTemplate } from './processes.ts';
+import { cadenceLabel, placementForTemplate, referenceLinkText, taskInstructions, validateProcessTemplate } from './processes.ts';
 
 test('a new template can stand alone on any cadence', () => {
   const parsed = validateProcessTemplate({
@@ -100,4 +100,28 @@ test('a project template can repeat, and a draft cannot start', () => {
 test('an older explanation is shown with the instructions once', () => {
   assert.equal(taskInstructions('Open the file.', 'Use the current drawing.'), 'Open the file.\nUse the current drawing.');
   assert.equal(taskInstructions('Open the file.', 'Open the file.'), 'Open the file.');
+});
+
+test('a task can name the text shown on its reference link', () => {
+  const parsed = validateProcessTemplate({
+    name: 'Volunteer group',
+    appliesTo: 'TEAM',
+    cadence: 'MONTHLY',
+    steps: [{
+      title: 'Go to BA and navigate to our Personnel Project',
+      referenceUrl: 'https://example.com/project',
+      referenceLabel: 'Personnel Project',
+    }],
+  });
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.value.steps[0].referenceLabel, 'Personnel Project');
+  assert.equal(referenceLinkText(parsed.value.steps[0].referenceLabel), 'Personnel Project');
+  assert.equal(referenceLinkText(null), 'Reference');
+  assert.equal(validateProcessTemplate({
+    name: 'Long label',
+    appliesTo: 'TEAM',
+    cadence: 'ONCE',
+    steps: [{ title: 'Open the file', referenceUrl: 'https://example.com', referenceLabel: 'x'.repeat(81) }],
+  }).ok, false);
 });

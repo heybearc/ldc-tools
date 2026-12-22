@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp, ListChecks } from 'lucide-react';
-import { CADENCE_OPTIONS, cadenceLabel, decodeDueRule, encodeDueRule, scheduleLabel, taskInstructions, type ProcessAppliesTo, type ProcessCadence, type ProcessCustomUnit, type ProcessTemplateStatus } from '@/lib/processes';
+import { CADENCE_OPTIONS, cadenceLabel, decodeDueRule, encodeDueRule, referenceLinkText, scheduleLabel, taskInstructions, type ProcessAppliesTo, type ProcessCadence, type ProcessCustomUnit, type ProcessTemplateStatus } from '@/lib/processes';
 import { byTime, publishedOn } from '@/lib/published-date';
 import { userError } from '@/lib/user-error';
 import { PictureFrame, readPicture } from '@/components/ChatComposerTools';
@@ -20,6 +20,7 @@ interface Task {
   title: string;
   instructions: string;
   referenceUrl: string;
+  referenceLabel: string;
   images: TaskImage[];
 }
 
@@ -41,12 +42,13 @@ interface Template {
     detail: string;
     explanation: string | null;
     referenceUrl: string | null;
+    referenceLabel: string | null;
     images?: Array<{ id: string }>;
   }>;
 }
 
 function emptyTask(): Task {
-  return { key: `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: '', instructions: '', referenceUrl: '', images: [] };
+  return { key: `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: '', instructions: '', referenceUrl: '', referenceLabel: '', images: [] };
 }
 
 export default function ProcessesPage() {
@@ -174,6 +176,7 @@ export default function ProcessesPage() {
       title: step.title,
       instructions: taskInstructions(step.detail, step.explanation),
       referenceUrl: step.referenceUrl || '',
+      referenceLabel: step.referenceLabel || '',
       images: (step.images || []).map((image) => ({
         key: image.id,
         id: image.id,
@@ -206,6 +209,7 @@ export default function ProcessesPage() {
           title: task.title,
           detail: task.instructions,
           referenceUrl: task.referenceUrl || null,
+          referenceLabel: task.referenceLabel || null,
           images: task.images.map((image) => (image.dataUrl ? { dataUrl: image.dataUrl } : { id: image.id })),
         })),
       };
@@ -573,6 +577,16 @@ export default function ProcessesPage() {
                   className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
                 />
               </label>
+              <label className="block max-w-xl">
+                <span className="text-sm font-medium text-gray-700">Text to display</span>
+                <input
+                  value={task.referenceLabel}
+                  onChange={(event) => updateTask(index, { referenceLabel: event.target.value })}
+                  placeholder="Personnel Project"
+                  maxLength={80}
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                />
+              </label>
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium text-gray-700">Screenshots</span>
@@ -692,8 +706,8 @@ export default function ProcessesPage() {
                         </div>
                       )}
                       {step.referenceUrl && (
-                        <a href={step.referenceUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
-                          Reference
+                        <a href={step.referenceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-blue-600 hover:underline">
+                          {referenceLinkText(step.referenceLabel)}
                         </a>
                       )}
                     </li>

@@ -57,6 +57,7 @@ function serialize(item: {
     detail: string;
     explanation: string | null;
     referenceUrl: string | null;
+    referenceLabel?: string | null;
     done?: boolean;
     images?: Array<{ id: string }>;
   }>;
@@ -100,6 +101,7 @@ function serialize(item: {
       detail: step.detail,
       explanation: step.explanation,
       referenceUrl: step.referenceUrl,
+      referenceLabel: step.referenceLabel || null,
       done: Boolean(step.done),
       images: (step.images || []).map((image) => ({ id: image.id })),
     })),
@@ -245,6 +247,7 @@ export async function GET() {
           detail: step.detail,
           explanation: step.explanation,
           referenceUrl: step.referenceUrl,
+          referenceLabel: step.referenceLabel || null,
         })),
       })),
     }, {

@@ -33,6 +33,7 @@ export interface ProcessRunStep {
   detail: string;
   explanation: string | null;
   referenceUrl: string | null;
+  referenceLabel?: string | null;
   images?: Array<{ mimeType: string; fileData: string }>;
 }
 
@@ -78,6 +79,7 @@ export async function createProcessRun(input: {
           detail: step.detail,
           explanation: step.explanation,
           referenceUrl: step.referenceUrl,
+          referenceLabel: step.referenceLabel || null,
           ...((step.images || []).length > 0
             ? {
                 images: {
