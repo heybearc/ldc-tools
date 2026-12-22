@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-22  
 **Current phase:** Region work queue  
-**Status:** v1.65.0 is LIVE (`de053fe`, blue CT133). STANDBY green CT135 is synced. TestFlight 32 and Play internal 35 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
+**Status:** v1.66.0 is LIVE (`3b3d67c`, green CT135). STANDBY blue CT133 is synced at `702b8b2`. TestFlight 33 and Play internal 36 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
 
 ---
 
@@ -64,6 +64,7 @@
 - [x] `/ship /sync` v1.63.1 (`e79451b`). Phone chat list, New chat, and the newest message. LIVE blue CT133. iOS build 31. Android version code 34. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.63.1
 - [x] Remaining mail through Cloudigan Mail. `/ship /sync` v1.64.0 (`0966ff0`). LIVE green CT135. STANDBY blue CT133 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.64.0
 - [x] Process task reorder and numbers. `/ship /sync` v1.65.0 (`de053fe`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 32. Android version code 35. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.65.0
+- [x] Named process reference links. `/ship /sync` v1.66.0 (`3b3d67c`). LIVE green CT135. STANDBY blue CT133 synced at `702b8b2`. iOS build 33. Android version code 36. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.66.0
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -174,7 +175,7 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 ### After the current App Store review
 - [x] Phone chat thread header clears the status bar (effort: S). On iPad, opening a chat draws All chats and the conversation title into the status bar, so All chats is clipped. Check the iPhone thread the same way. Leave build 24 in review. Do not ship a new store build for this.
-- [ ] Cancel 1.1.0 Pending Developer Release, attach TestFlight build 32, submit again, then Release This Version after approval. Share the unlisted link. Update website iOS install links after release.
+- [ ] Cancel 1.1.0 Pending Developer Release, attach TestFlight build 33, submit again, then Release This Version after approval. Share the unlisted link. Update website iOS install links after release.
 
 ---
 
@@ -182,4 +183,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- Last verified: LIVE blue CT133 v1.65.0 (`de053fe`). STANDBY green CT135 is the same commit and healthy. HAProxy backend blue. `main` is `de053fe`.
+- Last verified: LIVE green CT135 v1.66.0 (`3b3d67c`). STANDBY blue CT133 is `702b8b2` and healthy. HAProxy backend green. `main` is `702b8b2`.
