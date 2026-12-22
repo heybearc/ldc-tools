@@ -1,8 +1,8 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-12-18  
+**Last updated:** 2026-12-22  
 **Current phase:** Region work queue  
-**Status:** v1.65.0 is LIVE (`de053fe`, blue CT133). STANDBY green CT135 is synced. TestFlight 32 and Play internal 35 are uploaded. Hub dates are paused. The App Store version is Pending Developer Release and is not unlisted yet.
+**Status:** v1.65.0 is LIVE (`de053fe`, blue CT133). STANDBY green CT135 is synced. TestFlight 32 and Play internal 35 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
 
 ---
 
@@ -174,6 +174,7 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 ### After the current App Store review
 - [x] Phone chat thread header clears the status bar (effort: S). On iPad, opening a chat draws All chats and the conversation title into the status bar, so All chats is clipped. Check the iPhone thread the same way. Leave build 24 in review. Do not ship a new store build for this.
+- [ ] Cancel 1.1.0 Pending Developer Release, attach TestFlight build 32, submit again, then Release This Version after approval. Share the unlisted link. Update website iOS install links after release.
 
 ---
 
