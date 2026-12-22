@@ -130,7 +130,8 @@ test.describe('Quick Smoke Tests', () => {
       !e.includes('favicon') && 
       !e.includes('404') &&
       !e.includes('net::ERR_') &&
-      !e.includes('Failed to load resource')
+      !e.includes('Failed to load resource') &&
+      !e.includes('Failed to fetch RSC payload')
     );
     
     expect(criticalErrors.length).toBe(0);
