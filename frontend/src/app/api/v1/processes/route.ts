@@ -49,6 +49,8 @@ export async function GET() {
       canPost,
       projects,
       templates: templates.map(processTemplateJson),
+    }, {
+      headers: { 'Cache-Control': 'no-store' },
     });
   } catch (error) {
     console.error('List processes error:', error);

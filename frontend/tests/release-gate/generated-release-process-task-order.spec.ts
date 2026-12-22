@@ -74,7 +74,11 @@ test('creating or editing a process can move a task up or down', async ({ page }
   await page.getByRole('button', { name: 'Move task 3 up' }).click();
   expect(await taskTitles(page)).toEqual([third, second, first]);
   await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await expect(card.locator('li').nth(0)).toContainText(`1. ${third}`);
+  await expect(card.locator('li').nth(1)).toContainText(`2. ${second}`);
+  await expect(card.locator('li').nth(2)).toContainText(`3. ${first}`);
 
   const updatedList = await page.request.get('/api/v1/processes');
   const updated = ((await updatedList.json()).templates || []).find((template: { name: string }) => template.name === name);
