@@ -25,7 +25,7 @@
           "sms"
         ]
       },
-      "buildNumber": "32"
+      "buildNumber": "33"
     },
     "android": {
       "package": "com.ldctools.mobile",
@@ -41,7 +41,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "versionCode": 35
+      "versionCode": 36
     },
     "plugins": [
       "expo-router",
