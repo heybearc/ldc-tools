@@ -54,8 +54,15 @@ test('a chat can be archived and restored without deleting it', async ({ page, r
     await expect(page.getByRole('heading', { name: 'Chat', exact: true })).toBeVisible();
     await page.getByRole('button', { name: /^Archive/ }).first().click();
     await expect(page.getByRole('button', { name: 'Active chats' })).toBeVisible();
-    const teamRow = page.locator('li').filter({ hasText: 'Team chat' }).first();
-    await expect(teamRow.getByRole('button', { name: 'Restore' })).toBeVisible();
+    const teamRow = page.locator('ul > li').filter({ hasText: 'Team chat' }).first();
+    const session = await page.request.get('/api/auth/session');
+    expect(session.ok()).toBeTruthy();
+    const sessionBody = await session.json();
+    const myName = sessionBody.user?.name || '';
+    const restore = hiddenBody.canManage && myName
+      ? teamRow.locator('li').filter({ hasText: `Archived by ${myName}` }).getByRole('button', { name: 'Restore' })
+      : teamRow.getByRole('button', { name: 'Restore' }).first();
+    await expect(restore).toBeVisible();
 
     if (hiddenBody.canManage) {
       const managed = await page.request.get('/api/v1/chat/archive');
@@ -71,7 +78,7 @@ test('a chat can be archived and restored without deleting it', async ({ page, r
       expect(managed.status()).toBe(403);
     }
 
-    await teamRow.getByRole('button', { name: 'Restore' }).click();
+    await restore.click();
     await expect.poll(async () => {
       const restored = await page.request.get('/api/v1/chat');
       const body = await restored.json();

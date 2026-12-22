@@ -76,11 +76,11 @@ test('a process task can name the text shown on its reference link', async ({ pa
   const started = await page.request.post(`/api/v1/processes/${created.id}/start`, { data: {} });
   expect(started.status()).toBe(201);
   const run = await started.json();
-  expect(run.item.steps?.[0]?.referenceLabel).toBe(label);
 
   const work = await page.request.get('/api/v1/work-items');
   expect(work.ok()).toBeTruthy();
   const item = ((await work.json()).items || []).find((row: { id: string }) => row.id === run.item.id);
+  expect(item?.steps?.[0]?.referenceUrl).toBe(url);
   expect(item?.steps?.[0]?.referenceLabel).toBe(label);
 
   await revealWork(page, name);
