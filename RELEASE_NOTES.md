@@ -1,5 +1,15 @@
 # LDC Tools Release Notes
 
+## v1.66.0 - Named process reference links
+
+**Release Date:** December 22, 2026
+
+### ✨ New Features
+
+- A process task can name the text shown on its reference link
+- The link sits on its own line, under the task, in the process preview and on Work
+- The phone app shows that same name on the task link
+
 ## v1.65.0 - Process task order and numbers
 
 **Release Date:** December 18, 2026

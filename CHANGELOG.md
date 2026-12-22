@@ -5,6 +5,12 @@ All notable changes to LDC Tools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.66.0] - 2026-12-22
+
+### Added
+- A process task reference link can use Text to display as its name
+- The link sits on its own line in the process preview and on Work
+
 ## [1.65.0] - 2026-12-18
 
 ### Added
