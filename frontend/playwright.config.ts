@@ -25,6 +25,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
+  globalTeardown: './tests/global-release-cleanup.ts',
   projects: [
     {
       name: 'chromium',

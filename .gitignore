@@ -139,6 +139,7 @@ mobile/scripts/actool
 # Control plane Cursor symlinks
 .cursor/commands/*.md
 .cursor/rules/*
+!.cursor/rules/test-cleanup-always.mdc
 .cursor/skills/*
 
 # MCP is global only (~/.cursor/mcp.json) — do not commit project mcp.json (D-053)

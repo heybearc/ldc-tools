@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { notifyChannel } from '@/lib/chat';
 import { parseImageDataUrl } from '@/lib/image-data';
+import { isReleaseCheckChat } from '@/lib/work-available-notice';
 
 const authorSelect = { id: true, name: true, email: true } as const;
 
@@ -38,15 +39,17 @@ export async function postChatMessage(input: {
     create: { channelId: input.channel.id, userId: input.authorId },
     update: { readAt: new Date() },
   });
-  notifyChannel({
-    channelId: input.channel.id,
-    constructionGroupId: input.channel.constructionGroupId,
-    kind: input.channel.kind,
-    directKey: input.channel.directKey,
-    authorId: input.authorId,
-    authorName: input.authorName,
-    body: text || 'Sent a picture',
-  }).catch((error) => console.error('Chat push failed:', error));
+  if (!isReleaseCheckChat(text)) {
+    notifyChannel({
+      channelId: input.channel.id,
+      constructionGroupId: input.channel.constructionGroupId,
+      kind: input.channel.kind,
+      directKey: input.channel.directKey,
+      authorId: input.authorId,
+      authorName: input.authorName,
+      body: text || 'Sent a picture',
+    }).catch((error) => console.error('Chat push failed:', error));
+  }
 
   return { ok: true as const, message };
 }

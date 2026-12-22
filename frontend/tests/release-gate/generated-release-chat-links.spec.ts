@@ -42,7 +42,7 @@ test('a chat address is a link and the message box stays on screen', async ({ pa
 
   const address = `https://example.com/ldc-release-${Date.now()}`;
   const sent = await page.request.post(`/api/v1/chat/channels/${team.id}/messages`, {
-    data: { body: `See ${address} for the drawing.` },
+    data: { body: `QA See ${address} for the drawing.` },
   });
   expect(sent.status()).toBe(201);
 

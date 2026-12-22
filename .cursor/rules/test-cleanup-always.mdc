@@ -1,0 +1,27 @@
+---
+description: Tests must clean up after themselves and must never notify the whole app
+alwaysApply: true
+---
+
+# Test cleanup and quiet notifications
+
+If something is tested, clean it up after the test. Tests and deployment checks must never send email, chat, or push notices to everyone in the app.
+
+## Required
+
+- Use titles and names that start with `QA ` or `Release check`.
+- Use temporary accounts only at `release-*@example.com`.
+- Chat test messages start with `QA `.
+- After each test, call release-check cleanup so work, processes, chat, directory people, and temporary users are gone.
+- Leave real crew, real users, and real conversations untouched.
+
+## Forbidden
+
+- Creating leftover test users, volunteers, work, or chat.
+- Posting test messages into Team chat without cleanup.
+- Emailing or pushing the construction group, or the operator, about test work or deployment testing.
+- Asking people in the app to ignore test notices.
+
+## App guards
+
+Release-check work stays hidden and sends no mail. Release-check chat sends no push and stays hidden from everyone except the author until cleanup deletes it.

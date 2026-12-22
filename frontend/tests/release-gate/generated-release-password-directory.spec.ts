@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { removeReleaseChecks } from './cleanup-release-checks';
 
 const TEST_USER = {
   email: process.env.TEST_USER_EMAIL || 'admin@test.com',
@@ -54,6 +55,10 @@ test('a temporary password must be replaced before the app opens', async ({ page
   await page.getByRole('button', { name: 'Save password' }).click();
   await page.waitForURL((url) => !url.pathname.startsWith('/auth/'), { timeout: 15000 });
   await expect(page).not.toHaveURL(/\/auth\/change-password/);
+
+  await page.context().clearCookies();
+  await signIn(page);
+  await removeReleaseChecks(page);
 });
 
 test('directory cards and table change the personnel group, and a contact can be removed', async ({ page }) => {
@@ -88,6 +93,7 @@ test('directory cards and table change the personnel group, and a contact can be
   await page.getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByRole('heading', { name: 'Profile' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: `${firstName} ${lastName}` })).toHaveCount(0);
+  await removeReleaseChecks(page);
 });
 
 test('one task can be assigned to more than one person', async ({ page }) => {
@@ -127,4 +133,5 @@ test('one task can be assigned to more than one person', async ({ page }) => {
   expect(began.ok()).toBeTruthy();
   const done = await page.request.patch(`/api/v1/work-items/${item.id}`, { data: { status: 'DONE' } });
   expect(done.ok()).toBeTruthy();
+  await removeReleaseChecks(page);
 });

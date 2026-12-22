@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { requireMobileActor } from '@/lib/mobile-actor';
 import { archivedChannelIds, blockedUserIds, chatPeople, ensureTeamChannel, userCanManageChats } from '@/lib/chat';
 import { presenceForUsers, touchPresence } from '@/lib/chat-presence';
+import { chatVisibleTo } from '@/lib/release-check-cleanup';
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
         where: { constructionGroupId: groupId },
         include: {
           messages: {
+            where: chatVisibleTo(actor.id),
             orderBy: { createdAt: 'desc' },
             take: 1,
             include: { author: { select: { id: true, name: true, email: true } } },
@@ -47,6 +49,7 @@ export async function GET(request: NextRequest) {
           channelId: channel.id,
           AND: [
             { authorId: { not: actor.id } },
+            chatVisibleTo(actor.id),
             ...(hiddenAuthors.length ? [{ authorId: { notIn: hiddenAuthors } }] : []),
           ],
           ...(since ? { createdAt: { gt: since } } : {}),

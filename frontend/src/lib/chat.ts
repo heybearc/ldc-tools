@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { personnelInGroup } from '@/lib/project-personnel';
 import { sendChatPush } from '@/lib/web-push';
 import { canManageChats } from '@/lib/chat-access';
+import { chatVisibleTo } from '@/lib/release-check-cleanup';
 
 export type ChatPerson = { id: string; name: string | null; email: string };
 
@@ -117,6 +118,7 @@ export async function listManagedArchives(groupId: string, viewerId: string): Pr
         channel: {
           include: {
             messages: {
+              where: chatVisibleTo(viewerId),
               orderBy: { createdAt: 'desc' },
               take: 1,
               include: { author: { select: { name: true, email: true } } },

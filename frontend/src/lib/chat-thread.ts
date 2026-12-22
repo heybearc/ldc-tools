@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { groupUserIds } from '@/lib/chat';
 import { chatMessageJson } from '@/lib/chat-send';
 import { receiptForOwnMessage, type ChatReceipt } from '@/lib/chat-receipt';
+import { chatVisibleTo } from '@/lib/release-check-cleanup';
 
 const authorSelect = { id: true, name: true, email: true } as const;
 
@@ -23,6 +24,7 @@ export async function listChannelThread(input: {
   const hidden = input.hideAuthorIds?.filter(Boolean) || [];
   const where = {
     channelId: input.channel.id,
+    ...chatVisibleTo(input.viewerId),
     ...(hidden.length ? { authorId: { notIn: hidden } } : {}),
   };
   const [fetched, reads, people] = await Promise.all([

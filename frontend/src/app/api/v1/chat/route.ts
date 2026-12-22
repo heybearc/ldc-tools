@@ -6,6 +6,7 @@ import { getCGScope } from '@/lib/cg-scope';
 import { archivedChannelIds, chatPeople, ensureTeamChannel, userCanManageChats } from '@/lib/chat';
 import { presenceForUsers, touchPresence } from '@/lib/chat-presence';
 import { getPushConfig } from '@/lib/web-push';
+import { chatVisibleTo } from '@/lib/release-check-cleanup';
 
 export async function GET() {
   try {
@@ -24,7 +25,7 @@ export async function GET() {
       prisma.chatChannel.findMany({
         where: { constructionGroupId: groupId },
         include: {
-          messages: { orderBy: { createdAt: 'desc' }, take: 1, include: { author: { select: { id: true, name: true, email: true } } } },
+          messages: { where: chatVisibleTo(session.user.id), orderBy: { createdAt: 'desc' }, take: 1, include: { author: { select: { id: true, name: true, email: true } } } },
         },
         orderBy: { createdAt: 'asc' },
       }),
@@ -57,6 +58,7 @@ export async function GET() {
         where: {
           channelId: channel.id,
           authorId: { not: session.user.id },
+          ...chatVisibleTo(session.user.id),
           ...(since ? { createdAt: { gt: since } } : {}),
         },
       });

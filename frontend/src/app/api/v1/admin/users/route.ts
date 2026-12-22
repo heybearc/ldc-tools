@@ -28,7 +28,12 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status') || '';
     
     const where: any = {
-      AND: [adminSignInAccountWhere(cgScope)],
+      AND: [
+        adminSignInAccountWhere(cgScope),
+        { NOT: { email: { startsWith: 'release-' } } },
+        { NOT: { email: { startsWith: 'qa-' } } },
+        { NOT: { email: { contains: 'release-check' } } },
+      ],
     };
 
     if (search) {

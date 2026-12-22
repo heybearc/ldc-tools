@@ -19,9 +19,18 @@ export function isReleaseCheckTitle(title: string) {
     || value.includes('Release check volunteer');
 }
 
-/** Release-gate mail goes here instead of the construction group. */
-export function operatorTestEmail() {
-  return (process.env.MAIL_TEST_RECIPIENT || 'corya1992@gmail.com').trim();
+export function isReleaseCheckChat(body: string) {
+  const value = body.trim();
+  return value.startsWith('QA ')
+    || value.startsWith('Release check')
+    || value.includes('ldc-release-');
+}
+
+export function isReleaseCheckEmail(email: string) {
+  const value = email.trim().toLowerCase();
+  return value.startsWith('release-')
+    || value.startsWith('qa-')
+    || value.includes('release-check');
 }
 
 export type WorkNoticeItem = { id?: string; title: string; detail?: string | null };
@@ -66,6 +75,7 @@ export function workToolsUrl(path: string, baseUrl = process.env.NEXTAUTH_URL ||
 }
 
 export function workAvailableMessage(items: WorkNoticeItem[], baseUrl?: string, scope: NoticeScope = 'group') {
+  if (scope === 'operator') return null;
   const real = scopedItems(items, scope);
   const alert = scope === 'group'
     ? workAvailableAlert(items)
@@ -80,12 +90,10 @@ export function workAvailableMessage(items: WorkNoticeItem[], baseUrl?: string, 
   const titles = real.map((item) => item.title.trim()).slice(0, 40);
   const extra = real.length - titles.length;
   const detail = real.length === 1 ? (real[0].detail || '').trim() : '';
-  const subject = (scope === 'operator' ? '[test] ' : '') + (real.length === 1
+  const subject = real.length === 1
     ? `Work available — ${real[0].title.trim()}`
-    : `Work available — ${real.length} tasks`);
-  const lead = scope === 'operator'
-    ? 'Release check. This copy goes only to the operator.'
-    : 'This work is available to claim.';
+    : `Work available — ${real.length} tasks`;
+  const lead = 'This work is available to claim.';
   const text = [
     lead,
     '',
@@ -111,6 +119,7 @@ export function workAvailableMessage(items: WorkNoticeItem[], baseUrl?: string, 
 }
 
 export function workAssignedMessage(items: WorkNoticeItem[], baseUrl?: string, scope: NoticeScope = 'group') {
+  if (scope === 'operator') return null;
   const real = scopedItems(items, scope);
   if (real.length === 0) return null;
   const id = real.length === 1 ? (real[0].id || '') : '';
@@ -118,12 +127,10 @@ export function workAssignedMessage(items: WorkNoticeItem[], baseUrl?: string, s
   const titles = real.map((item) => item.title.trim()).slice(0, 40);
   const extra = real.length - titles.length;
   const detail = real.length === 1 ? (real[0].detail || '').trim() : '';
-  const subject = (scope === 'operator' ? '[test] ' : '') + (real.length === 1
+  const subject = real.length === 1
     ? `Work assigned — ${real[0].title.trim()}`
-    : `Work assigned — ${real.length} tasks`);
-  const lead = scope === 'operator'
-    ? 'Release check. This copy goes only to the operator.'
-    : 'This work was assigned to you.';
+    : `Work assigned — ${real.length} tasks`;
+  const lead = 'This work was assigned to you.';
   const text = [
     lead,
     '',
