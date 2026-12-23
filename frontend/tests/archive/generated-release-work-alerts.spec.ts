@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { removeReleaseChecks } from './cleanup-release-checks';
+import { removeReleaseChecks } from '../release-gate/cleanup-release-checks';
 
 const TEST_USER = {
   email: process.env.TEST_USER_EMAIL || 'admin@test.com',

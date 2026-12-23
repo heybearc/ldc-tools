@@ -10,6 +10,7 @@ const remoteTarget = Boolean(process.env.BASE_URL) && !/localhost|127\.0\.0\.1/.
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['**/archive/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

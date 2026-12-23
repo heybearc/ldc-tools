@@ -1,6 +1,6 @@
 # LDC Tools release testing
 
-Published gate for D-066. qa-01 runs `scripts/release-test.sh` from the repo root instead of the full Playwright suite.
+Published gate for D-066 and D-076. qa-01 classifies the diff, then runs `scripts/release-test.sh` from the repo root unless the change is high-risk.
 
 ## What each release runs
 
@@ -9,13 +9,18 @@ A fixed gate, plus the area the change touched, plus any generated test for that
 | Area | What it covers |
 |------|----------------|
 | `gate` | Sign in, then the trade-team directory returns teams and people, the role table has TTO through TC Support, a headshot renders when the API sent one, and CSV export includes those columns |
-| `directory` | Same checks as `gate`. Used when the diff touches `trade-teams/` |
+| `directory` | Same checks as `gate`. Used when the diff touches trade teams, contacts, or personnel |
 | `volunteers` | Gate plus the volunteer contact suite |
 | `admin` | Gate plus admin import, export, and add-person controls |
 | `auth` | Gate plus a rejected sign-in staying on the sign-in page with the invalid-credentials message |
+| `work` | Gate plus available work, assign, and start |
+| `chat` | Gate plus chat links and archive |
+| `processes` | Gate plus process list and task order |
+| `projects` | Gate plus project list and schedule |
+| `mail` | Gate plus Cloudigan Mail admin send path |
 | `full` | The complete Playwright suite |
 
-Login, sign-in, and database schema changes run `full`. Everything else runs `gate` alone when no area matches.
+Login, sign-in, shared runtime, and database schema changes run `full`. Everything else runs `gate` plus every matching area.
 
 Page-load smoke is not this gate.
 

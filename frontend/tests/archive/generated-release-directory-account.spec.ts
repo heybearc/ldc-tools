@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { removeReleaseChecks } from './cleanup-release-checks';
+import { removeReleaseChecks } from '../release-gate/cleanup-release-checks';
 
 const TEST_USER = {
   email: process.env.TEST_USER_EMAIL || 'admin@test.com',
@@ -14,9 +14,10 @@ async function signIn(page: Page) {
   await page.waitForURL((url) => !url.pathname.startsWith('/auth/signin'), { timeout: 15000 });
 }
 
-test('an administrator can remove a task', async ({ page }) => {
+test('a construction-group directory person does not get a sign-in account', async ({ page }) => {
   await signIn(page);
-  let probe = await page.request.get('/api/v1/work-items');
+
+  let probe = await page.request.get('/api/v1/trade-teams/overview');
   if (probe.status() === 403) {
     const groups = await page.request.get('/api/v1/construction-groups');
     expect(groups.ok()).toBeTruthy();
@@ -30,24 +31,26 @@ test('an administrator can remove a task', async ({ page }) => {
     expect(filtered.ok()).toBeTruthy();
   }
 
-  const title = `Release check remove ${Date.now()}`;
-  const created = await page.request.post('/api/v1/work-items', {
+  const email = `release-check-directory+${Date.now()}@example.com`;
+  const created = await page.request.post('/api/v1/trade-teams/directory', {
     data: {
-      title,
-      detail: 'Release check for removing a task.',
-      timingKind: 'NONE',
-      claimable: false,
+      scope: 'construction-group',
+      firstName: 'Release check',
+      lastName: 'Directory',
+      email,
+      role: 'CG-Support',
     },
   });
   expect(created.status()).toBe(201);
-  const item = await created.json();
 
-  const removed = await page.request.delete(`/api/v1/work-items/${item.id}`);
-  expect(removed.ok()).toBeTruthy();
+  const accounts = await page.request.get(`/api/v1/admin/users?search=${encodeURIComponent(email)}`);
+  expect(accounts.ok()).toBeTruthy();
+  const listed = JSON.stringify(await accounts.json());
+  expect(listed).not.toContain(email);
 
-  const after = await page.request.get('/api/v1/work-items');
-  expect(after.ok()).toBeTruthy();
-  const titles = ((await after.json()).items || []).map((row: { title: string }) => row.title);
-  expect(titles).not.toContain(title);
+  const overview = await page.request.get('/api/v1/trade-teams/overview');
+  expect(overview.ok()).toBeTruthy();
+  expect(JSON.stringify(await overview.json())).toContain('Release check Directory');
+
   await removeReleaseChecks(page);
 });

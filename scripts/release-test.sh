@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# LDC Tools published release gate (D-066).
+# LDC Tools published release gate (D-066 / D-076).
 # A fixed behavioral set, plus the area the change touched.
 # Page-load smoke is not the gate.
 #
 # Usage:
 #   RELEASE_BASE_URL=http://10.92.3.25:3001 bash scripts/release-test.sh gate
 #   BASE_REV=<sha> bash scripts/release-test.sh detect
-# Areas: gate directory volunteers admin auth full
+# Areas: gate directory volunteers admin auth work chat processes projects mail full
 
 set -euo pipefail
 
@@ -30,9 +30,37 @@ area_files() {
     auth)
       echo tests/release-gate/auth.spec.ts
       ;;
+    work)
+      cat <<'EOF'
+tests/release-gate/generated-release-available-work.spec.ts
+tests/release-gate/generated-release-work-assign.spec.ts
+tests/release-gate/generated-release-work-start.spec.ts
+EOF
+      ;;
+    chat)
+      cat <<'EOF'
+tests/release-gate/generated-release-chat-links.spec.ts
+tests/release-gate/generated-release-chat-archive.spec.ts
+EOF
+      ;;
+    processes)
+      cat <<'EOF'
+tests/release-gate/generated-release-processes.spec.ts
+tests/release-gate/generated-release-process-task-order.spec.ts
+EOF
+      ;;
+    projects)
+      cat <<'EOF'
+tests/release-gate/generated-release-projects.spec.ts
+tests/release-gate/generated-release-project-schedule.spec.ts
+EOF
+      ;;
+    mail)
+      echo tests/release-gate/generated-release-cloudigan-mail.spec.ts
+      ;;
     *)
       echo "Unknown area: $1" >&2
-      echo "Areas: gate directory volunteers admin auth full" >&2
+      echo "Areas: gate directory volunteers admin auth work chat processes projects mail full" >&2
       exit 2
       ;;
   esac
@@ -50,19 +78,46 @@ detect_areas() {
     echo full
     return
   fi
-  if printf '%s\n' "$files" | grep -Eq 'trade-teams/'; then
+  if printf '%s\n' "$files" | grep -Eq 'trade-teams/|src/app/trade-teams|src/app/contacts|src/app/api/v1/trade-teams|src/lib/project-personnel'; then
     areas+=(directory)
   fi
-  if printf '%s\n' "$files" | grep -Eq 'volunteers/'; then
+  if printf '%s\n' "$files" | grep -Eq 'volunteers/|src/app/volunteers|src/app/api/v1/volunteers'; then
     areas+=(volunteers)
   fi
-  if printf '%s\n' "$files" | grep -Eq '/admin/'; then
+  if printf '%s\n' "$files" | grep -Eq '/admin/|src/app/admin|src/app/api/v1/admin'; then
     areas+=(admin)
+  fi
+  if printf '%s\n' "$files" | grep -Eq 'src/app/work|src/app/my-work|src/app/api/v1/work|src/lib/work-|work-available|work-items'; then
+    areas+=(work)
+  fi
+  if printf '%s\n' "$files" | grep -Eq 'src/app/chat|src/app/api/v1/chat|src/app/api/v1/mobile/chat|src/lib/chat'; then
+    areas+=(chat)
+  fi
+  if printf '%s\n' "$files" | grep -Eq 'src/app/processes|src/app/api/v1/processes|src/lib/process'; then
+    areas+=(processes)
+  fi
+  if printf '%s\n' "$files" | grep -Eq 'src/app/projects|src/app/api/v1/projects|src/lib/project'; then
+    areas+=(projects)
+  fi
+  if printf '%s\n' "$files" | grep -Eq 'src/lib/mail|src/app/admin/email|src/app/api/v1/admin/email|cloudigan-mail|work-available-notif|work-completion-email'; then
+    areas+=(mail)
+  fi
+  if printf '%s\n' "$files" | grep -Eq 'release-check-cleanup|global-release-cleanup'; then
+    areas+=(work chat)
   fi
   if [ "${#areas[@]}" -eq 0 ]; then
     echo gate
   else
-    echo "${areas[*]}"
+    # unique, stable order
+    local seen="" out=()
+    local a
+    for a in "${areas[@]}"; do
+      case " $seen " in
+        *" $a "*) ;;
+        *) seen="$seen $a"; out+=("$a") ;;
+      esac
+    done
+    echo "${out[*]}"
   fi
 }
 
@@ -72,7 +127,7 @@ if [ "${1:-}" = "detect" ]; then
 fi
 
 if [ "$#" -eq 0 ]; then
-  echo "Usage: scripts/release-test.sh <gate|directory|volunteers|admin|auth|full|detect>" >&2
+  echo "Usage: scripts/release-test.sh <gate|directory|volunteers|admin|auth|work|chat|processes|projects|mail|full|detect>" >&2
   exit 2
 fi
 
