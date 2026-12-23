@@ -166,3 +166,9 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 ## D-LDC-013: Team chat is separate from help
 - **Date:** 2026-10-30
 - **Decision:** Each construction group has one team room and direct messages, with browser notifications after the person turns them on. Help stays a note on the work item and emails only the Personnel Contact and Assistant.
+
+## D-LDC-028: Tests clean up and never notify the group
+- **Date:** 2026-12-22
+- **Applies to:** ldc-tools
+- **Decision:** A test or deployment check removes the users, work, chat, and directory people it created. Release-check work and chat send no email or push to the construction group or the operator.
+- **Why:** Test runs left accounts in the app and sent work mail and Team chat messages to people using the live site.

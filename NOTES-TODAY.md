@@ -1,28 +1,25 @@
 ---
-date: 2026-12-22
+date: 2026-12-23
 purpose: Scratchpad for today's discoveries (promote on /checkpoint)
 ---
 
 ## Today
 
 ### Focus
-- Unlisted is approved. Cancel 1.1.0 Pending Developer Release, then attach build 33.
+- Ship quiet test cleanup when asked. Cancel 1.1.0 Pending Developer Release, then attach build 33.
 
 ### Discoveries / Notes
-- Apple approved unlisted distribution on 2026-12-22 (case 103037424236). Pricing and Availability shows Unlisted App.
-- Version 1.1.0 is still Pending Developer Release and is attached to build 24. TestFlight current build is 33.
-- The 1.1.0 page banner says to edit all information, cancel this release. After cancel, status becomes Developer Rejected and the build can change.
-- The unlisted App Store URL still 404s because the app is not released. Website iOS install still points at TestFlight.
-- Live Processes edit for Monthly PC 01.08 Volunteer Group Creation accepted typing. That question was not finished.
-- Shipped v1.66.0. A process task can name the text on its reference link. LIVE is green CT135. STANDBY is blue CT133.
-- TestFlight build 33 and Play internal version code 36 are uploaded. The first iOS archive failed on the asset catalog and succeeded on the fastlane retry.
-- qa-01 needed `git fetch --tags` before the v1.65.0 baseline resolved. Tailscale had to be brought up so the `prox` jump host worked for MCP deploy.
-- Process start JSON still omits `referenceLabel`. The work-items API and the work page include it.
+- Quiet test cleanup is on STANDBY blue CT133 at `a684ef2`. LIVE remains v1.66.0 on green CT135 at `3b3d67c`.
+- Removed 33 leftover test accounts, 11 matching directory people, and 21 leftover Team chat test messages from the shared database.
+- Test work no longer emails the operator or the group. Test chat sends no push and stays hidden from other people until cleanup deletes it.
+- qa-01 full suite passed 132, 1 skipped, after the create-user list stayed visible until cleanup. After that run the shared database had no leftover test users, chat, or directory people.
+- D-LDC-028: tests clean up after themselves and never notify the group.
 
 ### Decisions to Promote
-- None.
+- D-LDC-028 recorded in repo `DECISIONS.md`.
 
 ### Blockers / Risks
+- Quiet test cleanup is not LIVE until a ship. LIVE still runs the previous notification code.
 - Do not click Release This Version while 1.1.0 is still on build 24.
 - Hub dates stay paused.
 
