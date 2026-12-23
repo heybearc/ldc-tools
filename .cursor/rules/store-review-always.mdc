@@ -1,0 +1,17 @@
+---
+description: Phone store listing review is separate from /ship tester uploads
+alwaysApply: true
+---
+
+# Store listing review
+
+`/ship` uploads iOS to TestFlight and Android to the Play internal track. App Store review, attaching a listing build, Release This Version, and Play promotion past internal belong to `/store-review`.
+
+When the user asks about App Store review, unlisted release, attaching a build, or a new store version:
+
+1. Follow `.cursor/commands/store-review.md`.
+2. Check live status with `cd mobile && npm run store:status`.
+3. Leave a waiting review in place unless the user asks to cancel it.
+4. Release an approved iOS version only when the user asks.
+
+Packet: `mobile/STORE-REVIEW.md`. Decision: D-LDC-029.

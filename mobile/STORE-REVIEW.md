@@ -1,6 +1,10 @@
 # Store review packet
 
-Use this when submitting `com.ldctools.mobile`. The privacy policy and support form must be on the live site (`https://ldctools.com/privacy` and `https://ldctools.com/support`) before review, not only on standby.
+Use this when submitting `com.ldctools.mobile`. Follow `.cursor/commands/store-review.md` (`/store-review`). `/ship` uploads TestFlight and Play internal builds. Listing review, attaching a build, and Release This Version happen in `/store-review`.
+
+Check current status with `cd mobile && npm run store:status`.
+
+The privacy policy and support form must be on the live site (`https://ldctools.com/privacy` and `https://ldctools.com/support`) before review, not only on standby.
 
 Create one real demo account on production before you submit. Put that email and password in both review forms. Leave the server at `https://ldctools.com`. Do not delete that account while a review is open.
 

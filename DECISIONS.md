@@ -172,3 +172,9 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Applies to:** ldc-tools
 - **Decision:** A test or deployment check removes the users, work, chat, and directory people it created. Release-check work and chat send no email or push to the construction group or the operator.
 - **Why:** Test runs left accounts in the app and sent work mail and Team chat messages to people using the live site.
+
+## D-LDC-029: Store listing review is a separate workflow
+- **Date:** 2026-12-23
+- **Applies to:** ldc-tools phone app
+- **Decision:** `/ship` uploads iOS to TestFlight and Android to the Play internal track. `/store-review` checks App Store and Play status, submits a chosen listing build when asked, and releases an approved iOS version only when asked. After the first App Store release, later listing updates still go through Apple review on a new marketing version.
+- **Why:** Tester uploads and store listing review are different steps. Submitting every upload would put unfinished tester builds into review.

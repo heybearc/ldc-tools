@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23  
 **Current phase:** Region work queue  
-**Status:** v1.66.0 is LIVE (`3b3d67c`, green CT135). STANDBY blue CT133 is `ce54b3a` with quiet test cleanup and the classified short gate, not shipped. TestFlight 33 and Play internal 36 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
+**Status:** v1.66.0 is LIVE (`3b3d67c`, green CT135). STANDBY blue CT133 is `ce54b3a` with quiet test cleanup and the classified short gate, not shipped. TestFlight 33 and Play internal 36 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is Waiting for Review on build 33.
 
 ---
 
@@ -176,7 +176,8 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 ### After the current App Store review
 - [x] Phone chat thread header clears the status bar (effort: S). On iPad, opening a chat draws All chats and the conversation title into the status bar, so All chats is clipped. Check the iPhone thread the same way. Leave build 24 in review. Do not ship a new store build for this.
-- [ ] Cancel 1.1.0 Pending Developer Release, attach TestFlight build 33, submit again, then Release This Version after approval. Share the unlisted link. Update website iOS install links after release.
+- [x] Cancel 1.1.0 Pending Developer Release, attach TestFlight build 33, and submit again. 1.1.0 is Waiting for Review on build 33.
+- [ ] After approval, Release This Version when asked. Share the unlisted link. Update website iOS install links after release. Later listing reviews use `/store-review`.
 
 ---
 

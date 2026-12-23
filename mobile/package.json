@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test lib/*.test.ts",
     "test:phone": "sh scripts/phone-test.sh",
     "release:ios": "sh scripts/fastlane.sh ios release",
-    "release:android": "sh scripts/fastlane.sh android release"
+    "release:android": "sh scripts/fastlane.sh android release",
+    "store:status": "ruby scripts/store-status.rb"
   },
   "dependencies": {
     "expo": "~58.0.21",
