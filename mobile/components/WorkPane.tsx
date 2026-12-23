@@ -51,7 +51,9 @@ export function WorkPane() {
         { label: adding ? 'Close add work' : 'Add work', onPress: () => setAdding((current) => !current) },
         { label: 'Add process', onPress: () => router.push('/processes') },
       ]
-    : [];
+    : home?.canRequest
+      ? [{ label: adding ? 'Close request' : 'Add request', onPress: () => setAdding((current) => !current) }]
+      : [];
   useScreenMenu(extras);
 
   function openItem(id: string) {
@@ -103,7 +105,7 @@ export function WorkPane() {
         setRefreshing(false);
       }} />}
     >
-      <Text style={styles.intro}>Tasks for this construction group. Claim work that no one has taken. Personnel can add work here.</Text>
+      <Text style={styles.intro}>Tasks for this construction group. Claim work that no one has taken. Personnel can add work here. The construction group and anyone granted request access can send a request.</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.sort}>
         <Choice label="Newest" selected={newestFirst} onPress={() => setNewestFirst(true)} />
@@ -111,11 +113,15 @@ export function WorkPane() {
         {home?.canAssign ? (
           <Choice label="Add work" selected={adding} onPress={() => setAdding((current) => !current)} />
         ) : null}
+        {home?.canRequest && !home?.canAssign ? (
+          <Choice label="Add request" selected={adding} onPress={() => setAdding((current) => !current)} />
+        ) : null}
       </View>
       {!loaded && !error ? <ActivityIndicator color="#1e40af" /> : null}
-      {adding && home?.canAssign ? (
+      {adding && (home?.canAssign || home?.canRequest) ? (
         <AddWorkForm
           teammates={home.teammates || []}
+          requestOnly={!home.canAssign}
           onCancel={() => setAdding(false)}
           onSaved={async (id) => {
             setAdding(false);

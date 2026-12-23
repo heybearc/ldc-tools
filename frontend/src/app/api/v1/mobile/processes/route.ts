@@ -33,14 +33,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       canManage,
       projects,
-      templates: templates.map((template) => ({
-        ...processTemplateJson(template),
-        steps: template.steps.map((step) => ({
-          id: step.id,
-          title: step.title,
-          detail: step.detail,
-        })),
-      })),
+      templates: templates.map((template) => processTemplateJson(template)),
     });
   } catch (error) {
     console.error('Mobile processes error:', error);

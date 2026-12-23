@@ -182,6 +182,7 @@ export function WorkItemForm({
   onCancel,
   projects,
   teammates,
+  requestOnly = false,
 }: {
   editing: boolean;
   form: WorkFormValues;
@@ -191,12 +192,13 @@ export function WorkItemForm({
   onCancel: () => void;
   projects: { id: string; name: string }[];
   teammates: WorkFormPerson[];
+  requestOnly?: boolean;
 }) {
   const needsDate = form.timingKind === 'DEADLINE' || form.timingKind === 'PROJECT_DATE';
 
   return (
     <form id="work-form" onSubmit={onSubmit} className="bg-white rounded-lg shadow p-6 space-y-4">
-      <h2 className="text-lg font-semibold text-gray-900">{editing ? 'Edit work' : 'Add work'}</h2>
+      <h2 className="text-lg font-semibold text-gray-900">{editing ? 'Edit work' : requestOnly ? 'Add request' : 'Add work'}</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="block md:col-span-2">
           <span className="text-sm font-medium text-gray-700">Title</span>
@@ -281,6 +283,8 @@ export function WorkItemForm({
             ))}
           </select>
         </label>
+        {requestOnly ? null : (
+          <>
         <div className="block">
           <span className="text-sm font-medium text-gray-700">Assign to</span>
           <AssigneeField
@@ -315,6 +319,8 @@ export function WorkItemForm({
             className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
           />
         </label>
+          </>
+        )}
       </div>
       <div className="flex gap-3">
         <button
@@ -322,7 +328,7 @@ export function WorkItemForm({
           disabled={saving}
           className="px-4 py-2 min-h-[44px] rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-60"
         >
-          {saving ? 'Saving…' : editing ? 'Save changes' : 'Save work'}
+          {saving ? 'Saving…' : editing ? 'Save changes' : requestOnly ? 'Send request' : 'Save work'}
         </button>
         <button
           type="button"

@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { canAccessCG, getCGScope } from '@/lib/cg-scope';
-import { activeUserInGroup, canEditWorkItem, canPostWork, canRunWork, isPersonnelLead, projectInGroup } from '@/lib/work-item-access';
+import { activeUserInGroup, canEditWorkItem, canPostWork, canRunWork, isPersonnelLead, projectInGroup, workRequestFromActor } from '@/lib/work-item-access';
 import { applyWorkStatus, startWork } from '@/lib/work-item-actions';
 import { dueOnDate, validateWorkItemInput } from '@/lib/work-items';
 import { enteredClaimPool } from '@/lib/work-available-notice';
@@ -91,7 +91,19 @@ export async function PATCH(
       if (!parsed.ok) {
         return NextResponse.json({ error: parsed.error }, { status: 400 });
       }
-      const input = parsed.value;
+      const input = personnel
+        ? parsed.value
+        : {
+            ...parsed.value,
+            ...workRequestFromActor(parsed.value, { name: session.user.name || null, email: session.user.email || '' }),
+            claimable: item.claimable,
+            assigneeId: item.assigneeId,
+            assigneeIds: item.assigneeRows.length > 0
+              ? item.assigneeRows.map((row) => row.userId)
+              : (item.assigneeId ? [item.assigneeId] : []),
+            requestorName: item.requestorName,
+            requestorEmail: item.requestorEmail,
+          };
       if (input.projectId) {
         const project = await projectInGroup(input.projectId, item.constructionGroupId);
         if (!project) {

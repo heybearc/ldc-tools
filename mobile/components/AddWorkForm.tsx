@@ -26,10 +26,12 @@ export function AddWorkForm({
   teammates,
   onSaved,
   onCancel,
+  requestOnly = false,
 }: {
   teammates: Teammate[];
   onSaved: (id?: string) => void;
   onCancel: () => void;
+  requestOnly?: boolean;
 }) {
   const { apiBase, token, signOut } = useAuth();
   const [title, setTitle] = useState('');
@@ -76,10 +78,10 @@ export function AddWorkForm({
           timingKind: timing,
           dueOn: needsDate ? date : null,
           projectId: projectId || null,
-          claimable,
-          assigneeIds,
-          requestorName,
-          requestorEmail,
+          claimable: requestOnly ? false : claimable,
+          assigneeIds: requestOnly ? [] : assigneeIds,
+          requestorName: requestOnly ? '' : requestorName,
+          requestorEmail: requestOnly ? '' : requestorEmail,
         },
       });
       onSaved(created.id);
@@ -96,7 +98,7 @@ export function AddWorkForm({
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>New work</Text>
+      <Text style={styles.title}>{requestOnly ? 'New request' : 'New work'}</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Field label="Title" value={title} onChangeText={setTitle} />
       <Field label="Detail" value={detail} onChangeText={setDetail} multiline />
@@ -123,6 +125,8 @@ export function AddWorkForm({
           </View>
         </>
       ) : null}
+      {requestOnly ? null : (
+        <>
       <Choice label="Claimable" selected={claimable} onPress={() => setClaimable((current) => !current)} />
       <Text style={styles.label}>Assign to</Text>
       <View style={styles.row}>
@@ -149,8 +153,10 @@ export function AddWorkForm({
       ))}
       <Field label="Requestor name" value={requestorName} onChangeText={setRequestorName} />
       <Field label="Requestor email" value={requestorEmail} onChangeText={setRequestorEmail} />
+        </>
+      )}
       <View style={styles.row}>
-        <PrimaryButton label={busy ? 'Saving…' : 'Save work'} onPress={() => void save()} disabled={busy || !canSave} />
+        <PrimaryButton label={busy ? 'Saving…' : requestOnly ? 'Send request' : 'Save work'} onPress={() => void save()} disabled={busy || !canSave} />
         <Pressable onPress={onCancel} style={styles.cancel}>
           <Text style={styles.cancelText}>Cancel</Text>
         </Pressable>

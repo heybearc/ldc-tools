@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-config';
 import { prisma } from '@/lib/prisma';
 import { getCGScope, withCGFilter } from '@/lib/cg-scope';
-import { activeUserInGroup, assignableUserWhere, canEditWorkItem, canPostWork, canRunWork, isPersonnelLead, projectInGroup } from '@/lib/work-item-access';
+import { activeUserInGroup, assignableUserWhere, canEditWorkItem, canPostWork, canRequestWork, canRunWork, isPersonnelLead, projectInGroup, workRequestFromActor } from '@/lib/work-item-access';
 import { dueOnDate, timingLabel, validateWorkItemInput } from '@/lib/work-items';
 import { hiddenReleaseCheckProcess, hiddenReleaseCheckWork } from '@/lib/release-check-cleanup';
 import { enteredClaimPool } from '@/lib/work-available-notice';
@@ -166,6 +166,7 @@ export async function GET() {
     }
 
     const canAssign = await canPostWork(session.user.id, scope);
+    const canRequest = canAssign || await canRequestWork(session.user.id, scope);
     const canRun = await canRunWork(session.user.id, scope);
     const groupId = scope.constructionGroupId;
     const [items, assignedLists, processes, lead] = await Promise.all([
@@ -185,7 +186,7 @@ export async function GET() {
         include: itemInclude,
         orderBy: [{ status: 'asc' }, { dueOn: 'asc' }, { createdAt: 'desc' }],
       }),
-      canAssign ? loadAssignLists(groupId) : Promise.resolve(null),
+      canAssign || canRequest ? loadAssignLists(groupId) : Promise.resolve(null),
       prisma.processTemplate.findMany({
         where: { ...withCGFilter(scope), isActive: true, status: 'PUBLISHED', ...hiddenReleaseCheckProcess },
         include: { steps: { orderBy: { position: 'asc' } } },
@@ -205,7 +206,7 @@ export async function GET() {
       createdById: item.createdById,
       requestorEmail: item.requestorEmail,
     }));
-    const lists = assignedLists || (canEditAny ? await loadAssignLists(groupId) : { teammates: [], projects: [] });
+    const lists = assignedLists || (canEditAny || canRequest ? await loadAssignLists(groupId) : { teammates: [], projects: [] });
     const { teammates, projects } = lists;
     const reads = await prisma.workHelpRead.findMany({
       where: { userId: session.user.id, workItemId: { in: items.map((item) => item.id) } },
@@ -215,6 +216,7 @@ export async function GET() {
 
     return NextResponse.json({
       canAssign,
+      canRequest,
       canRun,
       currentUserId: session.user.id,
       items: items.map((item) => ({
@@ -271,8 +273,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No construction group assigned' }, { status: 403 });
     }
 
-    if (!(await canPostWork(session.user.id, scope))) {
-      return NextResponse.json({ error: 'Personnel can add work' }, { status: 403 });
+    const canAssign = await canPostWork(session.user.id, scope);
+    if (!canAssign && !(await canRequestWork(session.user.id, scope))) {
+      return NextResponse.json({ error: 'You cannot add a request' }, { status: 403 });
     }
 
     const parsed = validateWorkItemInput(await request.json());
@@ -280,7 +283,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const input = parsed.value;
+    const input = canAssign
+      ? parsed.value
+      : { ...parsed.value, ...workRequestFromActor(parsed.value, { name: session.user.name || null, email: session.user.email || '' }) };
     if (input.projectId) {
       const project = await projectInGroup(input.projectId, scope.constructionGroupId);
       if (!project) {

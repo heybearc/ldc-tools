@@ -22,7 +22,7 @@ export async function PATCH(
     }
     
     const body = await request.json();
-    const { name, email, role, constructionGroupId, adminLevel, status, password } = body;
+    const { name, email, role, constructionGroupId, adminLevel, status, password, canRequestWork } = body;
     
     // Get current user data for audit log
     const currentUser = await prisma.user.findUnique({
@@ -57,6 +57,7 @@ export async function PATCH(
       updateData.adminLevel = adminLevel === '' ? null : adminLevel;
     }
     if (status) updateData.status = status;
+    if (typeof canRequestWork === 'boolean') updateData.canRequestWork = canRequestWork;
 
     // Handle password change if provided
     if (password) {

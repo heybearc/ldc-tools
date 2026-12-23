@@ -39,7 +39,7 @@ export default async function MobileHelpPage() {
             Downloading the app does not create an account. An administrator creates that account first.
           </p>
           <p>
-            Personnel and an admin can add work from My Work. Assigned lists every open task in the group, and Finished lists closed work. Add process opens Processes, where a new process is saved as a draft until it is published.
+            My Work lists only work assigned to you. Personnel and an admin can add work from My Work. The construction group, and anyone an admin grants request access, can send a request. Add process opens Processes. New process opens the form. A saved process can be edited. A new process is saved as a draft until it is published.
           </p>
           <p>
             You stay signed in on the phone. Allow notifications for LDC Tools when the phone asks. Those alerts do not depend on Background App Refresh. On More, Unlock with Face ID opens the saved session. Face ID is included in the next phone update.

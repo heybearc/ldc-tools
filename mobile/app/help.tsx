@@ -14,8 +14,8 @@ const ARTICLES: Article[] = [
       {
         heading: 'What is on My Work',
         paragraphs: [
-          'My Work lists open tasks assigned to you in this construction group. It does not list someone else’s tasks or another group’s work. Finished tasks assigned to you are listed under Finished.',
-          'Personnel and an admin also see every open task assigned in this group, and every finished task. They can add work from My Work, and add a process from Processes.',
+          'My Work lists open tasks assigned to you in this construction group. It does not list someone else’s tasks, work you created for someone else, or another group’s work. Finished tasks assigned to you are listed under Finished.',
+          'Personnel and an admin can add work from My Work, and add a process from Processes. The construction group, and anyone an admin grants request access, can send a request. That request is not assigned until Personnel assigns it.',
           'Each task shows when it was published, who it is assigned to, the due date when it has one, and how many steps are done.',
         ],
       },
@@ -36,7 +36,7 @@ const ARTICLES: Article[] = [
       {
         heading: 'Claim a task',
         paragraphs: [
-          'Work lists every open task in this construction group. Help requested is at the top. Open includes tasks assigned to someone else and tasks with no assignee. Waiting to claim is work anyone can take. Claim assigns that task to you. Personnel can add work from the menu on Work, including more than one assignee, a project, a repeat, and a requestor.',
+          'Work lists every open task in this construction group. Help requested is at the top. Open includes tasks assigned to someone else and tasks with no assignee. Waiting to claim is work anyone can take. Claim assigns that task to you. Personnel can add work from the menu on Work, including more than one assignee, a project, a repeat, and a requestor. The construction group, and anyone granted request access, can send a request from Work or My Work.',
           'A number on Work is how many tasks are waiting to be claimed. Everyone signed in to this group gets an email, a phone alert, and a browser alert when claimable work is waiting. The message names the task. When work is assigned to you, you get the same alerts.',
           'A published process can appear here as one claimable item. Its tasks stay inside that item.',
         ],

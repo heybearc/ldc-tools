@@ -54,6 +54,7 @@ export type Teammate = { id: string; name: string; email: string };
 export type Home = {
   user: { name: string | null; email: string };
   canAssign?: boolean;
+  canRequest?: boolean;
   work: WorkItem[];
   assigned?: WorkItem[];
   closed?: WorkItem[];

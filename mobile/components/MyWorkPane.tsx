@@ -39,6 +39,8 @@ export function MyWorkPane() {
   useScreenMenu(home?.canAssign ? [
     { label: adding ? 'Close add work' : 'Add work', onPress: () => setAdding((open) => !open) },
     { label: 'Add process', onPress: () => router.push('/processes') },
+  ] : home?.canRequest ? [
+    { label: adding ? 'Close request' : 'Add request', onPress: () => setAdding((open) => !open) },
   ] : []);
 
   const load = useCallback(async () => {
@@ -60,8 +62,7 @@ export function MyWorkPane() {
     void load();
   }, [load]));
 
-  const openSource = home?.canAssign ? (home.assigned || home.work || []) : (home?.work || []);
-  const openItems = byTime(openSource, (item) => item.publishedAt, newestFirst);
+  const openItems = byTime(home?.work || [], (item) => item.publishedAt, newestFirst);
   const closedItems = byTime(home?.closed || [], (item) => item.completedAt || item.publishedAt, newestFirst);
 
   return (
@@ -85,13 +86,17 @@ export function MyWorkPane() {
         {home?.canAssign ? (
           <Choice label="Add work" selected={adding} onPress={() => setAdding((current) => !current)} />
         ) : null}
+        {home?.canRequest && !home?.canAssign ? (
+          <Choice label="Add request" selected={adding} onPress={() => setAdding((current) => !current)} />
+        ) : null}
         {home?.canAssign ? (
           <Choice label="Add process" selected={false} onPress={() => router.push('/processes')} />
         ) : null}
       </View>
-      {adding && home?.canAssign ? (
+      {adding && (home?.canAssign || home?.canRequest) ? (
         <AddWorkForm
           teammates={home.teammates || []}
+          requestOnly={!home.canAssign}
           onCancel={() => setAdding(false)}
           onSaved={async () => {
             setAdding(false);
@@ -99,11 +104,9 @@ export function MyWorkPane() {
           }}
         />
       ) : null}
-      <Text style={styles.section}>{home?.canAssign ? 'Assigned' : 'Your work'}</Text>
+      <Text style={styles.section}>Your work</Text>
       {home && openItems.length === 0 && !error ? (
-        <Text style={styles.empty}>
-          {home?.canAssign ? 'No open work is assigned in this group.' : 'No open work is assigned to you.'}
-        </Text>
+        <Text style={styles.empty}>No open work is assigned to you.</Text>
       ) : null}
       {openItems.map((item) => (
         <WorkCard key={item.id} item={item} onPress={() => router.push(`/work/${item.id}`)} />
@@ -111,7 +114,7 @@ export function MyWorkPane() {
       <Text style={styles.section}>Finished</Text>
       {home && closedItems.length === 0 && !error ? (
         <Text style={styles.empty}>
-          {home?.canAssign ? 'No finished work in this group.' : 'No finished work is assigned to you.'}
+          No finished work is assigned to you.
         </Text>
       ) : null}
       {closedItems.map((item) => (

@@ -7,7 +7,15 @@ import { Choice, Field, PrimaryButton } from '@/components/fields';
 import { useScreenMenu } from '@/components/ScreenMenu';
 import { byTime, publishedOn } from '@/lib/published-date';
 
-type Step = { id: string; title: string; detail: string };
+type Step = {
+  id?: string;
+  title: string;
+  detail: string;
+  explanation?: string | null;
+  referenceUrl?: string | null;
+  referenceLabel?: string | null;
+  images?: Array<{ id: string }>;
+};
 type Template = {
   id: string;
   name: string;
@@ -23,6 +31,14 @@ type Template = {
   steps: Step[];
 };
 type Project = { id: string; name: string };
+type DraftStep = {
+  title: string;
+  detail: string;
+  explanation: string;
+  referenceUrl: string;
+  referenceLabel: string;
+  images: Array<{ id: string }>;
+};
 
 function encodeDue(kind: string, day: string, nth: string, weekday: string) {
   if (kind === 'last-day') return 'last-day';
@@ -34,6 +50,17 @@ function encodeDue(kind: string, day: string, nth: string, weekday: string) {
     return `nth:${nth}:${weekday}`;
   }
   return null;
+}
+
+function decodeDue(rule?: string | null) {
+  const empty = { kind: 'none' as const, day: '1', nth: '1', weekday: '1' };
+  if (!rule) return empty;
+  if (rule === 'last-day') return { ...empty, kind: 'last-day' as const };
+  const day = /^day:(\d{1,2})$/.exec(rule);
+  if (day) return { ...empty, kind: 'day' as const, day: String(Number(day[1])) };
+  const nth = /^nth:(-1|[1-4]):([1-7])$/.exec(rule);
+  if (nth) return { kind: 'weekday' as const, day: '1', nth: nth[1], weekday: nth[2] };
+  return empty;
 }
 
 function duePhrase(rule?: string | null) {
@@ -52,6 +79,14 @@ function duePhrase(rule?: string | null) {
   return `, on the ${places[nth[1]]} ${days[Number(nth[2]) - 1]}`;
 }
 
+function emptyStep(): DraftStep {
+  return { title: '', detail: '', explanation: '', referenceUrl: '', referenceLabel: '', images: [] };
+}
+
+function emptySteps(): DraftStep[] {
+  return [emptyStep()];
+}
+
 export default function ProcessesScreen() {
   const { apiBase, token, signOut } = useAuth();
   const router = useRouter();
@@ -60,6 +95,8 @@ export default function ProcessesScreen() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [projectId, setProjectId] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [appliesTo, setAppliesTo] = useState<'TEAM' | 'PROJECT'>('TEAM');
   const [cadence, setCadence] = useState('ONCE');
@@ -69,8 +106,7 @@ export default function ProcessesScreen() {
   const [dueDay, setDueDay] = useState('1');
   const [dueNth, setDueNth] = useState('1');
   const [dueWeekday, setDueWeekday] = useState('1');
-  const [stepTitle, setStepTitle] = useState('');
-  const [stepDetail, setStepDetail] = useState('');
+  const [steps, setSteps] = useState<DraftStep[]>(emptySteps());
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [newestFirst, setNewestFirst] = useState(true);
@@ -100,6 +136,52 @@ export default function ProcessesScreen() {
   useFocusEffect(useCallback(() => {
     void load();
   }, [load]));
+
+  function resetForm() {
+    setEditingId(null);
+    setName('');
+    setAppliesTo('TEAM');
+    setCadence('ONCE');
+    setCustomEvery('2');
+    setCustomUnit('WEEK');
+    setDueKind('none');
+    setDueDay('1');
+    setDueNth('1');
+    setDueWeekday('1');
+    setSteps(emptySteps());
+    setError('');
+  }
+
+  function openNew() {
+    resetForm();
+    setShowForm(true);
+  }
+
+  function openEdit(template: Template) {
+    const due = decodeDue(template.dueRule);
+    setEditingId(template.id);
+    setName(template.name);
+    setAppliesTo(template.appliesTo === 'PROJECT' ? 'PROJECT' : 'TEAM');
+    setCadence(template.cadence || 'ONCE');
+    setCustomEvery(String(template.customEvery || 2));
+    setCustomUnit(template.customUnit || 'WEEK');
+    setDueKind(due.kind);
+    setDueDay(due.day);
+    setDueNth(due.nth);
+    setDueWeekday(due.weekday);
+    setSteps((template.steps || []).length > 0
+      ? template.steps.map((step) => ({
+        title: step.title,
+        detail: step.detail || '',
+        explanation: step.explanation || '',
+        referenceUrl: step.referenceUrl || '',
+        referenceLabel: step.referenceLabel || '',
+        images: step.images || [],
+      }))
+      : emptySteps());
+    setShowForm(true);
+    setError('');
+  }
 
   async function start(id: string) {
     if (!token || busy) return;
@@ -154,33 +236,40 @@ export default function ProcessesScreen() {
     }
   }
 
-  async function create() {
+  async function save() {
     if (!token || busy) return;
-    setBusy('create');
+    setBusy('save');
     setError('');
+    const payload = {
+      name,
+      appliesTo,
+      cadence,
+      customEvery: cadence === 'CUSTOM' ? Number(customEvery) : null,
+      customUnit: cadence === 'CUSTOM' ? customUnit : null,
+      dueRule: cadence === 'CUSTOM' && customUnit === 'MONTH'
+        ? dueKind === 'none' ? null : encodeDue(dueKind, dueDay, dueNth, dueWeekday) || 'invalid'
+        : null,
+      steps: steps.map((step) => ({
+        title: step.title,
+        detail: step.detail,
+        explanation: step.explanation,
+        referenceUrl: step.referenceUrl || null,
+        referenceLabel: step.referenceLabel || null,
+        images: step.images.map((image) => ({ id: image.id })),
+      })),
+    };
     try {
-      await apiRequest(apiBase, '/api/v1/mobile/processes', {
-        method: 'POST',
+      await apiRequest(apiBase, editingId ? `/api/v1/mobile/processes/${editingId}` : '/api/v1/mobile/processes', {
+        method: editingId ? 'PATCH' : 'POST',
         token,
-        action: 'Could not add the process',
-        body: {
-          name,
-          appliesTo,
-          cadence,
-          customEvery: cadence === 'CUSTOM' ? Number(customEvery) : null,
-          customUnit: cadence === 'CUSTOM' ? customUnit : null,
-          dueRule: cadence === 'CUSTOM' && customUnit === 'MONTH'
-            ? dueKind === 'none' ? null : encodeDue(dueKind, dueDay, dueNth, dueWeekday) || 'invalid'
-            : null,
-          steps: [{ title: stepTitle, detail: stepDetail, explanation: '', referenceUrl: '' }],
-        },
+        action: editingId ? 'Could not update the process' : 'Could not add the process',
+        body: payload,
       });
-      setName('');
-      setStepTitle('');
-      setStepDetail('');
+      resetForm();
+      setShowForm(false);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not add the process');
+      setError(err instanceof Error ? err.message : editingId ? 'Could not update the process' : 'Could not add the process');
     } finally {
       setBusy('');
     }
@@ -190,8 +279,21 @@ export default function ProcessesScreen() {
     <ScrollView testID="screen-processes" style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {canManage ? (
+        <PrimaryButton
+          label={showForm && !editingId ? 'Close new process' : 'New process'}
+          onPress={() => {
+            if (showForm && !editingId) {
+              resetForm();
+              setShowForm(false);
+              return;
+            }
+            openNew();
+          }}
+        />
+      ) : null}
+      {canManage && showForm ? (
         <View testID="add-process" style={styles.card}>
-          <Text style={styles.title}>New process</Text>
+          <Text style={styles.title}>{editingId ? 'Edit process' : 'New process'}</Text>
           <Field label="Name" value={name} onChangeText={setName} />
           <View style={styles.row}>
             <Choice label="Standalone" selected={appliesTo === 'TEAM'} onPress={() => setAppliesTo('TEAM')} />
@@ -244,18 +346,42 @@ export default function ProcessesScreen() {
               ) : null}
             </View>
           ) : null}
-          <Field label="Task" value={stepTitle} onChangeText={setStepTitle} />
-          <Field label="Note" value={stepDetail} onChangeText={setStepDetail} multiline />
+          {steps.map((step, index) => (
+            <View key={`step-${index}`} style={styles.step}>
+              <Field
+                label={`Task ${index + 1}`}
+                value={step.title}
+                onChangeText={(title) => setSteps((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, title } : item))}
+              />
+              <Field
+                label="Note"
+                value={step.detail}
+                onChangeText={(detail) => setSteps((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, detail } : item))}
+                multiline
+              />
+              {steps.length > 1 ? (
+                <Pressable
+                  onPress={() => setSteps((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                  style={styles.cancel}
+                >
+                  <Text style={styles.cancelText}>Remove task</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ))}
+          <Pressable onPress={() => setSteps((current) => [...current, emptyStep()])} style={styles.cancel}>
+            <Text style={styles.cancelText}>Add task</Text>
+          </Pressable>
           <View style={styles.row}>
-            <PrimaryButton label={busy === 'create' ? 'Saving…' : 'Save draft'} onPress={() => void create()} disabled={Boolean(busy)} />
+            <PrimaryButton
+              label={busy === 'save' ? 'Saving…' : editingId ? 'Save changes' : 'Save draft'}
+              onPress={() => void save()}
+              disabled={Boolean(busy)}
+            />
             <Pressable
               onPress={() => {
-                setName('');
-                setStepTitle('');
-                setStepDetail('');
-                setAppliesTo('TEAM');
-                setCadence('ONCE');
-                setError('');
+                resetForm();
+                setShowForm(false);
               }}
               style={styles.cancel}
             >
@@ -298,16 +424,23 @@ export default function ProcessesScreen() {
               : (template.cadence || 'One time').toLowerCase()}
           </Text>
           {template.steps.map((step, index) => (
-            <Text key={step.id} style={styles.detail}>{index + 1}. {step.title}{step.detail ? ` — ${step.detail}` : ''}</Text>
+            <Text key={step.id || `${template.id}-${index}`} style={styles.detail}>{index + 1}. {step.title}{step.detail ? ` — ${step.detail}` : ''}</Text>
           ))}
           {canManage ? (
-            <PrimaryButton
-              label={busy === template.id ? 'Working…' : template.status === 'PUBLISHED'
-                ? (template.appliesTo === 'PROJECT' ? 'Add to project' : 'Add to work')
-                : 'Publish'}
-              onPress={() => void (template.status === 'PUBLISHED' ? start(template.id) : publish(template.id))}
-              disabled={Boolean(busy)}
-            />
+            <View style={styles.row}>
+              <PrimaryButton
+                label="Edit"
+                onPress={() => openEdit(template)}
+                disabled={Boolean(busy)}
+              />
+              <PrimaryButton
+                label={busy === template.id ? 'Working…' : template.status === 'PUBLISHED'
+                  ? (template.appliesTo === 'PROJECT' ? 'Add to project' : 'Add to work')
+                  : 'Publish'}
+                onPress={() => void (template.status === 'PUBLISHED' ? start(template.id) : publish(template.id))}
+                disabled={Boolean(busy)}
+              />
+            </View>
           ) : null}
         </View>
       ))}
@@ -321,6 +454,7 @@ const styles = StyleSheet.create({
   empty: { color: '#6b7280' },
   error: { color: '#b91c1c' },
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 14, gap: 8 },
+  step: { gap: 8 },
   title: { fontSize: 17, fontWeight: '700', color: '#111827' },
   detail: { color: '#374151' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },

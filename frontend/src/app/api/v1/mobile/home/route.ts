@@ -5,7 +5,7 @@ import { directorySections, personFromAssignment } from '@/lib/mobile-directory'
 import { readMobileToken } from '@/lib/mobile-session';
 import { mobileGateResponse, scopeForActor } from '@/lib/mobile-actor';
 import { timingLabel } from '@/lib/work-items';
-import { assignableUserWhere, canPostWork } from '@/lib/work-item-access';
+import { assignableUserWhere, canPostWork, canRequestWork } from '@/lib/work-item-access';
 import { formatPhoneForDisplay } from '@/lib/phone-utils';
 import { hiddenReleaseCheckWork } from '@/lib/release-check-cleanup';
 import { assignedToUser, hasAssignee } from '@/lib/work-assignees';
@@ -65,13 +65,15 @@ export async function GET(request: NextRequest) {
         select: { id: true, done: true },
       },
     } as const;
-    const canAssign = await canPostWork(user.id, scopeForActor({
+    const actorScope = scopeForActor({
       id: user.id,
       name: user.name,
       email: user.email,
       role: user.role,
       constructionGroupId: groupId,
-    }));
+    });
+    const canAssign = await canPostWork(user.id, actorScope);
+    const canRequest = canAssign || await canRequestWork(user.id, actorScope);
     const assignedWhere = {
       OR: [
         { assigneeId: { not: null } },
@@ -132,7 +134,7 @@ export async function GET(request: NextRequest) {
           constructionGroupId: groupId,
           status: 'DONE',
           ...hiddenReleaseCheckWork,
-          ...(canAssign ? {} : assignedToUser(user.id)),
+          ...assignedToUser(user.id),
         },
         orderBy: [{ completedAt: 'desc' }, { createdAt: 'desc' }],
         take: 80,
@@ -242,8 +244,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       user: { id: user.id, name: user.name, email: user.email },
       canAssign,
+      canRequest,
       work: work.map(mapWork),
-      assigned: (canAssign ? assigned : work).map(mapWork),
+      assigned: work.map(mapWork),
       closed: closed.map(mapWork),
       teammates: teammates.map((person) => ({
         id: person.id,

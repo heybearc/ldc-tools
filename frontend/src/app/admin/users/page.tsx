@@ -12,6 +12,7 @@ interface User {
   role: string;
   ldcRole?: string;
   constructionGroupId?: string;
+  canRequestWork?: boolean;
   status: 'ACTIVE' | 'INVITED' | 'INACTIVE';
   emailVerified?: string | null;
   invitedAt?: string | null;
@@ -209,7 +210,8 @@ export default function UserManagementPage() {
         role: selectedUser.role,
         ldcRole: selectedUser.ldcRole,
         constructionGroupId: selectedUser.constructionGroupId,
-        status: selectedUser.status
+        status: selectedUser.status,
+        canRequestWork: Boolean(selectedUser.canRequestWork),
       };
 
       // Add password if changing
@@ -1280,6 +1282,18 @@ Alice Williams,alice.williams@example.com,READ_ONLY,INVITED
                   <option value="INACTIVE">Inactive</option>
                 </select>
               </div>
+
+              <label className="flex items-center gap-2 min-h-[44px] text-sm text-gray-800">
+                <input
+                  type="checkbox"
+                  checked={Boolean(selectedUser.canRequestWork)}
+                  onChange={(e) => setSelectedUser({ ...selectedUser, canRequestWork: e.target.checked })}
+                />
+                Can submit requests
+              </label>
+              <p className="text-xs text-gray-500">
+                Lets this account send a work request. Construction group oversight already can. This does not make them Personnel.
+              </p>
 
               {/* Password Management Section */}
               <div className="border-t pt-4 mt-4">

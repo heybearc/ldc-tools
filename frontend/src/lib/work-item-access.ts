@@ -125,6 +125,55 @@ export async function canRunWork(userId: string, scope: CGScope): Promise<boolea
   return Boolean(contact || volunteerRole);
 }
 
+const CG_REQUEST_ROLE_CODES = ['CGO', 'ACGO', 'CGOA', 'CG-Support', 'CGO-Support', 'CG_SUPPORT', 'CGS', 'CGS-Support'] as const;
+
+/** Construction group oversight and staff, plus anyone an admin granted request access. Personnel can already add work. */
+export async function canRequestWork(userId: string, scope: CGScope): Promise<boolean> {
+  if (await canPostWork(userId, scope)) return true;
+  if (!scope.constructionGroupId) return false;
+  const constructionGroupId = scope.constructionGroupId;
+  const [granted, volunteerRole] = await Promise.all([
+    prisma.user.findFirst({
+      where: { id: userId, canRequestWork: true },
+      select: { id: true },
+    }),
+    prisma.volunteerRole.findFirst({
+      where: {
+        isActive: true,
+        endDate: null,
+        roleCode: { in: [...CG_REQUEST_ROLE_CODES] },
+        volunteer: {
+          isActive: true,
+          constructionGroupId,
+          user: { id: userId },
+        },
+      },
+      select: { id: true },
+    }),
+  ]);
+  return Boolean(granted || volunteerRole);
+}
+
+export function workRequestFromActor(
+  input: {
+    claimable: boolean;
+    assigneeId: string | null;
+    assigneeIds: string[];
+    requestorName: string | null;
+    requestorEmail: string | null;
+  },
+  actor: { name: string | null; email: string },
+) {
+  return {
+    ...input,
+    claimable: false,
+    assigneeId: null,
+    assigneeIds: [] as string[],
+    requestorName: actor.name || actor.email,
+    requestorEmail: actor.email,
+  };
+}
+
 export async function canPostWork(userId: string, scope: CGScope): Promise<boolean> {
   if (!scope.constructionGroupId) return false;
   if (scope.userRole === 'SUPER_ADMIN' || scope.userRole === 'ADMIN') return true;

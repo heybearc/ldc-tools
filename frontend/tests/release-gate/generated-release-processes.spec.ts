@@ -40,6 +40,13 @@ test('starting a process lists one claimable process, not its steps', async ({ p
   await page.goto('/processes');
   await expect(page.getByRole('heading', { name: 'Processes', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Processes' }).first()).toBeVisible();
+  if (processes.canPost) {
+    await expect(page.getByPlaceholder('Monthly safety walk')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Add process' }).click();
+    await expect(page.getByPlaceholder('Monthly safety walk')).toBeVisible();
+    await page.getByRole('button', { name: 'Add process' }).click();
+    await expect(page.getByPlaceholder('Monthly safety walk')).toHaveCount(0);
+  }
 
   const empty = await page.request.post('/api/v1/processes', { data: { name: 'QA empty', steps: [] } });
   if (!processes.canPost) {

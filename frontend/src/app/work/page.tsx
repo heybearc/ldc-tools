@@ -84,6 +84,7 @@ interface ProcessOffer {
 
 interface WorkResponse {
   canAssign: boolean;
+  canRequest?: boolean;
   canRun?: boolean;
   currentUserId: string;
   items: WorkItem[];
@@ -638,8 +639,10 @@ export default function WorkPage() {
             </p>
           ) : null}
         </div>
-        {data?.canAssign && (
+        {(data?.canAssign || data?.canRequest) && (
           <div className="flex flex-wrap gap-2">
+            {data?.canAssign ? (
+              <>
             <input
               ref={fileInput}
               type="file"
@@ -659,6 +662,8 @@ export default function WorkPage() {
               <Upload className="h-4 w-4 mr-2" />
               {importing ? 'Importing…' : 'Import crew requests'}
             </button>
+              </>
+            ) : null}
             <button
               type="button"
               onClick={() => {
@@ -673,7 +678,7 @@ export default function WorkPage() {
               className="inline-flex items-center justify-center px-4 py-2 min-h-[44px] rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
             >
               <Plus className="h-4 w-4 mr-2" />
-              Add work
+              {data?.canAssign ? 'Add work' : 'Add request'}
             </button>
           </div>
         )}
@@ -686,7 +691,7 @@ export default function WorkPage() {
         <p className="rounded-md bg-green-50 text-green-800 px-4 py-3 text-sm">{notice}</p>
       )}
 
-      {showForm && data && (data.canAssign || editingId) && (
+      {showForm && data && (data.canAssign || data.canRequest || editingId) && (
         <WorkItemForm
           editing={Boolean(editingId)}
           form={form}
@@ -700,6 +705,7 @@ export default function WorkPage() {
           }}
           projects={data.projects || []}
           teammates={data.teammates || []}
+          requestOnly={!data.canAssign && Boolean(data.canRequest)}
         />
       )}
 

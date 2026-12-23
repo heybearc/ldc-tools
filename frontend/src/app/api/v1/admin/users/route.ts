@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
         invitedAt: true,
         volunteerId: true,
         constructionGroupId: true,
+        canRequestWork: true,
         volunteer: {
           select: {
             constructionGroup: {

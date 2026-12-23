@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireMobileActor, scopeForActor } from '@/lib/mobile-actor';
-import { activeUserInGroup, canPostWork, projectInGroup } from '@/lib/work-item-access';
+import { activeUserInGroup, canPostWork, canRequestWork, projectInGroup, workRequestFromActor } from '@/lib/work-item-access';
 import { dueOnDate, validateWorkItemInput } from '@/lib/work-items';
 import { enteredClaimPool } from '@/lib/work-available-notice';
 import { queueWorkAvailable } from '@/lib/work-available-notify';
@@ -13,13 +13,14 @@ export async function POST(request: NextRequest) {
     if ('error' in access) return access.error;
     const { actor } = access;
     const scope = scopeForActor(actor);
-    if (!(await canPostWork(actor.id, scope))) {
-      return NextResponse.json({ error: 'Personnel can add work' }, { status: 403 });
+    const canAssign = await canPostWork(actor.id, scope);
+    if (!canAssign && !(await canRequestWork(actor.id, scope))) {
+      return NextResponse.json({ error: 'You cannot add a request' }, { status: 403 });
     }
 
     const parsed = validateWorkItemInput(await request.json().catch(() => ({})));
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
-    const input = parsed.value;
+    const input = canAssign ? parsed.value : { ...parsed.value, ...workRequestFromActor(parsed.value, actor) };
     if (input.projectId) {
       const project = await projectInGroup(input.projectId, actor.constructionGroupId);
       if (!project) {
