@@ -2,20 +2,21 @@
 
 **Last updated:** 2026-12-23  
 **Current branch:** main  
-**Working on:** v1.66.0 is LIVE. Quiet test cleanup is on STANDBY only. Hub dates stay paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
+**Working on:** v1.66.0 is LIVE. Quiet test cleanup and the classified short gate are on STANDBY only. Hub dates stay paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
 
 ---
 
 ## Current Task
-LIVE is green CT135 `10.92.3.25` at `3b3d67c` (v1.66.0). STANDBY is blue CT133 `10.92.3.34` at `a684ef2`. HAProxy backend is green. Test work and chat no longer notify the group, and leftover test accounts are removed after a run. That change is on STANDBY only. A process task can name the text on its reference link. TestFlight build 33 and Play internal version code 36 are uploaded. The phone chat list can miss conversations the website shows, because the phone uses the account construction group and the website uses the volunteer group or the administrator's group choice. Pricing and Availability shows Unlisted App. Version 1.1.0 is Pending Developer Release with build 24. Do not click Release This Version. Cancel this release, attach build 33, and submit again. Hub dates stay paused.
+LIVE is green CT135 `10.92.3.25` at `3b3d67c` (v1.66.0). STANDBY is blue CT133 `10.92.3.34` at `ce54b3a`. HAProxy backend is green. Test work and chat no longer notify the group, leftover test accounts are removed after a run, and qa-01 classifies the diff before the short gate or full suite (D-076). Those changes are on STANDBY only. A process task can name the text on its reference link. TestFlight build 33 and Play internal version code 36 are uploaded. The phone chat list can miss conversations the website shows, because the phone uses the account construction group and the website uses the volunteer group or the administrator's group choice. Pricing and Availability shows Unlisted App. Version 1.1.0 is Pending Developer Release with build 24. Do not click Release This Version. Cancel this release, attach build 33, and submit again. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in progress. Quiet test cleanup is on STANDBY and is not shipped. On the 1.1.0 version page, click cancel this release. After Developer Rejected, attach build 33, keep the unlisted review note, and submit. After approval, Release This Version.
+Nothing in progress. Quiet test cleanup and the classified short gate are on STANDBY and are not shipped. `main` is `b6ca7bf` with a Cloudy-Work submodule pin only. On the 1.1.0 version page, click cancel this release. After Developer Rejected, attach build 33, keep the unlisted review note, and submit. After approval, Release This Version.
 
 ### Exact Next Command
 Ship the quiet test cleanup when asked. Cancel the 1.1.0 Pending Developer Release. Do not click Release This Version until build 33 is approved. Hub dates stay paused.
 
 ### Recent completions
+- ✅ Classified qa-01 gate (`ce54b3a`) is on STANDBY blue CT133. Short gate covers work, chat, processes, projects, and mail. Old generated specs are archived. STANDBY gate ran 1 test in 42s. D-076 is recorded in MC and Site-Work. Not shipped.
 - ✅ Quiet test cleanup (`e55560b`, `a684ef2`) is on STANDBY blue CT133. Test work sends no mail. Test chat sends no push and stays hidden from other people. Leftover test users, directory people, and Team chat messages were removed from the shared database. qa-01 full suite 132 passed, 1 skipped. Not shipped.
 - ✅ Shipped v1.66.0 (`3b3d67c`, store numbers `702b8b2`). A process task can name the text shown on its reference link. qa-01 full suite 132 passed, 1 skipped, plus `generated-release-process-reference-label.spec.ts`. LIVE green CT135. STANDBY blue CT133 synced. iOS build 33. Android version code 36. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.66.0. Migration `20261222_process_step_reference_label` applied.
 - ✅ Apple approved unlisted distribution for Apple ID `6830767824` (2026-12-22, case 103037424236). Pricing and Availability shows Unlisted App. The App Store URL still 404s because 1.1.0 is not released. Version 1.1.0 is still attached to build 24.
@@ -114,7 +115,7 @@ Ship the quiet test cleanup when asked. Cancel the 1.1.0 Pending Developer Relea
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
 - App Store version 1.1.0 is Pending Developer Release on build 24. Unlisted is approved. Do not click Release This Version. Cancel this release, attach TestFlight build 33, and submit again. iOS build 33 includes the named process reference link. Android version code 36 is on the Play internal track. Play has no unlisted production listing. Website iOS install still points at TestFlight.
-- v1.66.0 is LIVE on green CT135 at `3b3d67c`. STANDBY blue CT133 is `a684ef2` with quiet test cleanup, not shipped. iOS build 33 and Android version code 36 are uploaded.
+- v1.66.0 is LIVE on green CT135 at `3b3d67c`. STANDBY blue CT133 is `ce54b3a` with quiet test cleanup and the classified short gate, not shipped. `main` is `b6ca7bf` (Cloudy-Work pin only). iOS build 33 and Android version code 36 are uploaded.
 - Phone chat uses `user.constructionGroupId`. Website chat uses the volunteer construction group, or the group a super admin selected. The same email can then show fewer chats on the phone.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.

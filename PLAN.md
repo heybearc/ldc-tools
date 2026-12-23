@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23  
 **Current phase:** Region work queue  
-**Status:** v1.66.0 is LIVE (`3b3d67c`, green CT135). STANDBY blue CT133 is `a684ef2` with quiet test cleanup, not shipped. TestFlight 33 and Play internal 36 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
+**Status:** v1.66.0 is LIVE (`3b3d67c`, green CT135). STANDBY blue CT133 is `ce54b3a` with quiet test cleanup and the classified short gate, not shipped. TestFlight 33 and Play internal 36 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is still Pending Developer Release on build 24.
 
 ---
 
@@ -65,7 +65,7 @@
 - [x] Remaining mail through Cloudigan Mail. `/ship /sync` v1.64.0 (`0966ff0`). LIVE green CT135. STANDBY blue CT133 synced. No phone build. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.64.0
 - [x] Process task reorder and numbers. `/ship /sync` v1.65.0 (`de053fe`). LIVE blue CT133. STANDBY green CT135 synced. iOS build 32. Android version code 35. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.65.0
 - [x] Named process reference links. `/ship /sync` v1.66.0 (`3b3d67c`). LIVE green CT135. STANDBY blue CT133 synced at `702b8b2`. iOS build 33. Android version code 36. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.66.0
-- [ ] Quiet test cleanup (`a684ef2`) is on STANDBY blue CT133. Tests remove leftover users, chat, and work, and they send no group mail or Team chat push. Not shipped.
+- [ ] Quiet test cleanup and classified short gate (`ce54b3a`) are on STANDBY blue CT133. Tests remove leftover users, chat, and work, and they send no group mail or Team chat push. qa-01 classifies the diff (D-076). Not shipped.
 
 ### Completed This Phase
 - ✅ Resume from Level B — CT133/135 running, onboot on (2026-10-26)
@@ -184,4 +184,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- Last verified: LIVE green CT135 v1.66.0 (`3b3d67c`). STANDBY blue CT133 is `a684ef2` and healthy. HAProxy backend green. `main` is `a684ef2`.
+- Last verified: LIVE green CT135 v1.66.0 (`3b3d67c`). STANDBY blue CT133 is `ce54b3a` and healthy. HAProxy backend green. `main` is `b6ca7bf`.
