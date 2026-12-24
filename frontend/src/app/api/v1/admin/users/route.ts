@@ -142,6 +142,7 @@ export async function GET(request: NextRequest) {
         emailVerified: user.emailVerified?.toISOString() || null,
         constructionGroupId: effectiveCG?.id || null,
         constructionGroup: effectiveCG || null,
+        canRequestWork: Boolean(user.canRequestWork),
       };
     });
     
