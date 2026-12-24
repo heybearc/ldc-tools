@@ -62,6 +62,7 @@ export default function AdminHelpPage() {
           Open Admin, then Accounts. A new account appears in the list right away, including someone who has not finished setting up sign-in.
           Select one or more people with the checkboxes. Send invitations emails each of them a setup link. You can also change access, status, or construction group for the selected people, then choose Apply.
           Open More actions on one row to send a single invitation, or choose the pencil to change a name or email and then Update User.
+          On that edit form, Can submit requests lets the account send a work request. Construction group oversight already can. This does not make them Personnel.
           For someone who has not accepted an invitation, open More actions and choose Cancel Invitation.
           A notice asks you to confirm. They stay on the accounts list as inactive and cannot accept that invite.
         </p>

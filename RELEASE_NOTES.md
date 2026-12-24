@@ -1,5 +1,16 @@
 # LDC Tools Release Notes
 
+## v1.67.0 - Personal My Work, phone process edits, and request access
+
+**Release Date:** December 24, 2026
+
+### ✨ New Features
+
+- On the phone, My Work lists only work assigned to you
+- Personnel can edit a saved process from the phone
+- An admin can let an account send a work request. Construction group oversight already can
+- A request stays unassigned until Personnel assigns it
+
 ## v1.66.0 - Named process reference links
 
 **Release Date:** December 22, 2026

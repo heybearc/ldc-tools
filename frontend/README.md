@@ -3,9 +3,10 @@
 Personnel Contact assistance system for LDC Construction Groups.
 
 ## Version
-Current: **1.66.0**
+Current: **1.67.0**
 
 ## Version History
+- **v1.67.0** (2026-12-24) - Phone My Work lists only your tasks, a saved process can be edited on the phone, and an admin can grant request access
 - **v1.66.0** (2026-12-22) - A process task reference link can show a name you choose
 - **v1.65.0** (2026-12-18) - Process tasks can be reordered, and each task is numbered in the preview and beside the done checkbox
 - **v1.64.0** (2026-12-18) - Invitations, password resets, and work notices go through the LDC Tools shared mailbox
