@@ -1,8 +1,8 @@
 # LDC Tools Plan
 
-**Last updated:** 2026-12-23  
+**Last updated:** 2026-12-24  
 **Current phase:** Region work queue  
-**Status:** v1.66.0 is LIVE (`3b3d67c`, green CT135). STANDBY blue CT133 is `ce54b3a` with quiet test cleanup and the classified short gate, not shipped. TestFlight 33 and Play internal 36 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is Waiting for Review on build 33.
+**Status:** v1.66.0 is LIVE (`3b3d67c`, green CT135). STANDBY blue CT133 is `4182ce1` with quiet test cleanup, the classified short gate, process edit, assigned-only My Work, and CG requests, not shipped. TestFlight 33 and Play internal 36 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is Waiting for Review on build 33.
 
 ---
 
@@ -173,6 +173,7 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 - [ ] Performance optimizations for large datasets (effort: L)
 - [ ] Code quality improvements — lint warnings, logging (effort: M)
 - [ ] Phone chat should use the same construction group as the website, so the same account sees the same conversations.
+- [x] Mobile can edit a process, New process opens from a button, My Work lists only assigned work, and CG or a granted account can send a request (effort: M). On STANDBY `4182ce1`. Not shipped.
 
 ### After the current App Store review
 - [x] Phone chat thread header clears the status bar (effort: S). On iPad, opening a chat draws All chats and the conversation title into the status bar, so All chats is clipped. Check the iPhone thread the same way. Leave build 24 in review. Do not ship a new store build for this.
@@ -185,4 +186,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- Last verified: LIVE green CT135 v1.66.0 (`3b3d67c`). STANDBY blue CT133 is `ce54b3a` and healthy. HAProxy backend green. `main` is `b6ca7bf`.
+- Last verified: LIVE green CT135 v1.66.0 (`3b3d67c`). STANDBY blue CT133 is `4182ce1` and healthy. HAProxy backend green. `main` is `4182ce1`.

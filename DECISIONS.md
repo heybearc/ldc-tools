@@ -178,3 +178,9 @@ For shared architectural decisions that apply to all apps, see `.cloudy-work/_cl
 - **Applies to:** ldc-tools phone app
 - **Decision:** `/ship` uploads iOS to TestFlight and Android to the Play internal track. `/store-review` checks App Store and Play status, submits a chosen listing build when asked, and releases an approved iOS version only when asked. After the first App Store release, later listing updates still go through Apple review on a new marketing version.
 - **Why:** Tester uploads and store listing review are different steps. Submitting every upload would put unfinished tester builds into review.
+
+## D-LDC-030: My Work is assigned work, and CG can send requests
+- **Date:** 2026-12-23
+- **Applies to:** ldc-tools
+- **Decision:** My Work lists only work assigned to the signed-in person. Construction group oversight and staff, and any account an admin grants `canRequestWork`, can send a request. That request stays unassigned until Personnel assigns it. Those people are not Personnel.
+- **Why:** My Work was showing group work and work the person created for someone else. Construction group members needed a way to ask for work without becoming Personnel.

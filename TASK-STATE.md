@@ -1,21 +1,23 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-23  
+**Last updated:** 2026-12-24  
 **Current branch:** main  
-**Working on:** v1.66.0 is LIVE. Quiet test cleanup and the classified short gate are on STANDBY only. Hub dates stay paused. Unlisted is approved. App Store 1.1.0 is Waiting for Review on build 33.
+**Working on:** v1.66.0 is LIVE. STANDBY blue has quiet test cleanup, the classified short gate, process edit, assigned-only My Work, and CG requests. Hub dates stay paused. Unlisted is approved. App Store 1.1.0 is Waiting for Review on build 33.
 
 ---
 
 ## Current Task
-LIVE is green CT135 `10.92.3.25` at `3b3d67c` (v1.66.0). STANDBY is blue CT133 `10.92.3.34` at `ce54b3a`. HAProxy backend is green. Test work and chat no longer notify the group, leftover test accounts are removed after a run, and qa-01 classifies the diff before the short gate or full suite (D-076). Those changes are on STANDBY only. A process task can name the text on its reference link. TestFlight build 33 and Play internal version code 36 are uploaded. The phone chat list can miss conversations the website shows, because the phone uses the account construction group and the website uses the volunteer group or the administrator's group choice. Pricing and Availability shows Unlisted App. Version 1.1.0 is Waiting for Review with build 33, submitted 2026-12-22. Release stays manual. Hub dates stay paused.
+LIVE is green CT135 `10.92.3.25` at `3b3d67c` (v1.66.0). STANDBY is blue CT133 `10.92.3.34` at `4182ce1`. HAProxy backend is green. Test work and chat no longer notify the group. qa-01 classifies the diff before the short gate or full suite. Mobile can edit a process. New process opens from a button. My Work lists only work assigned to the signed-in person. Construction group oversight and staff, and accounts granted request access, can send a request without becoming Personnel. Those changes are on STANDBY only. TestFlight build 33 and Play internal version code 36 are uploaded. The installed phone app still talks to LIVE, so the mobile screens wait for a ship and the next store build. Pricing and Availability shows Unlisted App. Version 1.1.0 is Waiting for Review with build 33, submitted 2026-12-22. Release stays manual. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in progress. Quiet test cleanup and the classified short gate are on STANDBY and are not shipped. `main` is `b6ca7bf` with a Cloudy-Work submodule pin only. App Store 1.1.0 is Waiting for Review on build 33. After approval, Release This Version only when asked. Listing review uses `/store-review`.
+Nothing in progress. STANDBY blue is `4182ce1` and is not shipped. `main` is `4182ce1`. App Store 1.1.0 is Waiting for Review on build 33. After approval, Release This Version only when asked. Listing review uses `/store-review`.
 
 ### Exact Next Command
-Ship the quiet test cleanup when asked. Check App Store review with `/store-review`. Leave 1.1.0 in review. Release This Version only after approval and only when asked. Hub dates stay paused.
+Ship the STANDBY work when asked. Check App Store review with `/store-review`. Leave 1.1.0 in review. Release This Version only after approval and only when asked. Hub dates stay paused.
 
 ### Recent completions
+- ✅ Process edit, New process form, assigned-only My Work, and CG requests (`4182ce1`) are on STANDBY blue CT133. Migration `20261223_can_request_work` applied. qa-01 full suite 69 passed, 1 skipped. Not shipped. Phone screens wait for a store build.
+- ✅ Store listing review is `/store-review` (`13691b0`). `/ship` still uploads TestFlight and Play internal only. D-LDC-029.
 - ✅ Classified qa-01 gate (`ce54b3a`) is on STANDBY blue CT133. Short gate covers work, chat, processes, projects, and mail. Old generated specs are archived. STANDBY gate ran 1 test in 42s. D-076 is recorded in MC and Site-Work. Not shipped.
 - ✅ Quiet test cleanup (`e55560b`, `a684ef2`) is on STANDBY blue CT133. Test work sends no mail. Test chat sends no push and stays hidden from other people. Leftover test users, directory people, and Team chat messages were removed from the shared database. qa-01 full suite 132 passed, 1 skipped. Not shipped.
 - ✅ Shipped v1.66.0 (`3b3d67c`, store numbers `702b8b2`). A process task can name the text shown on its reference link. qa-01 full suite 132 passed, 1 skipped, plus `generated-release-process-reference-label.spec.ts`. LIVE green CT135. STANDBY blue CT133 synced. iOS build 33. Android version code 36. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.66.0. Migration `20261222_process_step_reference_label` applied.
@@ -115,7 +117,7 @@ Ship the quiet test cleanup when asked. Check App Store review with `/store-revi
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
 - App Store version 1.1.0 is Waiting for Review on build 33, submitted 2026-12-22T22:33:08Z. Unlisted is approved. Release type is manual. iOS build 33 includes the named process reference link. Android version code 36 is on the Play internal track. Play production, beta, and alpha have no releases. Play has no unlisted production listing. Website iOS install still points at TestFlight. Listing review is `/store-review`.
-- v1.66.0 is LIVE on green CT135 at `3b3d67c`. STANDBY blue CT133 is `ce54b3a` with quiet test cleanup and the classified short gate, not shipped. `main` is `b6ca7bf` (Cloudy-Work pin only). iOS build 33 and Android version code 36 are uploaded.
+- v1.66.0 is LIVE on green CT135 at `3b3d67c`. STANDBY blue CT133 is `4182ce1` with quiet test cleanup, the classified short gate, process edit, assigned-only My Work, and CG requests, not shipped. `main` is `4182ce1`. iOS build 33 and Android version code 36 are uploaded. The installed phone app still uses LIVE.
 - Phone chat uses `user.constructionGroupId`. Website chat uses the volunteer construction group, or the group a super admin selected. The same email can then show fewer chats on the phone.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
@@ -130,4 +132,4 @@ Ship the quiet test cleanup when asked. Check App Store review with `/store-revi
 ---
 
 ## Exact Next Command
-Ship the quiet test cleanup when asked. Check App Store review with `/store-review`. Leave 1.1.0 in review. Release This Version only after approval and only when asked. Hub dates stay paused.
+Ship the STANDBY work when asked. Check App Store review with `/store-review`. Leave 1.1.0 in review. Release This Version only after approval and only when asked. Hub dates stay paused.
