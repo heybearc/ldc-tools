@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-25  
 **Current phase:** Region work queue  
-**Status:** v1.67.0 is LIVE (`7f7c3a7`, blue CT133). STANDBY green CT135 is synced. TestFlight 34 and Play internal 37 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 is Pending Developer Release on build 33.
+**Status:** v1.67.1 is LIVE (`5c12fe8`, green CT135). STANDBY blue CT133 is still v1.67.0 until sync. TestFlight 34 and Play internal 37 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 build 33 is Ready for Sale.
 
 ---
 
@@ -179,7 +179,7 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 ### After the current App Store review
 - [x] Phone chat thread header clears the status bar (effort: S). On iPad, opening a chat draws All chats and the conversation title into the status bar, so All chats is clipped. Check the iPhone thread the same way. Leave build 24 in review. Do not ship a new store build for this.
 - [x] Cancel 1.1.0 Pending Developer Release, attach TestFlight build 33, and submit again. 1.1.0 is Waiting for Review on build 33.
-- [ ] 1.1.0 is Pending Developer Release on build 33. Release This Version when asked. Share the unlisted link. Update website iOS install links after release. Later listing reviews use `/store-review`.
+- [x] 1.1.0 is Ready for Sale on build 33. The unlisted link is https://apps.apple.com/us/app/ldc-tools/id6830767824. Website iOS install links point there. Later listing reviews use `/store-review`.
 
 ---
 

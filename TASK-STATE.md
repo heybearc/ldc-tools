@@ -2,15 +2,15 @@
 
 **Last updated:** 2026-12-25  
 **Current branch:** main  
-**Working on:** v1.67.0 is LIVE and synced. Hub dates stay paused. Unlisted is approved. App Store 1.1.0 is Pending Developer Release on build 33.
+**Working on:** v1.67.1 is LIVE. STANDBY is still v1.67.0 until sync. App Store 1.1.0 build 33 is Ready for Sale.
 
 ---
 
 ## Current Task
-LIVE is blue CT133 `10.92.3.34` at `7f7c3a7` (v1.67.0). STANDBY is green CT135 `10.92.3.25` at `7f7c3a7`. HAProxy backend is blue. Phone My Work lists only assigned work. Personnel can edit a saved process on the phone. Construction group oversight and staff, and accounts granted request access, can send a request without becoming Personnel. TestFlight build 34 and Play internal version code 37 are uploaded. The listing review is still build 33. Pricing and Availability shows Unlisted App. Version 1.1.0 is Pending Developer Release with build 33. Release stays manual. Hub dates stay paused.
+LIVE is green CT135 `10.92.3.25` at `5c12fe8` (v1.67.1). STANDBY is blue CT133 `10.92.3.34` at `7f7c3a7` (v1.67.0) until sync. HAProxy backend is green. Phone My Work lists only assigned work. Personnel can edit a saved process on the phone. Construction group oversight and staff, and accounts granted request access, can send a request without becoming Personnel. TestFlight build 34 and Play internal version code 37 are uploaded. Pricing and Availability shows Unlisted App. App Store 1.1.0 build 33 is Ready for Sale. Website iOS install points at https://apps.apple.com/us/app/ldc-tools/id6830767824. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in progress. LIVE and STANDBY are both `7f7c3a7`. `main` is `7f7c3a7`. App Store 1.1.0 is approved and waiting for a manual release on build 33. Release This Version only when asked. Listing review uses `/store-review`.
+Nothing in progress. LIVE is green CT135 at `5c12fe8` (v1.67.1). STANDBY is blue CT133 at `7f7c3a7` until sync. `main` is `5c12fe8`. App Store 1.1.0 build 33 is Ready for Sale. Listing review uses `/store-review`.
 
 ### Exact Next Command
 Check App Store review with `/store-review`. Release This Version only when asked. Hub dates stay paused.
@@ -117,8 +117,8 @@ Check App Store review with `/store-review`. Release This Version only when aske
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- App Store version 1.1.0 is Pending Developer Release on build 33. Unlisted is approved. Release type is manual. iOS build 34 is on TestFlight and is not the listing build. Android version code 37 is on the Play internal track. Play production, beta, and alpha have no releases. Play has no unlisted production listing. Website iOS install still points at TestFlight. Listing review is `/store-review`. Release This Version only when asked.
-- v1.67.0 is LIVE on blue CT133 at `7f7c3a7`. STANDBY green CT135 is synced at `7f7c3a7`. `main` is `7f7c3a7`. iOS build 34 and Android version code 37 are uploaded. The installed phone app uses LIVE after the store update.
+- App Store version 1.1.0 is Ready for Sale on build 33. Unlisted is approved. iOS build 34 is on TestFlight and is not the listing build. Android version code 37 is on the Play internal track. Play production, beta, and alpha have no releases. Play has no unlisted production listing. Website iOS install points at the unlisted App Store listing. Listing review is `/store-review`.
+- v1.67.1 is LIVE on green CT135 at `5c12fe8`. STANDBY blue CT133 is still `7f7c3a7` until sync. `main` is `5c12fe8`. iOS build 34 and Android version code 37 are uploaded. The installed phone app uses LIVE after the store update.
 - Phone chat uses `user.constructionGroupId`. Website chat uses the volunteer construction group, or the group a super admin selected. The same email can then show fewer chats on the phone.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
 - Phone feature flows passed 10/10 on the Android emulator. iOS Simulator 27.2 is installed. Those flows were not rerun on iOS.
