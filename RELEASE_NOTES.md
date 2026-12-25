@@ -1,5 +1,14 @@
 # LDC Tools Release Notes
 
+## v1.67.1 - App Store install links
+
+**Release Date:** December 25, 2026
+
+### ✨ New Features
+
+- iPhone and iPad install links open the unlisted App Store listing
+- Android still uses the Google Play test link
+
 ## v1.67.0 - Personal My Work, phone process edits, and request access
 
 **Release Date:** December 24, 2026
