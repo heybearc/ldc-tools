@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-25  
 **Current phase:** Region work queue  
-**Status:** v1.67.1 is LIVE (`5c12fe8`, green CT135). STANDBY blue CT133 is still v1.67.0 until sync. TestFlight 34 and Play internal 37 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 build 33 is Ready for Sale.
+**Status:** v1.67.1 is LIVE (`5c12fe8`, green CT135). STANDBY blue CT133 is synced (`e32674c`). TestFlight 34 and Play internal 37 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 build 33 is Ready for Sale.
 
 ---
 
