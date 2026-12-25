@@ -8,8 +8,8 @@ const stores = [
     href: IOS_INSTALL_URL,
     steps: [
       'Open this on the iPhone or iPad.',
-      'Install TestFlight if Apple asks, then accept the LDC Tools test.',
-      'Install the app and sign in with your LDC Tools account.',
+      'Install LDC Tools from the App Store.',
+      'Sign in with your LDC Tools account.',
     ],
   },
   {
@@ -30,7 +30,7 @@ export default function MobileInstallPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Mobile app</h1>
         <p className="mt-2 max-w-2xl text-base text-gray-600 sm:text-lg">
-          Install LDC Tools to test it on a phone or tablet. Sign in there with the same account you use on this site.
+          Install LDC Tools on a phone or tablet. Sign in there with the same account you use on this site.
         </p>
       </div>
 
