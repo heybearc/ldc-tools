@@ -2,20 +2,22 @@
 
 **Last updated:** 2026-12-25  
 **Current branch:** main  
-**Working on:** v1.67.1 is LIVE and synced. App Store 1.1.0 build 33 is Ready for Sale.
+**Working on:** Play closed testing setup. App Store 1.1.0 build 33 is Ready for Sale.
 
 ---
 
 ## Current Task
-LIVE is green CT135 `10.92.3.25` at `5c12fe8` (v1.67.1). STANDBY is blue CT133 `10.92.3.34` at `e32674c` (v1.67.1). HAProxy backend is green. Phone My Work lists only assigned work. Personnel can edit a saved process on the phone. Construction group oversight and staff, and accounts granted request access, can send a request without becoming Personnel. TestFlight build 34 and Play internal version code 37 are uploaded. Pricing and Availability shows Unlisted App. App Store 1.1.0 build 33 is Ready for Sale. Website iOS install points at https://apps.apple.com/us/app/ldc-tools/id6830767824. Hub dates stay paused.
+LIVE is green CT135 `10.92.3.25` at `5c12fe8` (v1.67.1). STANDBY is blue CT133 `10.92.3.34` at `e32674c` (v1.67.1). HAProxy backend is green. App Store 1.1.0 build 33 is Ready for Sale. Website iOS install points at https://apps.apple.com/us/app/ldc-tools/id6830767824. Play Dashboard setup is 11 of 12. Store listing draft is open. Hub dates stay paused.
 
 ### What I'm doing right now
-Nothing in progress. LIVE is green CT135 at `5c12fe8` (v1.67.1). STANDBY is blue CT133 at `e32674c` (v1.67.1). `main` is `e32674c`. App Store 1.1.0 build 33 is Ready for Sale. Listing review uses `/store-review`.
+Play closed testing. Dashboard setup saved: privacy, sign-in details, ads no, content rating, target audience 18+, data safety, government no, financial no, health no, trader status yes, category Business, contact `cory@cloudigan.com` and `https://ldctools.com`, external marketing off. Default store listing has app name LDC Tools and short description filled. Full description, graphics, and screenshots are not saved. Listing contact email is waiting on a choice: keep `cory@cloudigan.com`, or switch to `help@cloudigan.com` or `ldctools@cloudigan.com`.
 
 ### Exact Next Command
-Check App Store review with `/store-review`. Release This Version only when asked. Hub dates stay paused.
+Confirm the Play listing contact email, then finish the default store listing from `mobile/STORE-REVIEW.md` and `/tmp/ldc-play-assets/`. Do not promote to production. Do not change the website Android install URL until the closed-test opt-in link works.
 
 ### Recent completions
+- ✅ App Store 1.1.0 build 33 released. Unlisted URL https://apps.apple.com/us/app/ldc-tools/id6830767824 opens. Website iOS install shipped as v1.67.1 (`5c12fe8`). LIVE green CT135. STANDBY blue CT133 synced at `e32674c`.
+- ✅ Play app content setup through category and contact. Closed testing is still locked until the store listing is complete and changes are sent for review.
 - ✅ Shipped v1.67.0 (`e60869d`, store numbers `7f7c3a7`). Phone My Work lists only assigned work. Personnel can edit a saved process on the phone. An admin can grant request access. qa-01 full suite 70 passed, 1 skipped, plus `generated-release-my-work-request.spec.ts`. LIVE blue CT133. STANDBY green CT135 synced. iOS build 34. Android version code 37. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.67.0. Migration `20261223_can_request_work` applied.
 - ✅ Process edit, New process form, assigned-only My Work, and CG requests (`4182ce1`) shipped in v1.67.0.
 - ✅ Store listing review is `/store-review` (`13691b0`). `/ship` still uploads TestFlight and Play internal only. D-LDC-029.
@@ -117,7 +119,7 @@ Check App Store review with `/store-review`. Release This Version only when aske
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- App Store version 1.1.0 is Ready for Sale on build 33. Unlisted is approved. iOS build 34 is on TestFlight and is not the listing build. Android version code 37 is on the Play internal track. Play production, beta, and alpha have no releases. Play has no unlisted production listing. Website iOS install points at the unlisted App Store listing. Listing review is `/store-review`.
+- App Store version 1.1.0 is Ready for Sale on build 33. Unlisted is approved. iOS build 34 is on TestFlight and is not the listing build. Android version code 37 is on the Play internal track. Play production, beta, and alpha have no releases. Play has no unlisted production listing. Website iOS install points at the unlisted App Store listing. Website Android install still points at https://play.google.com/apps/test/com.ldctools.mobile/23. Play closed testing setup is in progress. Listing contact is currently `cory@cloudigan.com`. Listing review is `/store-review`.
 - v1.67.1 is LIVE on green CT135 at `5c12fe8`. STANDBY blue CT133 is synced at `e32674c`. `main` is `e32674c`. iOS build 34 and Android version code 37 are uploaded. The installed phone app uses LIVE after the store update.
 - Phone chat uses `user.constructionGroupId`. Website chat uses the volunteer construction group, or the group a super admin selected. The same email can then show fewer chats on the phone.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
@@ -133,4 +135,4 @@ Check App Store review with `/store-review`. Release This Version only when aske
 ---
 
 ## Exact Next Command
-Check App Store review with `/store-review`. Release This Version only when asked. Hub dates stay paused.
+Confirm the Play listing contact email, then finish the default store listing. Do not promote to production. Do not change the website Android install URL until the closed-test opt-in link works. Hub dates stay paused.

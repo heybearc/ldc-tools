@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-25  
 **Current phase:** Region work queue  
-**Status:** v1.67.1 is LIVE (`5c12fe8`, green CT135). STANDBY blue CT133 is synced (`e32674c`). TestFlight 34 and Play internal 37 are uploaded. Hub dates are paused. Unlisted is approved. App Store 1.1.0 build 33 is Ready for Sale.
+**Status:** v1.67.1 is LIVE (`5c12fe8`, green CT135). STANDBY blue CT133 is synced (`e32674c`). TestFlight 34 and Play internal 37 are uploaded. Hub dates are paused. App Store 1.1.0 build 33 is Ready for Sale. Play closed testing setup is in progress.
 
 ---
 
@@ -180,6 +180,7 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 - [x] Phone chat thread header clears the status bar (effort: S). On iPad, opening a chat draws All chats and the conversation title into the status bar, so All chats is clipped. Check the iPhone thread the same way. Leave build 24 in review. Do not ship a new store build for this.
 - [x] Cancel 1.1.0 Pending Developer Release, attach TestFlight build 33, and submit again. 1.1.0 is Waiting for Review on build 33.
 - [x] 1.1.0 is Ready for Sale on build 33. The unlisted link is https://apps.apple.com/us/app/ldc-tools/id6830767824. Website iOS install links point there. Later listing reviews use `/store-review`.
+- [ ] Play closed testing: finish store listing, send saved changes for review, add testers, promote internal version code 37 to closed testing, then verify the opt-in link before changing the website Android install URL. Do not start production unless asked.
 
 ---
 
@@ -187,4 +188,4 @@ Projects and crew-change requests stay. The schedule is dated work on the work l
 
 - HAProxy ACL: `is_ldc` → LIVE backend; `is_ldc_blue` / `is_ldc_green` for color hosts
 - DB: `postgresql://…@10.92.3.23:5432/ldc_tools` (RW VIP)
-- Last verified: LIVE blue CT133 v1.67.0 (`7f7c3a7`). STANDBY green CT135 is `7f7c3a7` and healthy. HAProxy backend blue. `main` is `7f7c3a7`.
+- Last verified: LIVE green CT135 v1.67.1 (`5c12fe8`). STANDBY blue CT133 is `e32674c` and healthy. HAProxy backend green. `main` is `3abc88a`.
