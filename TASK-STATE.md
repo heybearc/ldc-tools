@@ -1,22 +1,23 @@
 # LDC Tools Task State
 
-**Last updated:** 2026-12-25  
+**Last updated:** 2026-12-28  
 **Current branch:** main  
-**Working on:** Play closed testing setup. App Store 1.1.0 build 33 is Ready for Sale.
+**Working on:** Play closed testing review. App Store 1.1.0 build 33 is Ready for Sale.
 
 ---
 
 ## Current Task
-LIVE is green CT135 `10.92.3.25` at `5c12fe8` (v1.67.1). STANDBY is blue CT133 `10.92.3.34` at `e32674c` (v1.67.1). HAProxy backend is green. App Store 1.1.0 build 33 is Ready for Sale. Website iOS install points at https://apps.apple.com/us/app/ldc-tools/id6830767824. Play Dashboard setup is 11 of 12. Default store listing draft is saved. Hub dates stay paused.
+LIVE is green CT135 `10.92.3.25` at `5c12fe8` (v1.67.1). STANDBY is blue CT133 `10.92.3.34` at `e32674c` (v1.67.1). HAProxy backend is green. App Store 1.1.0 build 33 is Ready for Sale. Website iOS install points at https://apps.apple.com/us/app/ldc-tools/id6830767824. Play listing and closed testing Alpha 37 are in review. Hub dates stay paused.
 
 ### What I'm doing right now
-Play closed testing. Dashboard setup saved: privacy, sign-in details, ads no, content rating, target audience 18+, data safety, government no, financial no, health no, trader status yes, category Business, website `https://ldctools.com`, external marketing off. Store settings contact email is `help@cloudigan.com`. Default store listing draft is saved: app name LDC Tools, short and full description, icon 512×512, feature graphic 1024×500, and three 9:16 screenshots on phone, 7-inch tablet, and 10-inch tablet. Listing is not sent for review. Closed testing stays locked until the listing is sent for review.
+Play closed testing. Listing, app content, United States targeting, testers list `LDC Tools Testers` (4 users), and closed testing release 37 (1.1.0) were sent for Google review. Publishing overview says the changes are in review. Production has no release. Website Android install URL is unchanged.
 
 ### Exact Next Command
-Send the Play store listing for review only when asked. Then add closed testers and promote internal version code 37. Do not promote to production. Do not change the website Android install URL until the closed-test opt-in link works.
+Leave the Play review in place. After Google approves, verify the closed-test opt-in link `https://play.google.com/apps/testing/com.ldctools.mobile` before changing the website Android install URL. Do not promote to production unless asked.
 
 ### Recent completions
-- ✅ Play default store listing draft saved. Contact email is `help@cloudigan.com`. Text, icon, feature graphic, and three screenshots are on phone and both tablet slots. Listing is not sent for review. Closed testing stays locked until that review send.
+- ✅ Play listing and closed testing Alpha 37 sent for review. Testers are `LDC Tools Testers` (4 users). Production has no release. Website Android install URL is unchanged.
+- ✅ Play default store listing draft saved. Contact email is `help@cloudigan.com`. Text, icon, feature graphic, and three screenshots are on phone and both tablet slots.
 - ✅ App Store 1.1.0 build 33 released. Unlisted URL https://apps.apple.com/us/app/ldc-tools/id6830767824 opens. Website iOS install shipped as v1.67.1 (`5c12fe8`). LIVE green CT135. STANDBY blue CT133 synced at `e32674c`.
 - ✅ Play app content setup through category and contact. Closed testing is still locked until the store listing is complete and changes are sent for review.
 - ✅ Shipped v1.67.0 (`e60869d`, store numbers `7f7c3a7`). Phone My Work lists only assigned work. Personnel can edit a saved process on the phone. An admin can grant request access. qa-01 full suite 70 passed, 1 skipped, plus `generated-release-my-work-request.spec.ts`. LIVE blue CT133. STANDBY green CT135 synced. iOS build 34. Android version code 37. Tag https://github.com/heybearc/ldc-tools/releases/tag/v1.67.0. Migration `20261223_can_request_work` applied.
@@ -120,7 +121,7 @@ Send the Play store listing for review only when asked. Then add closed testers 
 ## Known Issues
 - This Mac has no route to `10.92.0.0/23`, including Proxmox `10.92.0.5`. `~/.ssh/config.d/homelab.conf` sends `prox` to Tailscale `100.122.148.128`. MCP deploy and `ssh ldc` work through that jump. The `Include` file wins over the later `Host prox` block in `~/.ssh/config`.
 - An account created before v1.59.0 keeps its password until an administrator sets a new one.
-- App Store version 1.1.0 is Ready for Sale on build 33. Unlisted is approved. iOS build 34 is on TestFlight and is not the listing build. Android version code 37 is on the Play internal track. Play production, beta, and alpha have no releases. Play has no unlisted production listing. Website iOS install points at the unlisted App Store listing. Website Android install still points at https://play.google.com/apps/test/com.ldctools.mobile/23. Play closed testing setup is in progress. Listing contact is `help@cloudigan.com`. Default store listing draft is saved and not sent for review. Listing review is `/store-review`.
+- App Store version 1.1.0 is Ready for Sale on build 33. Unlisted is approved. iOS build 34 is on TestFlight and is not the listing build. Android version code 37 is on Play internal and closed testing Alpha. Play production and beta have no releases. Play has no unlisted production listing. Website iOS install points at the unlisted App Store listing. Website Android install still points at https://play.google.com/apps/test/com.ldctools.mobile/23. Play listing and Alpha 37 are in review. Listing contact is `help@cloudigan.com`. Listing review is `/store-review`.
 - v1.67.1 is LIVE on green CT135 at `5c12fe8`. STANDBY blue CT133 is synced at `e32674c`. `main` is `e32674c`. iOS build 34 and Android version code 37 are uploaded. The installed phone app uses LIVE after the store update.
 - Phone chat uses `user.constructionGroupId`. Website chat uses the volunteer construction group, or the group a super admin selected. The same email can then show fewer chats on the phone.
 - Android 1.1.0 version code 15 is on the Play internal track. Expo Android cloud builds stay used up until 2026-12-01.
@@ -136,4 +137,4 @@ Send the Play store listing for review only when asked. Then add closed testers 
 ---
 
 ## Exact Next Command
-Send the Play store listing for review only when asked. Then add closed testers and promote internal version code 37. Do not promote to production. Do not change the website Android install URL until the closed-test opt-in link works. Hub dates stay paused.
+Leave the Play review in place. After Google approves, verify the closed-test opt-in link `https://play.google.com/apps/testing/com.ldctools.mobile` before changing the website Android install URL. Do not promote to production unless asked. Hub dates stay paused.
