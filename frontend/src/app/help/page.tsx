@@ -19,7 +19,7 @@ const helpTopics: HelpTopic[] = [
   {
     id: 'mobile',
     title: 'Mobile app',
-    description: 'Install the iPhone, iPad, or Android app after you sign in',
+    description: 'Install the iPhone, iPad, or Android app from the App Store or Google Play',
     roles: ['SUPER_ADMIN', 'ZONE_OVERSEER', 'PERSONNEL_CONTACT', 'READ_ONLY'],
     icon: '📱'
   },

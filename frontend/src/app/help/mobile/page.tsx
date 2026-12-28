@@ -26,7 +26,7 @@ export default async function MobileHelpPage() {
 
         <div className="prose prose-lg max-w-none">
           <p>
-            The website has the install links for the phone and tablet app. Sign in on the website first, then open Mobile app.
+            The sign-in page and the support page have the install links for the phone and tablet app. After you sign in, Mobile app has the same links.
           </p>
           <h2>Install it</h2>
           <ol>

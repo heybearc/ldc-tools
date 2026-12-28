@@ -22,6 +22,16 @@ test('the mobile install page stays behind sign-in', async ({ page }) => {
   await expect(page).toHaveURL(/\/auth\/signin\?callbackUrl=%2Fmobile/);
 });
 
+test('a signed-out visitor can download the iPhone app from the site', async ({ page }) => {
+  await page.goto('/auth/signin');
+  const signInStore = page.getByRole('link', { name: 'Download on the App Store' });
+  await expect(signInStore).toHaveAttribute('href', APP_STORE_URL);
+
+  await page.goto('/support');
+  const supportStore = page.getByRole('link', { name: 'Download on the App Store' });
+  await expect(supportStore).toHaveAttribute('href', APP_STORE_URL);
+});
+
 test('a signed-in user gets the unlisted App Store install link', async ({ page }) => {
   await signIn(page);
   await page.goto('/mobile');

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import StoreBadges from '@/components/StoreBadges';
 import SupportForm from './SupportForm';
 
 export const metadata: Metadata = {
@@ -19,6 +20,10 @@ export default function SupportPage() {
             If you need access, or you already have an account and cannot sign in, send a note here.
             An administrator replies by email.
           </p>
+          <div className="pt-1">
+            <p className="mb-3 font-semibold text-gray-900">Download the app</p>
+            <StoreBadges />
+          </div>
           <p>
             Signed-in people can delete their own sign-in from My Work in the app.
             Read the <Link href="/privacy" className="font-semibold text-blue-800">privacy policy</Link>.
